@@ -10,6 +10,8 @@
 
 ---
 
+> **Built:** every agent below is a project subagent in [`.claude/agents/`](../.claude/agents/), and every skill is a project skill in [`.claude/skills/`](../.claude/skills/) (the skill folder for each S-number is listed in [`CLAUDE.md`](../CLAUDE.md)). Agents preload their skills with the `skills:` field.
+
 ## 1. The roster
 
 **Required (11)**
