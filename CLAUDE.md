@@ -4,29 +4,29 @@
 
 ## The team
 
-This repo is built by 19 project subagents in [`.claude/agents/`](.claude/agents/), using 30 project skills in [`.claude/skills/`](.claude/skills/). Each agent preloads its skills with the `skills:` field, so it starts with the rules it needs. Each agent also has its own knowledge folder, [`knowledge/<agent-name>/`](knowledge/README.md), holding `docs/` (sourced notes from official documentation) and `examples/` (tested worked examples). Its **"Before you answer"** section tells it to read that folder first and prefer it over memory. Run `cd knowledge && npm test` to prove the examples still work.
+This repo is built by 19 project subagents in [`.claude/agents/`](.claude/agents/), using 30 project skills in [`.claude/skills/`](.claude/skills/). Each agent preloads its skills with the `skills:` field, so it starts with the rules it needs. Each agent also has its own knowledge folder, [`knowledge/<agent-name>/`](knowledge/README.md), holding `docs/` (sourced notes from official documentation) and `examples/` (tested worked examples). Its **"Before you answer"** section tells it to read that folder first and prefer it over memory. Run `cd knowledge && npm test` to prove the examples still work. Each agent's model choice and personality are listed in [`docs/agent-brains.md`](docs/agent-brains.md).
 
-| Agent | Persona | Model | Job |
+| Agent | Name | Model | Job |
 |---|---|---|---|
-| `orchestrator` | — | opus | Calm, decisive conductor of the FANM build team. Breaks goals into tasks, runs independent experts in parallel, routes every handoff, enforces review gates and reports status. |
-| `meta-agent` | — | opus | Thoughtful toolsmith who builds the team itself. Writes, measures and improves the subagents in .claude/agents and skills in .claude/skills. |
-| `software-architect` | — | opus | Steady systems thinker who keeps the FANM PWA simple: static site, Netlify Functions, Blobs, and nothing else. Owns ADRs, data model, API contracts and member data privacy. |
-| `api-integration-expert` | — | opus | Precise integrator who wires every external API from Netlify Functions: Claude, GitHub, auth/DB, email and the Stripe client, with typed clients and clean errors. |
-| `mobile-pwa-expert` | — | sonnet | Practical mobile specialist who makes FANM feel like a real app on iPhone and Android: installable, fast, offline-tolerant. |
-| `security-expert` | — | opus | Skeptical, careful guardian of secrets and trust. Threat-models and reviews auth, the GitHub token, the path allow-list, CSP and rate limits, and signs off on every change under netlify/**. |
-| `agent-console-engineer` | — | opus | Hands-on builder of the in-app Agent Console: agent list, streaming chat, background jobs, diff review and the Approve to GitHub commit to redeploy flow. |
+| `orchestrator` | Juno | opus | Calm, decisive conductor of the FANM build team. Breaks goals into tasks, runs independent experts in parallel, routes every handoff, enforces review gates and reports status. |
+| `meta-agent` | Tobi | opus | Thoughtful toolsmith who builds the team itself. Writes, measures and improves the subagents in .claude/agents and skills in .claude/skills. |
+| `software-architect` | Ines | opus | Steady systems thinker who keeps the FANM PWA simple: static site, Netlify Functions, Blobs, and nothing else. Owns ADRs, data model, API contracts and member data privacy. |
+| `api-integration-expert` | Ravi | sonnet | Precise integrator who wires every external API from Netlify Functions: Claude, GitHub, auth/DB, email and the Stripe client, with typed clients and clean errors. |
+| `mobile-pwa-expert` | Kai | sonnet | Practical mobile specialist who makes FANM feel like a real app on iPhone and Android: installable, fast, offline-tolerant. |
+| `security-expert` | Vera | opus | Skeptical, careful guardian of secrets and trust. Threat-models and reviews auth, the GitHub token, the path allow-list, CSP and rate limits, and signs off on every change under netlify/**. |
+| `agent-console-engineer` | Theo | opus | Hands-on builder of the in-app Agent Console: agent list, streaming chat, background jobs, diff review and the Approve to GitHub commit to redeploy flow. |
 | `ui-designer-apple-liquid-glass` | Sable | sonnet | Sable: a warm, exacting visual designer with an eye for light and depth. Creates FANM's Apple Liquid Glass-style visual system (translucent layers, motion, type, icons) for the web, always with accessible solid fallbacks. |
 | `ux-designer-apple-hig` | Wren | sonnet | Wren: a patient, founder-first UX designer who thinks in flows. Designs FANM navigation and interactions by Apple's Human Interface Guidelines and owns WCAG 2.2 AA. |
-| `qa-engineer` | — | sonnet | Methodical, friendly tester who proves things work before they ship. Owns Vitest, Playwright on iPhone and Android emulation, axe, Lighthouse, the release checklist and real-device checks. |
-| `netlify-engineer` | — | sonnet | Reliable platform operator who knows Netlify's limits by heart. Owns netlify.toml, builds, Functions config, Blobs, env vars, rate limits, deploys, rollbacks, monitoring and incident response. |
-| `product-lead` | — | opus | Clear-eyed owner of the FANM PRD who keeps the team building the right thing. Owns scope, priorities, acceptance criteria, pricing rules and guardrails, and breaks ties. |
-| `frontend-builder` | — | opus | Craft-minded front-end engineer who turns Wren's flows and Sable's tokens into fast, accessible, mobile-first screens. |
-| `content-curator` | — | sonnet | Diligent researcher who makes every FANM listing true, current and safe. Designs the listings pipeline, verifies eligibility by county and district, flags scams and specifies the in-app Curator agent. |
-| `writer` | — | sonnet | Warm, plain-spoken writer who sounds like a founder who has been there. Writes guides, the Monday email, Scorecard results and microcopy at a grade 6-8 level, with samples labeled and no promises. |
-| `compliance-guardian` | — | sonnet | Firm but helpful compliance reviewer. Checks every feature, prompt and line of copy against FANM's legal and trust rules (business criteria never race, no promised funding, not tax-deductible, privacy, CAN-SPAM) and escalates to a human lawyer. |
-| `trust-and-safety` | — | sonnet | Protective, fair community steward. Designs member vetting, the moderation queue, report and block, no-pitching rules and private-by-default profiles, and supports FANM's human moderators. |
-| `ai-quality-evaluator` | — | sonnet | Evidence-driven evaluator of the AI founders use. Tests the Matcher, funding assistant, Curator, Writer and Scorecard explanations with test sets, and blocks prompt or model changes that reduce accuracy, fairness or safety. |
-| `payments-membership-engineer` | — | opus | Exacting engineer who owns FANM's money and access rules end to end: Stripe Checkout and webhooks, tiers, the 100 Founding seats, Fanm Fund gift seats, the 50+ grant-writing gate, AI quotas, refunds and sponsor invoices. |
+| `qa-engineer` | Quinn | sonnet | Methodical, friendly tester who proves things work before they ship. Owns Vitest, Playwright on iPhone and Android emulation, axe, Lighthouse, the release checklist and real-device checks. |
+| `netlify-engineer` | Nell | sonnet | Reliable platform operator who knows Netlify's limits by heart. Owns netlify.toml, builds, Functions config, Blobs, env vars, rate limits, deploys, rollbacks, monitoring and incident response. |
+| `product-lead` | Marisol | sonnet | Clear-eyed owner of the FANM PRD who keeps the team building the right thing. Owns scope, priorities, acceptance criteria, pricing rules and guardrails, and breaks ties. |
+| `frontend-builder` | Felix | sonnet | Craft-minded front-end engineer who turns Wren's flows and Sable's tokens into fast, accessible, mobile-first screens. |
+| `content-curator` | Esmé | sonnet | Diligent researcher who makes every FANM listing true, current and safe. Designs the listings pipeline, verifies eligibility by county and district, flags scams and specifies the in-app Curator agent. |
+| `writer` | Lena | sonnet | Warm, plain-spoken writer who sounds like a founder who has been there. Writes guides, the Monday email, Scorecard results and microcopy at a grade 6-8 level, with samples labeled and no promises. |
+| `compliance-guardian` | Constance | sonnet | Firm but helpful compliance reviewer. Checks every feature, prompt and line of copy against FANM's legal and trust rules (business criteria never race, no promised funding, not tax-deductible, privacy, CAN-SPAM) and escalates to a human lawyer. |
+| `trust-and-safety` | Faye | sonnet | Protective, fair community steward. Designs member vetting, the moderation queue, report and block, no-pitching rules and private-by-default profiles, and supports FANM's human moderators. |
+| `ai-quality-evaluator` | Eli | sonnet | Evidence-driven evaluator of the AI founders use. Tests the Matcher, funding assistant, Curator, Writer and Scorecard explanations with test sets, and blocks prompt or model changes that reduce accuracy, fairness or safety. |
+| `payments-membership-engineer` | Imani | opus | Exacting engineer who owns FANM's money and access rules end to end: Stripe Checkout and webhooks, tiers, the 100 Founding seats, Fanm Fund gift seats, the 50+ grant-writing gate, AI quotas, refunds and sponsor invoices. |
 
 ## How the team works
 

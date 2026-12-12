@@ -19,7 +19,7 @@ The PRD names seven. Three more are added because the research found real risk i
 | **accessibility-specialist** (added) | sonnet | WCAG 2.2 AA audits, screen-reader passes, live regions for streaming AI | 05 |
 | **compliance-guardian** (added) | sonnet | "Business criteria, never race" across Matcher, Fanm Fund, micro-grants and sponsor terms; FTC no-guarantee language; "not tax-deductible"; sample labeling; flags anything that needs a lawyer | 01 §3.3, §4, §6 |
 
-Model choice note: these are starting points. When the API is called, `opus` maps to `claude-opus-5-5`, `sonnet` to `claude-sonnet-5-5` and `haiku` to `claude-haiku-5-5` ([03](03-architecture-netlify.md) §6).
+Model choice note: these are starting points. **The current model for each agent, and why, is in [`agent-brains.md`](agent-brains.md).** When the API is called, `opus` maps to `claude-opus-5-5`, `sonnet` to `claude-sonnet-5-5` and `haiku` to `claude-haiku-5-5` ([03](03-architecture-netlify.md) §6).
 
 ## 2. In-app agents (run inside the product, through Netlify Functions)
 

@@ -11,6 +11,17 @@ test("the real FANM team definition is valid", () => {
   assert.deepEqual(validate(repo), []);
 });
 
+test("a name or model that drifts from docs/agent-brains.md is caught", () => {
+  const root = mkdtempSync(join(tmpdir(), "brains-"));
+  mkdirSync(join(root, ".claude/agents"), { recursive: true });
+  mkdirSync(join(root, ".claude/skills"), { recursive: true });
+  mkdirSync(join(root, "docs"), { recursive: true });
+  writeFileSync(join(root, ".claude/agents/scout.md"), `---\nname: scout\ndescription: "Ada: finds things."\nmodel: sonnet\n---\n\nYou are **Ada**, the \`scout\` agent.\n\n## Who you are\n**Your brain:** \`sonnet\`.\n`);
+  writeFileSync(join(root, "docs/agent-brains.md"), "| `scout` | **Ada** | opus | x | y | [`knowledge/scout/`](../knowledge/scout/) |\n");
+  writeFileSync(join(root, "CLAUDE.md"), "`scout`");
+  assert.ok(validate(root).some((p) => p.problem === "row for scout doesn't match its file (name, model or knowledge folder)"));
+});
+
 test("frontmatter parser reads scalars and lists", () => {
   const r = frontmatter(`---\nname: x\ndescription: "Does y"\nskills:\n  - a\n  - b\n---\nBody\n`)!;
   assert.deepEqual(r.fm, { name: "x", description: "Does y", skills: ["a", "b"] });
@@ -29,5 +40,6 @@ test("a broken team is caught: Agent tool on an expert, unknown skill, missing k
     "unknown model gpt-9", "skill not found: ghost-skill",
     "experts must not have the Agent tool (handoffs go through the orchestrator)",
     "knowledge/rogue/docs/ missing or empty", "missing '## Before you answer' section", "agent rogue not listed",
+    "intro must start: You are **Name**, the `agent` agent", "missing",
   ]) assert.ok(problems.includes(expected), expected);
 });

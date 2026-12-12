@@ -36,6 +36,9 @@ export function validate(root: string): Problem[] {
     if (listing.length > 1536) out.push({ file: p, problem: `description+when_to_use is ${listing.length} chars (> 1,536, truncated)` });
     if (text.split("\n").length > 500) out.push({ file: p, problem: "SKILL.md over 500 lines" });
   }
+  const brainsPath = join(root, "docs/agent-brains.md");
+  const brains = existsSync(brainsPath) ? readFileSync(brainsPath, "utf8") : null;
+  if (brains === null) out.push({ file: "docs/agent-brains.md", problem: "missing" });
   const agents = readdirSync(agentsDir).filter((f) => f.endsWith(".md"));
   const names = new Set<string>();
   for (const f of agents) {
@@ -62,6 +65,20 @@ export function validate(root: string): Problem[] {
     }
     if (existsSync(join(kd, "docs"))) for (const doc of readdirSync(join(kd, "docs"))) {
       if (!/https?:\/\/|`docs\/0\d/.test(readFileSync(join(kd, "docs", doc), "utf8"))) out.push({ file: join(kd, "docs", doc), problem: "reference note has no source link" });
+    }
+    // Personality and brain: a first name, a "Who you are" section, and a matching row in docs/agent-brains.md
+    const named = body.match(/^You are \*\*([^*]+)\*\*, the `([^`]+)` agent/m);
+    if (!named || named[2] !== name) out.push({ file: p, problem: "intro must start: You are **Name**, the `agent` agent" });
+    else {
+      if (!String(fm.description ?? "").startsWith(`${named[1]}:`)) out.push({ file: p, problem: `description must start with "${named[1]}:"` });
+      if (!body.includes("## Who you are") || !body.includes("**Your brain:**")) out.push({ file: p, problem: "missing '## Who you are' section with **Your brain:**" });
+      if (brains !== null) {
+        const row = brains.split("\n").find((l) => l.startsWith(`| \`${name}\` |`));
+        const cells = row?.split("|").map((c) => c.trim());
+        if (!row) out.push({ file: "docs/agent-brains.md", problem: `no row for ${name}` });
+        else if (cells![2] !== `**${named[1]}**` || cells![3] !== fm.model || !cells![6].includes(`knowledge/${name}/`))
+          out.push({ file: "docs/agent-brains.md", problem: `row for ${name} doesn't match its file (name, model or knowledge folder)` });
+      }
     }
     const bya = body.match(/## Before you answer\n([\s\S]*?)(\n## |$)/);
     if (!bya) out.push({ file: p, problem: "missing '## Before you answer' section" });

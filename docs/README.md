@@ -17,8 +17,9 @@ Researched 2026-12-12 from the official docs: MDN (PWAs), Netlify (static deploy
 | [05](05-testing-accessibility.md) | **Testing and accessibility**: WCAG 2.2 AA, unit/E2E/axe/Lighthouse, CI, content-policy lint | QA, Accessibility, everyone |
 | [06](06-secrets-and-setup.md) | **API keys and setup**: is a key needed (yes, or use the AI Gateway), every env var, one-time owner checklist | Human owner, Builder |
 | [07](07-agent-team.md) | **Agent team**: the seven PRD build agents plus Security, Accessibility and Compliance; in-app agents; agent file template | Product Lead, whoever writes `.claude/agents` |
-| [roster](expert-roster.md) | **Expert roster**: all 19 agents (orchestrator, meta-agent, Sable, Wren, …), one-line jobs, 30 skills and which agents share them. Built as `.claude/agents/` and `.claude/skills/`; see [`CLAUDE.md`](../CLAUDE.md) | Project lead, orchestrator, meta-agent |
+| [roster](expert-roster.md) | **Expert roster**: all 19 agents (Juno the orchestrator, Tobi the meta-agent, Sable, Wren, …), one-line jobs, 30 skills and which agents share them. Built as `.claude/agents/` and `.claude/skills/`; see [`CLAUDE.md`](../CLAUDE.md) | Project lead, orchestrator, meta-agent |
 | [knowledge](../knowledge/README.md) | **Agent knowledge**: one folder per agent with sourced reference notes from official docs (`docs/`) and tested worked examples (`examples/`); each agent reads its folder before answering | Every agent, meta-agent |
+| [brains](agent-brains.md) | **Agent brains**: each agent's first name, model (opus or sonnet) and why, personality, and knowledge folder | Project lead, meta-agent, orchestrator |
 
 ## The ten facts most likely to change a design decision
 
@@ -31,7 +32,7 @@ Researched 2026-12-12 from the official docs: MDN (PWAs), Netlify (static deploy
 7. **The GitHub token must be fine-grained, limited to `annamkbyrne/fanmapp`, with Contents: write only.** Leaving out Workflows means it can't change CI. ([04](04-agent-console.md))
 8. **Agents may never change the code that limits them.** `netlify/**`, `.claude/**`, `.github/**`, `netlify.toml`, `package*.json`, `scripts/**`, `public/sw.js` and the console UI are on the DENY list, and Approve re-checks it on the server. ([04](04-agent-console.md))
 9. **Claude Opus 5.5 rejects disabled thinking, `budget_tokens`, forced `tool_choice` and prefill** (all return a 400). Use adaptive thinking, `effort`, `strict` tools and structured outputs. ([03](03-architecture-netlify.md))
-10. **Netlify code-based rate limit rules are capped per project** (2 on Free/Personal, 5 on Pro), so pair them with app-level budgets in Blobs. ([04](04-agent-console.md))
+10. **Netlify code-based rate limit rules are capped per project, and the cap varies by plan** (see [`knowledge/netlify-engineer/docs/rate-limiting-and-blobs.md`](../knowledge/netlify-engineer/docs/rate-limiting-and-blobs.md)), so pair them with app-level budgets in Blobs. ([04](04-agent-console.md))
 
 ## Research limits
 

@@ -12,6 +12,8 @@ when_to_use: "Led by meta-agent; shared with agent-console-engineer, api-integra
 - `skills:` preloads the **full** skill content at startup, up to 32 skills. Skills with `disable-model-invocation: true` can't be preloaded.
 - Only the orchestrator gets the `Agent` tool. Experts don't, so they **can't spawn each other**, and all handoffs go through the orchestrator.
 - The Agent Console shows `name`, `model` and `description` as the agent's personality, so keep `description` to one or two vivid, accurate sentences.
+- **Every agent has a first name and a personality.** The description starts with `Name: `, the intro says `You are **Name**, the \`agent\` agent`, and a `## Who you are` section (before "Before you answer") gives traits, a short personality paragraph, a sample line in the agent's voice and **Your brain** (the model and why).
+- **Pick the model by risk and difficulty.** Use `opus` for hard reasoning and costly mistakes (planning, architecture, security, the commit path, money, the team's own prompts). Use `sonnet` for strong everyday engineering and design. Use `haiku` only for small, well-defined, low-risk jobs. Record the choice and the reason in `docs/agent-brains.md`. `validate-team.mts` checks that the doc matches the agent files.
 
 ## Skill files (`.claude/skills/<name>/SKILL.md`)
 - Frontmatter: `name` (matches the folder), `description` (key use case first; description plus `when_to_use` is capped at 1,536 characters in the listing).

@@ -30,12 +30,12 @@ Each agent in [`.claude/agents/`](../.claude/agents/) has its own folder here. E
 ## Run everything
 ```bash
 cd knowledge && npm ci
-npm test                 # 112 offline unit tests (node --test)
+npm test                 # 113 offline unit tests (node --test)
 npm run test:browser     # sheet pattern in headless Chromium
 npm run validate:team    # .claude/ + knowledge/ conventions
 npm run test:e2e -- --project=pixel-7 --project=desktop-chromium
 ```
-Last run (2026-12-12): 112/112 unit tests pass; browser check passes; team definition is valid; 8/8 Playwright tests pass (Pixel 7 and desktop Chromium). The `iphone-14` project needs WebKit (`npx playwright install webkit`) and wasn't run here.
+Last run (2026-12-12): 113/113 unit tests pass; browser check passes; team definition is valid; 8/8 Playwright tests pass (Pixel 7 and desktop Chromium). The `iphone-14` project needs WebKit (`npx playwright install webkit`) and wasn't run here.
 
 ## Keeping it current
 - Notes carry their retrieval date. **Re-check a note before relying on any number in it that may change** (prices, limits, grant amounts).
