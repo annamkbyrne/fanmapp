@@ -17,7 +17,7 @@ Researched 2026-12-12 from the official docs: MDN (PWAs), Netlify (static deploy
 | [05](05-testing-accessibility.md) | **Testing and accessibility**: WCAG 2.2 AA, unit/E2E/axe/Lighthouse, CI, content-policy lint | QA, Accessibility, everyone |
 | [06](06-secrets-and-setup.md) | **API keys and setup**: is a key needed (yes, or use the AI Gateway), every env var, one-time owner checklist | Human owner, Builder |
 | [07](07-agent-team.md) | **Agent team**: the seven PRD build agents plus Security, Accessibility and Compliance; in-app agents; agent file template | Product Lead, whoever writes `.claude/agents` |
-| [roster](expert-roster.md) | **Expert roster**: all 16 agents (orchestrator, meta-agent, Sable, Wren, …), one-line jobs, 25 skills and which agents share them | Project lead, orchestrator, meta-agent |
+| [roster](expert-roster.md) | **Expert roster**: all 19 agents (orchestrator, meta-agent, Sable, Wren, …), one-line jobs, 30 skills and which agents share them | Project lead, orchestrator, meta-agent |
 
 ## The ten facts most likely to change a design decision
 
