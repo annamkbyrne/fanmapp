@@ -4,7 +4,7 @@
 
 ## The team
 
-This repo is built by 19 project subagents in [`.claude/agents/`](.claude/agents/), using 30 project skills in [`.claude/skills/`](.claude/skills/). Each agent preloads its skills with the `skills:` field, so it starts with the rules it needs.
+This repo is built by 19 project subagents in [`.claude/agents/`](.claude/agents/), using 30 project skills in [`.claude/skills/`](.claude/skills/). Each agent preloads its skills with the `skills:` field, so it starts with the rules it needs. Each agent also has its own knowledge folder, [`knowledge/<agent-name>/`](knowledge/README.md), holding `docs/` (sourced notes from official documentation) and `examples/` (tested worked examples). Its **"Before you answer"** section tells it to read that folder first and prefer it over memory. Run `cd knowledge && npm test` to prove the examples still work.
 
 | Agent | Persona | Model | Job |
 |---|---|---|---|
@@ -88,4 +88,4 @@ Running the orchestrator as the main session applies the `Agent(...)` allowlist 
 | S29 | `member-data-privacy` | software-architect |
 | S30 | `monitoring-incident-response` | netlify-engineer |
 
-Agent and skill files follow the official Claude Code docs: [subagents](https://code.claude.com/docs/en/sub-agents) and [skills](https://code.claude.com/docs/en/skills). `meta-agent` maintains them and keeps this file and `docs/expert-roster.md` in sync.
+Agent and skill files follow the official Claude Code docs, and `node knowledge/meta-agent/examples/validate-team.mts` checks them: [subagents](https://code.claude.com/docs/en/sub-agents) and [skills](https://code.claude.com/docs/en/skills). `meta-agent` maintains them and keeps this file and `docs/expert-roster.md` in sync.

@@ -1,0 +1,23 @@
+{
+  "name": "fanm-knowledge-examples",
+  "private": true,
+  "type": "module",
+  "description": "Runnable worked examples for the agents' knowledge folders. Not shipped with the app.",
+  "scripts": {
+    "test": "node --test \"**/examples/**/*.test.mts\"",
+    "test:e2e": "playwright test --config qa-engineer/examples/playwright.config.ts --trace off",
+    "test:browser": "node ux-designer-apple-hig/examples/sheet-filter.check.mjs",
+    "validate:team": "node meta-agent/examples/validate-team.mts"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@axe-core/playwright": "^4.14.1",
+    "@cucumber/gherkin": "^43.1.0",
+    "@cucumber/messages": "^35.0.0",
+    "@electric-sql/pglite": "^0.6.3",
+    "@playwright/test": "1.63.0",
+    "smol-toml": "^1.9.1",
+    "stripe": "^23.3.0",
+    "zod": "^4.6.7"
+  }
+}

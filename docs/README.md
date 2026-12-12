@@ -18,6 +18,7 @@ Researched 2026-12-12 from the official docs: MDN (PWAs), Netlify (static deploy
 | [06](06-secrets-and-setup.md) | **API keys and setup**: is a key needed (yes, or use the AI Gateway), every env var, one-time owner checklist | Human owner, Builder |
 | [07](07-agent-team.md) | **Agent team**: the seven PRD build agents plus Security, Accessibility and Compliance; in-app agents; agent file template | Product Lead, whoever writes `.claude/agents` |
 | [roster](expert-roster.md) | **Expert roster**: all 19 agents (orchestrator, meta-agent, Sable, Wren, …), one-line jobs, 30 skills and which agents share them. Built as `.claude/agents/` and `.claude/skills/`; see [`CLAUDE.md`](../CLAUDE.md) | Project lead, orchestrator, meta-agent |
+| [knowledge](../knowledge/README.md) | **Agent knowledge**: one folder per agent with sourced reference notes from official docs (`docs/`) and tested worked examples (`examples/`); each agent reads its folder before answering | Every agent, meta-agent |
 
 ## The ten facts most likely to change a design decision
 

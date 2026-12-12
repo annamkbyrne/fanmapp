@@ -10,7 +10,7 @@ Reference: `docs/04-agent-console.md` §3 and `docs/06-secrets-and-setup.md`.
 
 ## Console password gate
 - Store an scrypt or argon2id hash in `CONSOLE_PASSWORD_HASH` (format `scrypt$N$r$p$salt$hash`). Compare with `crypto.timingSafeEqual`.
-- Session cookie: `HttpOnly; Secure; SameSite=Strict; Path=/`, HMAC-signed with `CONSOLE_SESSION_SECRET`. The record lives in Blobs, with a 30 min idle and 8 h absolute timeout.
+- Session cookie: `HttpOnly; Secure; SameSite=Strict; Path=/`, HMAC-signed with `CONSOLE_SESSION_SECRET`. The record lives in Blobs, with a 15 min idle and 8 h absolute timeout (OWASP Session Management: 2–5 min idle for high-value apps, 15–30 for low-risk; the Console can commit to GitHub, so we pick the short end of the low-risk range and re-confirm the password before Approve after 10 min). Cookie name `__Host-fanm_console`. See `knowledge/security-expert/docs/owasp-session-management.md`.
 - **CSRF** on every state-changing call: SameSite=Strict, `Origin` must equal `process.env.URL`, and the custom header `X-Console-Request: 1` is required.
 - **Brute force:** Netlify `rateLimit` (5 per 60 s per IP) plus a Blobs lockout (10 failures → 15 min).
 - **Re-confirm** the password or TOTP on Approve if the session is more than 10 minutes old.

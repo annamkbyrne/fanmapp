@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feed · The FANM Collective</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <style>
+    body { font: 17px/1.5 system-ui, sans-serif; margin: 0; color: #1d1320; background: #fff8f1; }
+    main { padding: 16px; max-width: 40rem; margin: auto; }
+    button { min-height: 44px; min-width: 44px; padding: 0 16px; font: inherit; color: #fff; background: #3b1f4a; border: 0; border-radius: 12px; }
+    button:focus-visible { outline: 3px solid #b5560f; outline-offset: 2px; }
+    .card { background: #fff; border-radius: 16px; padding: 16px; margin: 12px 0; }
+    .verified { color: #1f5d2c; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Your funding feed</h1>
+    <label for="county">County</label>
+    <select id="county"><option>Broward</option><option>Miami-Dade</option><option>Palm Beach</option></select>
+    <button id="load">Show matches</button>
+    <div id="status" role="status" aria-live="polite"></div>
+    <ul id="feed" aria-label="Funding opportunities"></ul>
+
+    <h2>Ask the funding assistant</h2>
+    <button id="ask">Ask: Am I loan-ready?</button>
+    <div id="answer" aria-busy="false"></div>
+  </main>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    $("#load").onclick = async () => {
+      $("#status").textContent = "Loading…";
+      const res = await fetch(`/api/feed?county=${encodeURIComponent($("#county").value)}`);
+      if (res.status === 429) { $("#status").textContent = "The feed is busy. Try again in a minute."; return; }
+      const items = await res.json();
+      $("#feed").innerHTML = "";
+      for (const it of items) {
+        const li = document.createElement("li"); li.className = "card";
+        li.innerHTML = `<h3></h3><p class="who"></p><p>Deadline: <time></time></p>${it.verified ? '<p class="verified">Fanm Verified</p>' : ""}<button>Save to Shortlist</button>`;
+        li.querySelector("h3").textContent = it.title; li.querySelector(".who").textContent = it.whoQualifies;
+        li.querySelector("time").textContent = it.deadline;
+        // Visible text must start the accessible name (WCAG 2.5.3 Label in Name; axe: label-content-name-mismatch).
+        li.querySelector("button").setAttribute("aria-label", `Save to Shortlist: ${it.title}`);
+        $("#feed").append(li);
+      }
+      $("#status").textContent = `${items.length} matches loaded`;
+    };
+    $("#ask").onclick = async () => {
+      const box = $("#answer"); box.textContent = ""; box.setAttribute("aria-busy", "true");
+      const res = await fetch("/api/assistant", { method: "POST" });
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buf = "";
+      for (;;) {
+        const { value, done } = await reader.read(); if (done) break;
+        buf += value; let i;
+        while ((i = buf.indexOf("\n\n")) >= 0) {
+          const block = buf.slice(0, i); buf = buf.slice(i + 2);
+          const ev = /event: (\w+)/.exec(block)?.[1], data = JSON.parse(/data: (.*)/.exec(block)[1]);
+          if (ev === "delta") box.textContent += data.text;
+        }
+      }
+      box.setAttribute("aria-busy", "false"); $("#status").textContent = "Answer ready";
+    };
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+  </script>
+</body>
+</html>

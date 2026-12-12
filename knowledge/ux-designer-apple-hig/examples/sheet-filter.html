@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filter sheet example</title>
+<style>
+  body { font: 17px/1.45 system-ui, -apple-system, sans-serif; margin: 16px; }
+  button, label.row { min-height: 44px; min-width: 44px; }
+  dialog { border: 0; border-radius: 16px 16px 0 0; margin: auto 0 0; width: 100%; max-width: none; padding: 8px 16px 24px; }
+  dialog::backdrop { background: rgb(0 0 0 / .35); }
+  .grabber { width: 36px; height: 5px; border-radius: 3px; background: #8a8a8e; margin: 4px auto 8px; }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  label.row { display: flex; align-items: center; gap: 12px; }
+</style>
+</head>
+<body>
+<button id="open" type="button">Filter</button>
+<p id="summary" role="status"></p>
+
+<!-- Scoped task in a sheet (HIG). Cancel + Done, one sheet at a time, grabber is decorative. -->
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="grabber" aria-hidden="true"></div>
+  <form method="dialog" id="form">
+    <header>
+      <button value="cancel" type="submit" formnovalidate>Cancel</button>
+      <h2 id="sheet-title">Filter</h2>
+      <button value="done" type="submit">Done</button>
+    </header>
+    <fieldset><legend>Type</legend>
+      <label class="row"><input type="checkbox" name="type" value="grant"> Grants</label>
+      <label class="row"><input type="checkbox" name="type" value="loan"> Loans</label>
+    </fieldset>
+  </form>
+</dialog>
+
+<script>
+  const sheet = document.getElementById("sheet"), form = document.getElementById("form"), open = document.getElementById("open");
+  let saved = [];
+  open.addEventListener("click", () => {
+    form.querySelectorAll("input").forEach((i) => (i.checked = saved.includes(i.value)));
+    sheet.showModal(); // focus moves in; Escape closes; background is inert
+  });
+  const dirty = () => [...form.querySelectorAll("input")].some((i) => i.checked !== saved.includes(i.value));
+  // Escape / cancel with unsaved changes -> confirm (HIG: confirm before discarding)
+  sheet.addEventListener("cancel", (e) => { if (dirty() && !confirm("Discard changes?")) e.preventDefault(); });
+  sheet.addEventListener("close", () => {
+    if (sheet.returnValue === "done") {
+      saved = [...form.querySelectorAll("input:checked")].map((i) => i.value);
+      document.getElementById("summary").textContent = saved.length ? `Showing: ${saved.join(", ")}` : "Showing everything";
+    }
+    open.focus(); // return focus to the control that opened it
+  });
+</script>
+</body>
+</html>

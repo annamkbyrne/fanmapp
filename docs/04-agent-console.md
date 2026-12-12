@@ -44,7 +44,7 @@ POST /api/console/proposals/:id/approve
 Netlify's site-level password protection covers **the whole site** and needs a Pro plan; on credit-based Free/Personal plans the only option is making the whole project private (Netlify docs, *Password Protection*). The members' app must stay public, so **gate the console in the app itself:**
 
 - **Password storage.** Keep a **hash** (scrypt or argon2id, with salt) in the env var `CONSOLE_PASSWORD_HASH`, never the plain password. Compare in constant time (`crypto.timingSafeEqual`).
-- **Sessions.** On success, set an `HttpOnly; Secure; SameSite=Strict; Path=/` cookie holding a session ID. The session record lives in Blobs, with a short idle timeout (30 min) and an absolute timeout (8 h). Sign the cookie with HMAC using `CONSOLE_SESSION_SECRET`.
+- **Sessions.** On success, set an `HttpOnly; Secure; SameSite=Strict; Path=/` cookie holding a session ID. The session record lives in Blobs, with a short idle timeout (15 min) and an absolute timeout (8 h), re-confirming the password before Approve once 10 min have passed (see `knowledge/security-expert/docs/owasp-session-management.md`). Sign the cookie with HMAC using `CONSOLE_SESSION_SECRET`.
 - **Every `/api/console/*` function checks the session first.** The static `/console/*` pages hold no data; everything sensitive comes from the authenticated APIs.
 - **CSRF on state-changing calls** (chat, jobs, approve, reject):
   - `SameSite=Strict` on the cookie.

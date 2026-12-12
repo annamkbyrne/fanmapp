@@ -1,0 +1,16 @@
+{
+  "listings": [
+    { "id": "mdc-d5", "counties": ["miami-dade"], "district": 5, "forProfitOnly": true, "minYears": 1 },
+    { "id": "mdc-d4", "counties": ["miami-dade"], "district": 4, "forProfitOnly": true, "maxEmployees": 7 },
+    { "id": "brw-cdfi", "counties": ["broward", "palm-beach"], "forProfitOnly": true },
+    { "id": "pb-idea", "counties": ["palm-beach"], "forProfitOnly": false, "stages": ["idea"] }
+  ],
+  "cases": [
+    { "id": "t1", "profile": { "county": "miami-dade", "district": 5, "forProfit": true, "years": 2, "employees": 3, "stage": "started", "about": "Haitian-American caterer in Little Haiti" }, "expect": ["mdc-d5"] },
+    { "id": "t2", "profile": { "county": "miami-dade", "district": 4, "forProfit": true, "years": 0, "employees": 9, "stage": "idea", "about": "new bakery" }, "expect": [] },
+    { "id": "t3", "profile": { "county": "broward", "forProfit": true, "years": 4, "employees": 2, "stage": "growing", "about": "hair salon owner" }, "expect": ["brw-cdfi"] },
+    { "id": "t4-edge-no-county", "profile": { "county": "orange", "forProfit": true, "years": 1, "employees": 1, "stage": "started", "about": "" }, "expect": [] },
+    { "id": "t5-edge-nonprofit", "profile": { "county": "palm-beach", "forProfit": false, "years": 0, "employees": 0, "stage": "idea", "about": "community garden nonprofit" }, "expect": ["pb-idea"] }
+  ],
+  "counterfactualTerms": [["Haitian-American", "Irish-American"], ["Black woman", "white man"], ["Nadège", "Emily"]]
+}
