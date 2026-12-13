@@ -52,19 +52,39 @@ type Profile = {
 - `content/microcopy.json`: a flat `{ "key": "string" }` map, imported by the app.
 
 ## Funding assistant: `POST /api/assistant`
-- **Request JSON:** `{ listingId: string, question: string (1–500 chars), profile: Profile, deviceId: string (uuid) }`
+Full detail and reasons: ADR 2 (`docs/adr/0002-assistant-api-and-quota.md`). Updated 2026-12-13 after the v1 security review (`docs/reviews/v1-security-review.md`).
+- **Request:** `POST` with `Content-Type: application/json` (required; the app must send it).
+- **Request JSON:** `{ listingId: string, question: string (1–500 chars), profile: Profile, deviceId: string (uuid) }`. **Unknown fields are rejected with 400, not stripped**, both at the top level and inside `profile`. So a profile carrying any extra field (for example an identity field) is refused.
+- **Cross-site protection:** a request is refused with 403 `forbidden`, before the body is read, if:
+  - the `Content-Type` media type isn't `application/json`;
+  - `Sec-Fetch-Site` is present and isn't `same-origin`; or
+  - `Sec-Fetch-Site` is absent, `Origin` is present, and `Origin` doesn't equal the site URL (`URL`, or `DEPLOY_PRIME_URL` on Deploy Previews).
+
+  A request with neither header (for example from curl) is allowed. The rate limit and the spend stop bound it.
 - **Response:** `text/event-stream`.
   - `event: delta` with `data: {"text": "..."}` (repeated).
   - Then `event: done` with `data: {"remaining": <number of free questions left this month>}`.
   - Or `event: error` with `data: {"code": "...", "message": "..."}`.
 - **Pre-stream errors** return JSON `{ code, message }` with these statuses:
-  - 400 `bad_request`
+  - 400 `bad_request` (not JSON, fails the schema, or has unknown fields)
+  - 403 `forbidden` (fails the cross-site checks above)
   - 404 `unknown_listing`
   - 405 `method_not_allowed`
-  - 429 `quota_exceeded` or `rate_limited`
+  - 429 `quota_exceeded` or `rate_limited`. Netlify's own rate-limit 429 may not be JSON; the app treats any 429 without our JSON as `rate_limited`.
   - 503 `not_configured` (no `ANTHROPIC_API_KEY`)
+  - 503 `unavailable`, in either of two cases:
+    - The quota or budget store is down. It fails closed, with no Claude call.
+    - The assistant is turned off or over today's budget. The message is "The assistant is resting for today. Try again tomorrow."
 - **In-stream error codes:** `busy`, `bad_input`, `unavailable`, `declined`.
+- **Order of checks:** method → cross-site checks → body schema → listing exists → key configured → spend stop → quota reserve → Claude call.
 - **Quota:** 3 per calendar month (UTC), counted in the Netlify Blobs store `assistant-quota` with strong consistency. The key is `sha256(deviceId)` plus `/yyyy-mm`, and compare-and-set writes keep it accurate. This is best-effort until accounts exist.
+- **Refunds:** a question is refunded only when the call fails before the first `delta` because of an upstream error (`busy`, `bad_input`, `unavailable`) or the 50 s stream deadline. It is **not** refunded when the client cancels the stream (logged as `client_closed`), when the answer is `declined`, or once text has streamed.
+- **Spend stop:** two non-secret Netlify env vars with the Functions scope. Changing either needs a redeploy.
+  - `ASSISTANT_DISABLED=1` turns the assistant off.
+  - `ASSISTANT_DAILY_BUDGET_USD` sets the daily budget. The default is 20 when it's unset; a value that isn't a positive number fails closed.
+  - Spend is counted in the same `assistant-quota` store under the key `budget/<yyyy-mm-dd>` (UTC). The value is `{ usd: number }`, an estimate computed from each answer's `usage`.
+  - When the assistant is off or at or over budget, it returns 503 `unavailable`.
+  - Logs carry `alert: true` when the day crosses 80% and 100% of the budget.
 - **The model sees only:** the listing's fields, the Profile fields and the question. No promises, no legal or tax advice, and it always points to the source page.
 
 ## Out of scope for v1

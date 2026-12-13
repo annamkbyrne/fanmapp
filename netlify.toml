@@ -8,6 +8,10 @@
   command = "npm run build"
   publish = "public"
 
+[build.environment]
+  # Not a secret: pins the build runtime.
+  NODE_VERSION = "22"
+
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
@@ -25,7 +29,7 @@
     Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
 
 [[headers]]
   for = "/manifest.webmanifest"

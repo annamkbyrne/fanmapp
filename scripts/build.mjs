@@ -110,6 +110,22 @@ async function listings() {
   log(`validated and copied ${data.length} listings`);
 }
 
+// Security: no raw HTML, and links/images must be https: or relative paths.
+function checkGuide(file, body) {
+  const bad = [];
+  const okUrl = (u) => {
+    const t = (u ?? "").trim();
+    if (/^https:\/\//i.test(t)) return true;
+    if (t.startsWith("//") || t.startsWith("\\")) return false;
+    return !/^[a-z][a-z0-9+.-]*:/i.test(t.replace(/[\u0000-\u0020]/g, "")); // relative: no scheme
+  };
+  marked.walkTokens(marked.lexer(body), (tok) => {
+    if (tok.type === "html") bad.push(`raw HTML: ${tok.raw.trim().slice(0, 40)}`);
+    if ((tok.type === "link" || tok.type === "image") && !okUrl(tok.href)) bad.push(`disallowed URL: ${tok.href}`);
+  });
+  if (bad.length) throw new Error(`${file}: ${bad.join("; ")}`);
+}
+
 async function guides() {
   const dir = p("content/guides");
   if (!existsSync(dir)) return warn("content/guides not found; skipping guides");
@@ -125,7 +141,9 @@ async function guides() {
     const m = /^_(.+)_$/.exec((lines[i] ?? "").trim());
     let summary = "";
     if (m) { summary = m[1].trim(); i++; } else warn(`${f}: no _summary_ line after the title`);
-    out.push({ slug: f.replace(/\.md$/, ""), title, summary, html: await marked.parse(lines.slice(i).join("\n").trim()) });
+    const body = lines.slice(i).join("\n").trim();
+    checkGuide(f, body);
+    out.push({ slug: f.replace(/\.md$/, ""), title, summary, html: await marked.parse(body) });
   }
   out.sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
   await mkdir(p("public/data"), { recursive: true });

@@ -6,3 +6,7 @@ playwright-report/
 .netlify/
 .env*
 *.pem
+
+*.key
+*.p12
+*.pfx
