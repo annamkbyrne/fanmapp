@@ -127,7 +127,7 @@ test.describe("4b. Errors", () => {
     await expect(input(page)).toBeHidden();
     await expect(page.getByRole("button", { name: /^Ask/ })).toBeHidden();
     // Still helpful: the official page and the guides.
-    await expect(section(page).getByRole("link", { name: "Learn" })).toHaveAttribute("href", "#/learn");
+    await expect(section(page).getByRole("link", { name: "Resources" })).toHaveAttribute("href", "#/learn");
     await expect(section(page).getByRole("link", { name: "Open the official page" }).first()).toBeVisible();
     // No money words anywhere in the assistant's visible text, and no upgrade or buy controls on the page.
     const visible = await section(page).innerText();

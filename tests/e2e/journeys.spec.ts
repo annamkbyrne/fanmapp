@@ -443,14 +443,14 @@ test.describe("5. Me: edit profile, reorder, delete my data", () => {
   });
 });
 
-test.describe("6. Learn", () => {
+test.describe("6. Resources (route #/learn)", () => {
   test("lists the guides and opens one with 'Do this this week' and the disclaimer", async ({ page }) => {
     await seed(page, { profile: BROWARD_PROFILE });
     await page.goto("/#/learn");
-    await expect(h1(page)).toHaveText("Learn");
+    await expect(h1(page)).toHaveText("Resources");
     await expect(page.getByTestId("tab-learn")).toHaveAttribute("aria-current", "page");
-    const rows = page.getByRole("list", { name: "Learn" }).getByRole("listitem");
-    await expect(rows).toHaveCount(6);
+    const rows = page.getByRole("list", { name: "Resources" }).getByRole("listitem");
+    await expect(rows).toHaveCount(19);
     await expect(page.getByRole("heading", { level: 2, name: "How to spot a funding scam" })).toBeVisible();
 
     await page.getByRole("link", { name: /Get your documents ready/ }).click();
@@ -466,7 +466,7 @@ test.describe("6. Learn", () => {
     for (const a of await page.locator("main a[target=_blank]").all()) await expect(a).toHaveAttribute("rel", /noopener/);
 
     // Back returns to the list with focus on the row that opened the guide.
-    await page.getByRole("link", { name: "Back to Learn" }).click();
+    await page.getByRole("link", { name: "Back to Resources" }).click();
     await expect(page).toHaveURL(/#\/learn$/);
     await expect(page.getByRole("link", { name: /Get your documents ready/ })).toBeFocused();
   });
@@ -474,7 +474,7 @@ test.describe("6. Learn", () => {
   test("every guide has 'Do this this week' and the disclaimer", async ({ page }) => {
     await page.goto("/#/learn");
     const links = await page.locator("main ul a[href^='#/learn/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(19);
     for (const href of links) {
       await page.goto(`/${href}`);
       await expect(page.locator(".callout"), href!).toContainText("Do this this week");
@@ -484,15 +484,42 @@ test.describe("6. Learn", () => {
 
   test("an unknown guide says so and links back", async ({ page }) => {
     await page.goto("/#/learn/not-a-guide");
-    await expect(h1(page)).toHaveText("This guide isn't here");
-    await expect(page.getByRole("link", { name: "Back to Learn" }).last()).toBeVisible();
+    await expect(h1(page)).toHaveText("This article isn't here");
+    await expect(page.getByRole("link", { name: "Back to Resources" }).last()).toBeVisible();
+  });
+
+  test("topic chips filter the articles and keep the filter after Back", async ({ page }) => {
+    await page.goto("/#/learn");
+    const all = page.getByRole("button", { name: "All", exact: true });
+    await expect(all).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("19 articles")).toBeVisible();
+    const chip = page.getByRole("button", { name: "Copyright & brand" });
+    await chip.click();
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await expect(all).toHaveAttribute("aria-pressed", "false");
+    const rows = page.getByRole("list", { name: "Resources" }).getByRole("listitem");
+    await expect(rows).toHaveCount(2);
+    await expect(page.getByText("2 articles")).toBeVisible();
+    await page.getByRole("link", { name: /Copyright basics for founders/ }).click();
+    await expect(page.locator(".guide .kicker")).toContainText(/Copyright & brand · \d+ min read/i);
+    await page.getByRole("link", { name: "Back to Resources" }).click();
+    await expect(page.getByRole("button", { name: "Copyright & brand" })).toHaveAttribute("aria-pressed", "true");
+    await expect(rows).toHaveCount(2);
+    await page.getByRole("button", { name: "All", exact: true }).click();
+  });
+
+  test("links to the website for the bigger picture, in a new tab", async ({ page }) => {
+    await page.goto("/#/learn");
+    const link = page.getByRole("link", { name: /Visit fanmco\.netlify\.app/ });
+    await expect(link).toHaveAttribute("href", "https://fanmco.netlify.app/");
+    await expect(link).toHaveAttribute("rel", /noopener/);
   });
 
   test("tab bar switches screens and marks the current one", async ({ page }) => {
     await seed(page, { profile: BROWARD_PROFILE });
     await mockListings(page);
     await page.goto("/#/home");
-    for (const [tab, title] of [["funding", "Funding"], ["learn", "Learn"], ["me", "Me"], ["home", "Home"]] as const) {
+    for (const [tab, title] of [["funding", "Funding"], ["learn", "Resources"], ["me", "Me"], ["home", "Home"]] as const) {
       await page.getByTestId(`tab-${tab}`).click();
       await expect(h1(page)).toHaveText(title);
       await expect(h1(page)).toBeFocused();
