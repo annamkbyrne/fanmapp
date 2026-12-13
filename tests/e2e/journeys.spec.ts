@@ -549,16 +549,17 @@ test.describe("7. Funding-Ready Scorecard and This week", () => {
     // Everything "yes" except the bank account, which is mixed.
     for (let i = 0; i < 8; i++) {
       await expect(page.getByText(`Question ${i + 1} of 8`)).toBeVisible();
+      // After Continue, focus moves to the new question so screen readers hear it.
+      if (i > 0) await expect(page.locator(".scorecard__question")).toBeFocused();
       const radios = page.getByRole("radio");
       await (i === 3 ? radios.nth(1) : radios.first()).check();
-      await expect(page.getByRole("heading", { level: 2 }).first()).toBeFocused();
       await page.getByTestId("scorecard-next").click();
     }
     await expect(page.locator(".scorecard__number")).toHaveText("93");
     await expect(page.locator(".stage-tag")).toHaveText("Fanm Path stage III: Loan-ready");
     await expect(page.locator(".fix")).toHaveCount(1);
     await expect(page.locator(".fix a")).toHaveAttribute("href", "#/learn/separate-business-and-personal-money");
-    await expect(page.getByText(/not a credit score and not a promise of funding/)).toBeVisible();
+    await expect(page.getByText(/not a credit score, not a lender.s decision and not a promise of funding/)).toBeVisible();
     const saved = JSON.parse((await stored(page, "fanm.scorecard.v1")) ?? "null");
     expect(saved).toMatchObject({ answers: { bank: "partly", ein: "yes" } });
 

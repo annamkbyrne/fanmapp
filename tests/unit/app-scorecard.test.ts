@@ -40,6 +40,15 @@ describe("scorecard scoring", () => {
     expect(r.stage).toBe("launch");
   });
 
+  it("a 'No' on EIN, bank account or documents keeps a high score at Launch", () => {
+    for (const id of ["ein", "bank", "documents"] as const) {
+      const r = scoreAnswers({ ...all("yes"), [id]: "no" });
+      expect(r.score, id).toBeGreaterThanOrEqual(75);
+      expect(r.stage, id).toBe("launch");
+    }
+    expect(scoreAnswers({ ...all("yes"), documents: "partly" }).stage).toBe("loanReady");
+  });
+
   it("fixes put a 'no' ahead of a 'partly' of the same weight", () => {
     const r = scoreAnswers({ ...all("yes"), bank: "partly", books: "no" });
     expect(r.fixes.map((q) => q.id)).toEqual(["books", "bank"]);

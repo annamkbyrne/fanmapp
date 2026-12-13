@@ -31,14 +31,17 @@ export function isComplete(a: Answers): boolean {
 
 /**
  * Score 0-100, a Fanm Path stage, and up to 3 things to fix first (the heaviest gaps; "no" before "partly").
- * Stage: not selling yet is Idea; selling with a score under 75 is Launch; 75 or more while selling is Loan-ready.
+ * Stage: not selling yet is Idea. Loan-ready needs 75+, a year or more of sales, and no "No" on EIN, bank account
+ * or documents. Everything else is Launch.
  */
 export function scoreAnswers(a: Answers): Result {
   let score = 0;
   for (const q of QUESTIONS) score += q.weight * CREDIT[a[q.id] ?? "no"];
   score = Math.round(score);
   const selling = a.selling ?? "no";
-  const stage: PathStage = selling === "no" ? "idea" : score >= 75 && selling === "yes" ? "loanReady" : "launch";
+  // Loan-ready also needs the basics a lender asks for: an EIN, a business account and documents (at least partly).
+  const basics = (["ein", "bank", "documents"] as const).every((id) => (a[id] ?? "no") !== "no");
+  const stage: PathStage = selling === "no" ? "idea" : score >= 75 && selling === "yes" && basics ? "loanReady" : "launch";
   const gap = (q: Question) => q.weight * (1 - CREDIT[a[q.id] ?? "no"]);
   const seen = new Set<string>();
   const fixes = QUESTIONS.filter((q) => gap(q) > 0)
