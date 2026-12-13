@@ -270,7 +270,7 @@ test.describe("10. touch targets: at least 44 x 44 CSS px", () => {
     await page.goto("/#/home");
     await expect(page.getByTestId("match-card").first()).toBeVisible();
     const boxes = [];
-    for (const tab of ["home", "funding", "learn", "me"]) {
+    for (const tab of ["home", "plans", "learn", "me"]) {
       const b = await page.getByTestId(`tab-${tab}`).boundingBox();
       expect(b, tab).not.toBeNull();
       expect(b!.width, `${tab} width`).toBeGreaterThanOrEqual(44);

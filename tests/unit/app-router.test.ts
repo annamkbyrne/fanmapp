@@ -42,12 +42,14 @@ describe("parseHash", () => {
     for (const hh of ["#/pricing", "#/faq"]) expect(routeHash(parseHash(hh))).toBe(hh);
     expect(resolveRoute({ name: "pricing" }, false)).toEqual({ name: "pricing" });
     expect(resolveRoute({ name: "faq" }, false)).toEqual({ name: "faq" });
-    expect(tabFor({ name: "pricing" }, null)).toBeNull();
+    expect(tabFor({ name: "pricing" }, null)).toBe("plans");
+    expect(tabFor({ name: "faq" }, null)).toBe("plans");
+    expect(tabFor({ name: "funding" }, null)).toBeNull();
     expect(backLabelKey({ name: "faq" }, "nav.back.home")).toBe("nav.back.faq");
     expect(backLabelKey({ name: "pricing" }, "nav.back.home")).toBe("nav.back.pricing");
     expect(routeHash({ name: "programs" })).toBe("#/funding/all");
     expect(resolveRoute({ name: "programs" }, false)).toEqual({ name: "programs" });
-    expect(tabFor({ name: "programs" }, null)).toBe("funding");
+    expect(tabFor({ name: "programs" }, null)).toBeNull();
     expect(backLabelKey({ name: "programs" }, "nav.back.funding")).toBe("nav.back.programs");
   });
   it("round-trips through routeHash", () => {
@@ -108,7 +110,7 @@ describe("nav history", () => {
   it("marks the right tab", () => {
     expect(tabFor({ name: "guide", slug: "x" }, null)).toBe("learn");
     expect(tabFor({ name: "listing", id: "x" }, { name: "home" })).toBe("home");
-    expect(tabFor({ name: "listing", id: "x" }, null)).toBe("funding");
+    expect(tabFor({ name: "listing", id: "x" }, null)).toBeNull();
     expect(tabFor({ name: "onboarding" }, null)).toBeNull();
   });
 });

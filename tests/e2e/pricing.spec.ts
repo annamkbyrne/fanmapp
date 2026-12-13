@@ -12,7 +12,8 @@ test("Pricing shows Founding, Free, Member, Circle and the Fanm Fund, with a Mon
   await seed(page, { profile: BROWARD_PROFILE });
   await page.goto("/#/pricing");
   await expect(h1(page)).toHaveText("Start free. Grow into the room.");
-  await expect(page).toHaveTitle(/^Pricing · /);
+  await expect(page).toHaveTitle(/^Plans · /);
+  await expect(page.getByTestId("tab-plans")).toHaveAttribute("aria-current", "page");
   await expect(page.locator("#topbar")).toBeVisible();
 
   await expect(page.getByTestId("price-founding")).toContainText("$149 a year.");

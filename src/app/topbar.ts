@@ -76,7 +76,7 @@ export function buildTopbar(bar: HTMLElement): void {
 export function updateTopbar(bar: HTMLElement, routeName: string): void {
   const funded = bar.querySelector<HTMLAnchorElement>(".topbar__funded");
   if (funded) {
-    if (routeName === "programs") funded.setAttribute("aria-current", "page");
+    if (routeName === "programs" || routeName === "funding") funded.setAttribute("aria-current", "page");
     else funded.removeAttribute("aria-current");
   }
   const dialog = bar.querySelector<HTMLDialogElement>("dialog");

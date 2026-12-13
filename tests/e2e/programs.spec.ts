@@ -20,7 +20,7 @@ test("lists every open program with type, cost, amount and checked date, and fil
   await seed(page, { profile: BROWARD_PROFILE });
   await page.goto("/#/funding/all");
   await expect(h1(page)).toHaveText("Verified programs for South Florida founders");
-  await expect(page.getByTestId("tab-funding")).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("topbar-funded")).toHaveAttribute("aria-current", "page");
   await expect(page.getByTestId("switch-programs")).toHaveAttribute("aria-current", "page");
   const cards = page.getByTestId("program-card");
   await expect(cards).toHaveCount(6);

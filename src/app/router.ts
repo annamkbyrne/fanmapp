@@ -163,14 +163,14 @@ export function isTabRoute(r: Route): r is Extract<Route, { name: "home" | "fund
   return r.name === "home" || r.name === "funding" || r.name === "learn" || r.name === "agents" || r.name === "me";
 }
 
-/** Which tab is "current" for a route (listing and guide belong to where she came from or their natural tab). */
-export function tabFor(r: Route, prev: Route | null): "home" | "funding" | "learn" | "agents" | "me" | null {
-  if (isTabRoute(r)) return r.name;
+/** Which tab is "current" for a route. Funding has no tab: "Get funded" in the top bar marks it instead. */
+export function tabFor(r: Route, prev: Route | null): "home" | "plans" | "learn" | "agents" | "me" | null {
+  if (r.name === "home" || r.name === "learn" || r.name === "agents" || r.name === "me") return r.name;
+  if (r.name === "pricing" || r.name === "faq") return "plans";
   if (r.name === "agent") return "agents";
-  if (r.name === "programs") return "funding";
   if (r.name === "guide") return "learn";
   if (r.name === "scorecard") return prev?.name === "me" ? "me" : "home";
   if (r.name === "plan") return prev?.name === "me" ? "me" : prev?.name === "scorecard" ? "home" : null;
-  if (r.name === "listing") return prev && isTabRoute(prev) && prev.name !== "learn" && prev.name !== "agents" ? prev.name : "funding";
+  if (r.name === "listing") return prev?.name === "home" || prev?.name === "me" ? prev.name : null;
   return null;
 }

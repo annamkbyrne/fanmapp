@@ -38,9 +38,9 @@ test.describe("7. Offline", () => {
     await expect(page.getByTestId("match-card").first()).toBeVisible();
 
     // Another tab works offline too, and coming back online hides the banner.
-    await page.getByTestId("tab-funding").click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Funding");
-    await expect(page.getByTestId("match-card").first()).toBeVisible();
+    await page.getByTestId("topbar-funded").click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Verified programs for South Florida founders");
+    await expect(page.getByTestId("program-card").first()).toBeVisible();
     await context.setOffline(false);
     await expect(page.getByText("You're offline. Showing what was saved earlier.")).toBeHidden();
   });

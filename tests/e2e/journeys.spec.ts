@@ -204,7 +204,9 @@ test.describe("2. Funding: badges, filters, empty states", () => {
 
     // Filters reset when she leaves Funding.
     await page.getByTestId("tab-home").click();
-    await page.getByTestId("tab-funding").click();
+    await expect(h1(page)).toHaveText("This week");
+    await page.getByTestId("topbar-funded").click();
+    await page.getByTestId("switch-funding").click();
     await expect(cards).toHaveCount(4);
   });
 
@@ -260,7 +262,8 @@ test.describe("3. Listing detail and shortlist", () => {
     await expect(h1(page)).toHaveText("Sample Closing Grant (Sample)");
     await expect(h1(page)).toBeFocused();
     await expect(page.getByRole("link", { name: "Back to Funding" })).toBeVisible();
-    await expect(page.getByTestId("tab-funding")).toHaveAttribute("aria-current", "page");
+    // Funding has no tab now (Plans took its place), so no tab is marked on a listing opened from Funding.
+    await expect(page.locator("#tabbar [aria-current=page]")).toHaveCount(0);
 
     await expect(page.getByText("Not yet verified by Fanm staff.")).toBeVisible();
     await expect(page.getByText("You should never have to pay to apply.")).toBeVisible();
@@ -553,9 +556,9 @@ test.describe("6. Learn (route #/learn)", () => {
     await seed(page, { profile: BROWARD_PROFILE });
     await mockListings(page);
     await page.goto("/#/home");
-    for (const [tab, title] of [["funding", "Funding"], ["learn", "Learn"], ["agents", "Agents"], ["me", "Me"], ["home", "This week"]] as const) {
+    for (const [tab, heading, title] of [["plans", "Start free. Grow into the room.", "Plans"], ["learn", "Learn", "Learn"], ["agents", "Agents", "Agents"], ["me", "Me", "Me"], ["home", "This week", "This week"]] as const) {
       await page.getByTestId(`tab-${tab}`).click();
-      await expect(h1(page)).toHaveText(title);
+      await expect(h1(page)).toHaveText(heading);
       await expect(h1(page)).toBeFocused();
       await expect(page).toHaveTitle(new RegExp(`^${title} · The FANM Collective`));
       await expect(page.getByTestId(`tab-${tab}`)).toHaveAttribute("aria-current", "page");

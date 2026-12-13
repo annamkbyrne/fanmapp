@@ -1,9 +1,11 @@
-// The bottom tab bar: Home, Funding, Resources (route learn), Agents, Me. Always five links, never disabled.
+// The bottom tab bar: Home, Plans (route pricing), Learn, Agents, Me. Always five links, never disabled.
+// Funding is reached from "Get funded" in the top bar.
 import { h, icon } from "./dom.ts";
 import { t } from "./i18n.ts";
 
-export type Tab = "home" | "funding" | "learn" | "agents" | "me";
-const TABS: Tab[] = ["home", "funding", "learn", "agents", "me"];
+export type Tab = "home" | "plans" | "learn" | "agents" | "me";
+const TABS: Tab[] = ["home", "plans", "learn", "agents", "me"];
+const HREF: Record<Tab, string> = { home: "#/home", plans: "#/pricing", learn: "#/learn", agents: "#/agents", me: "#/me" };
 
 export function buildTabbar(nav: HTMLElement): void {
   nav.setAttribute("aria-label", t("nav.tabs.label"));
@@ -11,7 +13,7 @@ export function buildTabbar(nav: HTMLElement): void {
     ...TABS.map((tab) =>
       h(
         "a",
-        { class: "tab", href: `#/${tab}`, "data-tab": tab, "data-testid": `tab-${tab}` },
+        { class: "tab", href: HREF[tab], "data-tab": tab, "data-testid": `tab-${tab}` },
         icon(tab),
         h("span", { class: "tab__label" }, t(`nav.${tab}`)),
         tab === "me" ? h("span", { class: "tab__badge" }) : null,
