@@ -429,8 +429,7 @@ test.describe("5. Me: edit profile, reorder, delete my data", () => {
 
   test("Me shows its sections in a fixed order, with the iPhone-or-fallback install help and the help link", async ({ page }) => {
     await page.goto("/#/me");
-    const headings = await page.locator("main h2").allTextContents();
-    expect(headings).toEqual(["My profile", "My shortlist", "Add Fanm to your home screen", "Get help", "Your data"]);
+    await expect(page.locator("main h2")).toHaveText(["My profile", "My shortlist", "Add Fanm to your home screen", "Get help", "Your data"]);
     await page.getByRole("button", { name: /What does "Looks like a fit" mean\?/ }).click();
     await expect(page.getByText(/It is not a promise of funding/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Read the scam checklist" })).toHaveAttribute("href", "#/learn/spot-funding-scams");
