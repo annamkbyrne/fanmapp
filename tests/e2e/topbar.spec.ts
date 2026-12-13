@@ -1,4 +1,4 @@
-// The in-app top bar: wordmark, Get funded and the Menu sheet. Hidden on welcome and onboarding.
+// The in-app top bar: wordmark, Funding, Mentors and the Menu sheet. Hidden on welcome and onboarding.
 import { test, expect, seed, mockListings, BROWARD_PROFILE } from "./fixtures";
 
 const h1 = (page: import("@playwright/test").Page) => page.getByRole("heading", { level: 1 });
@@ -14,7 +14,7 @@ test("is hidden on the welcome screen and onboarding", async ({ page }) => {
   await expect(page.locator("#topbar")).toBeHidden();
 });
 
-test("Get funded opens All programs and the wordmark goes Home", async ({ page }) => {
+test("Funding opens All programs and the wordmark goes Home", async ({ page }) => {
   await seed(page, { profile: BROWARD_PROFILE });
   await page.goto("/#/me");
   await expect(page.locator("#topbar")).toBeVisible();
@@ -23,6 +23,24 @@ test("Get funded opens All programs and the wordmark goes Home", async ({ page }
   await expect(page.getByTestId("topbar-funded")).toHaveAttribute("aria-current", "page");
   await page.getByTestId("topbar-home").click();
   await expect(h1(page)).toHaveText("This week");
+});
+
+test("Mentors opens the Village and is marked current there", async ({ page }) => {
+  await seed(page, { profile: BROWARD_PROFILE });
+  await page.goto("/#/home");
+  const mentors = page.getByTestId("topbar-mentors");
+  await expect(page.getByTestId("topbar-funded")).toHaveText("Funding");
+  await expect(mentors).toHaveText("Mentors");
+  await expect(mentors).toBeVisible();
+  await mentors.click();
+  await expect(h1(page)).toHaveText("Village");
+  await expect(mentors).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("topbar-funded")).not.toHaveAttribute("aria-current", "page");
+  // The four top-bar items stay on one row (no wrapping) on a phone.
+  const box = await page.locator(".topbar__inner").boundingBox();
+  expect(box!.height).toBeLessThanOrEqual(60);
+  await page.getByTestId("topbar-funded").click();
+  await expect(mentors).not.toHaveAttribute("aria-current", "page");
 });
 
 test("Menu opens a sheet with Scorecard, Learn, How it works, Pricing and FAQ, and closes with Escape", async ({ page }) => {

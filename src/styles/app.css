@@ -688,7 +688,7 @@ body.is-welcome { background: var(--fanm-cocoa); color: #f4eee4; }
 .pfacts__amount--long { font-family: var(--font-sans); font-size: var(--text-subhead); font-weight: var(--weight-semibold); line-height: var(--leading-snug); }
 .pfacts > div { margin: 0; }
 
-/* ---------- top bar: wordmark, Get funded, Menu (like the website header) ---------- */
+/* ---------- top bar: wordmark, Funding, Mentors, Menu (like the website header) ---------- */
 .topbar {
   position: relative; z-index: var(--z-bar);
   background: var(--fanm-paper); color: var(--fanm-ink);
@@ -716,8 +716,15 @@ body.is-welcome { background: var(--fanm-cocoa); color: #f4eee4; }
   min-height: var(--target-min); min-width: var(--target-min); padding: 0 var(--space-3);
   font: inherit; font-size: var(--text-subhead); font-weight: var(--weight-bold); letter-spacing: var(--tracking-button); text-transform: uppercase;
   color: var(--fanm-ink); background: transparent; border: 1px solid var(--color-rule); border-radius: 0; cursor: pointer;
+  flex: none; white-space: nowrap;
 }
-@media (max-width: 359px) { .topbar__brand em { display: none; } }
+/* Four items on a phone: the wordmark drops "Collective" and the gaps tighten so nothing wraps. */
+@media (max-width: 439px) { .topbar__brand em { display: none; } .topbar__inner { gap: var(--space-2); } }
+@media (max-width: 374px) {
+  .topbar__inner { padding-inline: calc(var(--space-3) + var(--safe-left)) calc(var(--space-3) + var(--safe-right)); }
+  .topbar__funded { letter-spacing: 0; }
+  .topbar__menu { padding-inline: var(--space-2); letter-spacing: 0.04em; }
+}
 
 /* Menu: a bottom sheet (native <dialog>, so focus stays inside and Escape closes it) */
 .menu-sheet {

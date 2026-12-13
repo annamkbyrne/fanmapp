@@ -1,5 +1,5 @@
 // The bottom tab bar: Home, Plans (route pricing), Learn, Agents, Me. Always five links, never disabled.
-// Funding is reached from "Get funded" in the top bar.
+// Funding is reached from "Funding" in the top bar.
 import { h, icon } from "./dom.ts";
 import { t } from "./i18n.ts";
 

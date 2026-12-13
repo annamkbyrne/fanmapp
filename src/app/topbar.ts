@@ -1,5 +1,5 @@
 // The top bar inside the app (hidden on welcome and onboarding): the FANM Collective wordmark,
-// "Get funded" (the All programs directory) and Menu, which opens a bottom sheet of more places.
+// "Funding" (the All programs directory), "Mentors" (the Village) and Menu, which opens a bottom sheet of more places.
 import { h, icon } from "./dom.ts";
 import { t } from "./i18n.ts";
 
@@ -66,18 +66,24 @@ export function buildTopbar(bar: HTMLElement): void {
       { class: "topbar__inner" },
       h("a", { class: "topbar__brand", href: "#/home", "data-testid": "topbar-home", "aria-label": t("menu.home.label") }, "FANM", h("em", null, " Collective")),
       h("a", { class: "topbar__funded", href: "#/funding/all", "data-testid": "topbar-funded" }, t("menu.getFunded")),
+      h("a", { class: "topbar__funded topbar__mentors", href: "#/village", "data-testid": "topbar-mentors" }, t("menu.mentors")),
       menuBtn,
     ),
     dialog,
   );
 }
 
-/** Marks Get funded as current on the directory, and closes the menu when the screen changes. */
+/** Marks Funding or Mentors (Village) as current, and closes the menu when the screen changes. */
 export function updateTopbar(bar: HTMLElement, routeName: string): void {
   const funded = bar.querySelector<HTMLAnchorElement>(".topbar__funded");
   if (funded) {
     if (routeName === "programs" || routeName === "funding") funded.setAttribute("aria-current", "page");
     else funded.removeAttribute("aria-current");
+  }
+  const mentors = bar.querySelector<HTMLAnchorElement>(".topbar__mentors");
+  if (mentors) {
+    if (["village", "mentors", "mentor", "pods", "pod"].includes(routeName)) mentors.setAttribute("aria-current", "page");
+    else mentors.removeAttribute("aria-current");
   }
   const dialog = bar.querySelector<HTMLDialogElement>("dialog");
   if (dialog?.open) dialog.close();

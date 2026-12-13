@@ -163,7 +163,7 @@ export function isTabRoute(r: Route): r is Extract<Route, { name: "home" | "fund
   return r.name === "home" || r.name === "funding" || r.name === "learn" || r.name === "agents" || r.name === "me";
 }
 
-/** Which tab is "current" for a route. Funding has no tab: "Get funded" in the top bar marks it instead. */
+/** Which tab is "current" for a route. Funding has no tab: "Funding" in the top bar marks it instead. */
 export function tabFor(r: Route, prev: Route | null): "home" | "plans" | "learn" | "agents" | "me" | null {
   if (r.name === "home" || r.name === "learn" || r.name === "agents" || r.name === "me") return r.name;
   if (r.name === "pricing" || r.name === "faq") return "plans";
