@@ -4,7 +4,7 @@ import { test, expect, seed, mockListings, stored, KEYS, BROWARD_PROFILE, DEVICE
 const h1 = (page: import("@playwright/test").Page) => page.getByRole("heading", { level: 1 });
 
 test.describe("1. First visit and onboarding", () => {
-  test("a first visit lands on the welcome screen; Find my funding starts onboarding", async ({ page }) => {
+  test("a first visit lands on the welcome screen; Get funded starts onboarding", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveURL(/#\/welcome$/);
     await expect(h1(page)).toHaveText("FANM The Collective");
@@ -19,7 +19,7 @@ test.describe("1. First visit and onboarding", () => {
     await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
     // The welcome screen has one way forward: no "Just looking?" link.
     await expect(page.getByTestId("welcome-browse")).toHaveCount(0);
-    await page.getByRole("link", { name: "Find my funding" }).click();
+    await page.getByRole("link", { name: "Get funded" }).click();
     await expect(page).toHaveURL(/#\/onboarding$/);
     await expect(h1(page)).toHaveText("Where is your business?");
     // Back on the first step returns to the welcome screen.

@@ -594,6 +594,7 @@ main .welcome__slide { margin: 0; }
 .welcome__footer { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: 0 var(--space-6) var(--space-5); }
 .welcome__footer > * { margin: 0; }
 .welcome__dots { display: flex; justify-content: center; }
+.welcome__footer .welcome__note { margin-block-start: var(--space-1); }
 .welcome__dot { inline-size: 44px; block-size: 44px; display: grid; place-items: center; background: transparent; border: 0; padding: 0; cursor: pointer; }
 .welcome__dot span { inline-size: 8px; block-size: 8px; border-radius: 50%; background: rgba(244, 238, 228, 0.6); transition: background 0.2s, transform 0.2s; }
 .welcome__dot[aria-current="true"] span { background: #f4eee4; transform: scale(1.25); }
@@ -671,7 +672,7 @@ main .welcome__slide { margin: 0; }
 .welcome__headline em { display: block; font-family: var(--font-accent); font-style: italic; font-weight: 400; text-transform: none; color: #e9c6b1; }
 .welcome__blurb { font-size: var(--text-body); line-height: 1.55; color: #e8dfd0; max-width: 24rem; }
 .welcome__cta {
-  margin-block-start: var(--space-2); width: 100%; max-width: 22rem; min-height: 52px;
+  margin-block-start: var(--space-2); width: 100%; max-width: 18rem; min-height: 48px; padding-block: var(--space-2);
   background: #f4eee4; color: #161412; border-color: #f4eee4; gap: var(--space-2);
 }
 .welcome__cta:active { background: #e8dfd0; }

@@ -1,8 +1,8 @@
 // The welcome slides (first visit): Welcome, How it works, What you get, the Fanm Path.
-// The dots, Find my funding and the note stay put on every slide.
+// The dots, Get funded and the note stay put on every slide.
 import { test, expect } from "./fixtures";
 
-test("four slides: dots and swiping move between them, and Find my funding stays on screen", async ({ page }) => {
+test("four slides: dots and swiping move between them, and Get funded stays on screen", async ({ page }) => {
   await page.goto("/#/welcome");
   const slides = page.getByTestId("welcome-slide");
   await expect(slides).toHaveCount(4);

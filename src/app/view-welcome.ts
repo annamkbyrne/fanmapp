@@ -1,6 +1,6 @@
 // The front door for a first visit (no profile yet). Like the onboarding slides in many store apps:
 // swipe through four slides (Welcome, How it works, What you get, the Fanm Path) while the dots,
-// "Find my funding" and the note stay put at the bottom. Words come from the website (fanmco.netlify.app),
+// "Get funded" and the note stay put at the bottom. Words come from the website (fanmco.netlify.app),
 // adapted to the app's guardrails. Swiping is native CSS scroll snap; the dots are buttons, so it also
 // works with a keyboard, a switch or a screen reader. See docs/v3-welcome-and-pricing-plan.md.
 import type { View } from "./ctx.ts";
