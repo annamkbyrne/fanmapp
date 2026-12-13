@@ -4,13 +4,34 @@ import { test, expect, seed, mockListings, stored, KEYS, BROWARD_PROFILE, DEVICE
 const h1 = (page: import("@playwright/test").Page) => page.getByRole("heading", { level: 1 });
 
 test.describe("1. First visit and onboarding", () => {
-  test("a first visit lands on onboarding and Miami-Dade walks through the district step, skip and back", async ({ page }) => {
+  test("a first visit lands on the welcome screen; Find my funding starts onboarding", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveURL(/#\/onboarding$/);
-    await expect(h1(page)).toHaveText("Where is your business?");
+    await expect(page).toHaveURL(/#\/welcome$/);
+    await expect(h1(page)).toHaveText("FANM The Collective");
+    await expect(page).toHaveTitle(/^Welcome · The FANM Collective/);
+    await expect(page.getByText("Get funding-ready.")).toBeVisible();
+    await expect(page.getByText("Free to start · No credit card")).toBeVisible();
+    await expect(page.locator("#tabbar")).toBeHidden();
+    // Everything fits on one phone screen: the button is visible without scrolling.
+    await expect(page.getByTestId("welcome-start")).toBeInViewport();
     // First load does not steal focus: the skip link is the first Tab stop.
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
+    // "Just looking?" opens the guides without any answers.
+    await page.getByTestId("welcome-browse").click();
+    await expect(h1(page)).toHaveText("Resources");
+    await page.goBack();
+    await page.getByRole("link", { name: "Find my funding" }).click();
+    await expect(page).toHaveURL(/#\/onboarding$/);
+    await expect(h1(page)).toHaveText("Where is your business?");
+    // Back on the first step returns to the welcome screen.
+    await page.getByRole("link", { name: "Back" }).click();
+    await expect(page).toHaveURL(/#\/welcome$/);
+  });
+
+  test("onboarding: Miami-Dade walks through the district step, skip and back, then the plan screen", async ({ page }) => {
+    await page.goto("/#/onboarding");
+    await expect(h1(page)).toHaveText("Where is your business?");
     await expect(page.locator("#tabbar")).toBeHidden(); // no tab bar during onboarding
     await expect(page.getByText("Saved on this phone, not on our servers")).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "Step 1 of 3" })).toBeVisible();
@@ -61,7 +82,18 @@ test.describe("1. First visit and onboarding", () => {
     await expect(h1(page)).toHaveText("What do you need most right now?");
     await expect(page.getByRole("progressbar", { name: "Step 4 of 4" })).toBeVisible();
     await page.getByRole("checkbox", { name: /Money/ }).check();
-    await page.getByRole("button", { name: "See my matches" }).click();
+    await page.getByRole("button", { name: "See my plan" }).click();
+
+    // The plan screen suggests Member for a started business; Start free goes on to Home.
+    await expect(page).toHaveURL(/#\/plan$/);
+    await expect(h1(page)).toHaveText("Here's your plan.");
+    await expect(h1(page)).toBeFocused();
+    await expect(page.locator("#tabbar")).toBeHidden();
+    await expect(page.getByTestId("plan-card")).toHaveAttribute("data-plan", "member");
+    await expect(page.getByTestId("plan-reserve")).toHaveAttribute("href", "https://fanmco.netlify.app/#join");
+    await expect(page.getByTestId("plan-reserve")).toHaveAttribute("target", "_blank");
+    await expect(page.getByText("No plan can promise funding.", { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: "Start free" }).click();
 
     // Home shows matches for Miami-Dade, and the profile has no district because she skipped it.
     await expect(page).toHaveURL(/#\/home$/);
@@ -87,7 +119,7 @@ test.describe("1. First visit and onboarding", () => {
   });
 
   test("Miami-Dade with a district stores it; a non-Miami-Dade county has 3 steps and drops a stale district", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/#/onboarding");
     await page.getByRole("radio", { name: "Miami-Dade" }).check();
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByLabel("District", { exact: true }).selectOption("5");
@@ -100,7 +132,11 @@ test.describe("1. First visit and onboarding", () => {
     await expect(page.getByRole("progressbar", { name: "Step 2 of 3" })).toBeVisible();
     await page.getByRole("radio", { name: /Growing/ }).check();
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.getByRole("button", { name: "See my matches" }).click(); // needs: none is allowed
+    await page.getByRole("button", { name: "See my plan" }).click(); // needs: none is allowed
+    await expect(page).toHaveURL(/#\/plan$/);
+    await expect(page.getByTestId("plan-card")).toHaveAttribute("data-plan", "founding"); // growing -> Founding
+    await expect(page.getByTestId("plan-card")).toContainText("as long as you've done your checklist steps");
+    await page.getByRole("button", { name: "Start free" }).click();
     await expect(page).toHaveURL(/#\/home$/);
     expect(JSON.parse((await stored(page, KEYS.profile)) ?? "null")).toEqual({ county: "broward", stage: "growing", forProfit: true, needs: [] });
     expect(realListings().some((l) => l.counties.includes("broward"))).toBe(true);
@@ -108,7 +144,7 @@ test.describe("1. First visit and onboarding", () => {
   });
 
   test("the 'Not in South Florida?' disclosure keeps focus and offers guides", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/#/onboarding");
     const toggle = page.getByRole("button", { name: "Not in South Florida?" });
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -417,8 +453,8 @@ test.describe("5. Me: edit profile, reorder, delete my data", () => {
     // Delete for real.
     await del.click();
     await dialog.getByRole("button", { name: "Delete my data" }).click();
-    await expect(page).toHaveURL(/#\/onboarding$/);
-    await expect(h1(page)).toHaveText("Where is your business?");
+    await expect(page).toHaveURL(/#\/welcome$/);
+    await expect(h1(page)).toHaveText("FANM The Collective");
     await expect(h1(page)).toBeFocused();
     await expect(page.locator("#status")).toHaveText("Your data was deleted from this phone.");
     expect(await stored(page, KEYS.profile)).toBeNull();
@@ -429,7 +465,7 @@ test.describe("5. Me: edit profile, reorder, delete my data", () => {
 
   test("Me shows its sections in a fixed order, with the iPhone-or-fallback install help and the help link", async ({ page }) => {
     await page.goto("/#/me");
-    await expect(page.locator("main h2")).toHaveText(["My profile", "My shortlist", "Add Fanm to your home screen", "Get help", "Your data"]);
+    await expect(page.locator("main h2")).toHaveText(["My profile", "Your plan", "My shortlist", "Add Fanm to your home screen", "Get help", "Your data"]);
     await page.getByRole("button", { name: /What does "Looks like a fit" mean\?/ }).click();
     await expect(page.getByText(/It is not a promise of funding/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Read the scam checklist" })).toHaveAttribute("href", "#/learn/spot-funding-scams");

@@ -123,6 +123,7 @@ export const viewScorecard: View = (main, ctx) => {
         h("a", { class: "btn btn--primary", href: "#/funding" }, t("scorecard.result.funding")),
         h("button", { type: "button", class: "btn btn--secondary", "data-testid": "scorecard-retake", onclick: () => { index = 0; showResult = false; renderQuestion(); } }, t("scorecard.result.retake")),
       ),
+      ...(ctx.store.readProfile() ? [h("p", null, h("a", { href: "#/plan", "data-testid": "scorecard-plan" }, t("scorecard.result.plan")))] : []),
       h("p", null, h("a", { href: WEBSITE_URL, target: "_blank", rel: "noopener noreferrer" }, t("scorecard.result.website"), h("span", { class: "sr-only" }, ` ${t("common.opensNewTab")}`), icon("external"))),
     );
     if (!firstPaint) announce(t("scorecard.result.announce", { count: r.score }));

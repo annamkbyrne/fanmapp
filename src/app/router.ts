@@ -10,6 +10,8 @@ export type Route =
   | { name: "agents" }
   | { name: "agent"; id: string }
   | { name: "onboarding" }
+  | { name: "welcome" }
+  | { name: "plan" }
   | { name: "listing"; id: string }
   | { name: "unknown" };
 
@@ -34,6 +36,8 @@ export function parseHash(hash: string): Route {
     case "funding":
     case "me":
     case "onboarding":
+    case "welcome":
+    case "plan":
     case "scorecard":
       return second === undefined ? { name: first } : { name: "unknown" };
     case "learn":
@@ -66,10 +70,16 @@ export function routeHash(r: Route): string {
 
 /** Applies the redirect rules (flows 1.4). Returns the route to actually show. */
 export function resolveRoute(r: Route, hasProfile: boolean): Route {
-  if (r.name === "unknown") return hasProfile ? { name: "home" } : { name: "onboarding" };
-  if (!hasProfile && (r.name === "home" || r.name === "funding")) return { name: "onboarding" };
-  if (hasProfile && r.name === "onboarding") return { name: "home" };
+  // A first visit opens on the welcome screen; its button starts onboarding (docs/v3-welcome-and-pricing-plan.md).
+  if (r.name === "unknown") return hasProfile ? { name: "home" } : { name: "welcome" };
+  if (!hasProfile && (r.name === "home" || r.name === "funding" || r.name === "plan")) return { name: "welcome" };
+  if (hasProfile && (r.name === "onboarding" || r.name === "welcome")) return { name: "home" };
   return r;
+}
+
+/** Screens that are part of the first-run flow: full screen, no tab bar. */
+export function isFlowRoute(r: Route): boolean {
+  return r.name === "welcome" || r.name === "onboarding" || r.name === "plan";
 }
 
 // ---- navigation history, so Back can restore scroll and focus ----
@@ -118,6 +128,7 @@ export function tabFor(r: Route, prev: Route | null): "home" | "funding" | "lear
   if (r.name === "agent") return "agents";
   if (r.name === "guide") return "learn";
   if (r.name === "scorecard") return prev?.name === "me" ? "me" : "home";
+  if (r.name === "plan") return prev?.name === "me" ? "me" : prev?.name === "scorecard" ? "home" : null;
   if (r.name === "listing") return prev && isTabRoute(prev) && prev.name !== "learn" && prev.name !== "agents" ? prev.name : "funding";
   return null;
 }

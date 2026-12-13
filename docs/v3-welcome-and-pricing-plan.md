@@ -1,6 +1,7 @@
 # v3 plan: the welcome screen, free vs. paid, and the roadmap
 
-> Research and recommendation for the project lead, 2026-12-13. Nothing is built yet.
+> Research and recommendation for the project lead, 2026-12-13.
+> **Status:** the lead said yes to all four decisions in §7. Phase A is built. After compliance review ([docs/reviews/v3-welcome-plan-compliance-review.md](reviews/v3-welcome-plan-compliance-review.md)), the headline is **"Get funding-ready. *period.*"**, the button is **"Find my funding"**, and the Founding price-lock sentence waits until the terms are confirmed.
 > Question: should the app open on a branded welcome screen, and should new founders see paid plans right away or start free and be nudged later?
 
 ## 1. The short answer

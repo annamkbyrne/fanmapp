@@ -3,7 +3,7 @@ import { backLabelKey, nextNav, parseHash, previousRoute, resolveRoute, routeHas
 
 describe("parseHash", () => {
   it("parses the tab routes", () => {
-    for (const name of ["home", "funding", "learn", "me", "onboarding"] as const) expect(parseHash(`#/${name}`)).toEqual({ name });
+    for (const name of ["home", "funding", "learn", "me", "onboarding", "welcome", "plan"] as const) expect(parseHash(`#/${name}`)).toEqual({ name });
   });
   it("treats an empty hash as home", () => {
     expect(parseHash("")).toEqual({ name: "home" });
@@ -31,16 +31,23 @@ describe("parseHash", () => {
 });
 
 describe("redirects", () => {
-  it("sends home and funding to onboarding without a profile", () => {
-    expect(resolveRoute({ name: "home" }, false)).toEqual({ name: "onboarding" });
-    expect(resolveRoute({ name: "funding" }, false)).toEqual({ name: "onboarding" });
-    expect(resolveRoute({ name: "unknown" }, false)).toEqual({ name: "onboarding" });
+  it("sends home, funding and the plan screen to the welcome screen without a profile", () => {
+    expect(resolveRoute({ name: "home" }, false)).toEqual({ name: "welcome" });
+    expect(resolveRoute({ name: "funding" }, false)).toEqual({ name: "welcome" });
+    expect(resolveRoute({ name: "plan" }, false)).toEqual({ name: "welcome" });
+    expect(resolveRoute({ name: "unknown" }, false)).toEqual({ name: "welcome" });
+  });
+  it("lets onboarding start from the welcome screen without a profile", () => {
+    expect(resolveRoute({ name: "onboarding" }, false)).toEqual({ name: "onboarding" });
+    expect(resolveRoute({ name: "welcome" }, false)).toEqual({ name: "welcome" });
   });
   it("lets learn, guides, me and listings work without a profile", () => {
     for (const r of [{ name: "learn" }, { name: "me" }, { name: "guide", slug: "x" }, { name: "listing", id: "x" }] as const) expect(resolveRoute(r, false)).toEqual(r);
   });
   it("never re-asks onboarding once there is a profile", () => {
     expect(resolveRoute({ name: "onboarding" }, true)).toEqual({ name: "home" });
+    expect(resolveRoute({ name: "welcome" }, true)).toEqual({ name: "home" });
+    expect(resolveRoute({ name: "plan" }, true)).toEqual({ name: "plan" });
     expect(resolveRoute({ name: "unknown" }, true)).toEqual({ name: "home" });
   });
 });

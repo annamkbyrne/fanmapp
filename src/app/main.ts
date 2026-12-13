@@ -6,7 +6,7 @@ import type { Ctx, View } from "./ctx.ts";
 import { getListings, getMessages } from "./data.ts";
 import { setMessages, t } from "./i18n.ts";
 import { deadlineBadgeCount } from "./logic.ts";
-import { nextNav, parseHash, previousRoute, resolveRoute, routeHash, tabFor } from "./router.ts";
+import { isFlowRoute, nextNav, parseHash, previousRoute, resolveRoute, routeHash, tabFor } from "./router.ts";
 import type { Nav, Route } from "./router.ts";
 import { createStore } from "./store.ts";
 import { buildTabbar, updateTabbar } from "./tabbar.ts";
@@ -17,6 +17,8 @@ import { viewListing } from "./view-listing.ts";
 import { viewMe } from "./view-me.ts";
 import { viewOnboarding } from "./view-onboarding.ts";
 import { viewScorecard } from "./view-scorecard.ts";
+import { viewPlan } from "./view-plan.ts";
+import { viewWelcome } from "./view-welcome.ts";
 import { viewAgent, viewAgents } from "../console/view-agents.ts";
 
 
@@ -54,6 +56,8 @@ const VIEWS: Record<string, View> = {
   guide: viewGuide,
   me: viewMe,
   onboarding: viewOnboarding,
+  welcome: viewWelcome,
+  plan: viewPlan,
   listing: viewListing,
   scorecard: viewScorecard,
   agents: viewAgents,
@@ -152,8 +156,10 @@ function route_(): void {
   currentHash = canonical;
   currentRoute = resolved;
   currentPrev = previousRoute(nav);
-  document.body.classList.toggle("is-onboarding", resolved.name === "onboarding");
-  tabbarEl.hidden = resolved.name === "onboarding";
+  const flow = isFlowRoute(resolved) && !(resolved.name === "plan" && currentPrev !== null && currentPrev.name !== "onboarding");
+  document.body.classList.toggle("is-onboarding", flow);
+  document.body.classList.toggle("is-welcome", resolved.name === "welcome");
+  tabbarEl.hidden = flow;
   updateTabbar(tabbarEl, tabFor(resolved, currentPrev), 0);
 
   const view = VIEWS[resolved.name] ?? viewHome;

@@ -14,7 +14,9 @@ const heading = (text: string) => async (page: Page) => {
 };
 
 const ROUTES: Route[] = [
+  { name: "welcome", hash: "#/welcome", profile: false, ready: async (p) => { await heading("FANM The Collective")(p); await expect(p.getByTestId("welcome-start")).toBeVisible(); } },
   { name: "onboarding: county", hash: "#/onboarding", profile: false, ready: heading("Where is your business?") },
+  { name: "plan (after onboarding)", hash: "#/plan", profile: true, ready: async (p) => { await heading("Here's your plan.")(p); await expect(p.getByTestId("plan-card")).toBeVisible(); } },
   { name: "home", hash: "#/home", profile: true, ready: async (p) => { await heading("This week")(p); await expect(p.getByTestId("match-card").first()).toBeVisible(); } },
   { name: "funding", hash: "#/funding", profile: true, ready: async (p) => { await heading("Funding")(p); await expect(p.getByTestId("match-card")).toHaveCount(4); } },
   { name: "listing", hash: `#/listing/${SAMPLE_IDS.closing}`, profile: true, ready: async (p) => { await heading("Sample Closing Grant (Sample)")(p); await expect(p.getByRole("heading", { level: 2, name: "The facts" })).toBeVisible(); await expect(p.getByTestId("assistant")).toBeVisible(); } },
@@ -114,7 +116,7 @@ for (const mode of modes) {
     });
 
     test("onboarding district, stage and needs steps: no violations", async ({ page, axe }) => {
-      await page.goto("/");
+      await page.goto("/#/onboarding");
       await page.getByRole("radio", { name: "Miami-Dade" }).check();
       await page.getByRole("button", { name: "Continue" }).click();
       expect(summary((await axe()).violations), "district").toEqual([]);
@@ -206,7 +208,7 @@ test.describe("9. keyboard only", () => {
   });
 
   test("onboarding to Home by keyboard only", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/#/onboarding");
     const radio = page.getByRole("radio", { name: "Broward" });
     await radio.focus();
     await page.keyboard.press("Space");
@@ -219,7 +221,11 @@ test.describe("9. keyboard only", () => {
     await page.keyboard.press("Space");
     await page.getByRole("button", { name: "Continue" }).focus();
     await page.keyboard.press("Enter");
-    await page.getByRole("button", { name: "See my matches" }).focus();
+    await page.getByRole("button", { name: "See my plan" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#\/plan$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+    await page.getByRole("button", { name: "Start free" }).focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#\/home$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
@@ -294,8 +300,14 @@ test.describe("10. touch targets: at least 44 x 44 CSS px", () => {
     expect(await undersized(page, "dialog"), "delete dialog").toEqual([]);
   });
 
-  test("onboarding steps", async ({ page }) => {
+  test("welcome screen", async ({ page }) => {
     await page.goto("/");
+    await expect(page.getByTestId("welcome-start")).toBeVisible();
+    expect(await undersized(page, "main"), "welcome").toEqual([]);
+  });
+
+  test("onboarding steps", async ({ page }) => {
+    await page.goto("/#/onboarding");
     expect(await undersized(page, "main"), "county").toEqual([]);
     await page.getByRole("radio", { name: "Miami-Dade" }).check();
     await page.getByRole("button", { name: "Continue" }).click();

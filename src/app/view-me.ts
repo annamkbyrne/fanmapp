@@ -39,6 +39,17 @@ export const viewMe: View = (main, ctx) => {
   const helpHeading = h("h2", { id: "me-help", class: "section-title", tabindex: "-1" }, t("me.help.title"));
   const helpSection = h("section", { "aria-labelledby": "me-help" }, helpHeading);
   const dataSection = h("section", { "aria-labelledby": "data-h" });
+  const planSection = h("section", { "aria-labelledby": "plan-h", "data-testid": "me-plan" });
+  const renderPlan = () => {
+    planSection.hidden = store.readProfile() === null; // the plan screen needs her answers
+    planSection.replaceChildren(
+      h("h2", { id: "plan-h", class: "section-title" }, t("me.plan.title")),
+      h("div", { class: "card me-plan" },
+        h("p", { class: "me-plan__name" }, t("plan.free.name"), " ", h("span", { class: "meta" }, t("me.plan.free"))),
+        h("a", { class: "btn btn--secondary", href: "#/plan", "data-testid": "me-plan-link" }, t("me.plan.see")),
+      ),
+    );
+  };
   const installHeading = h("h2", { id: "install-h", class: "section-title", tabindex: "-1" }, t("me.install.title"));
 
   // ================= profile =================
@@ -311,7 +322,7 @@ export const viewMe: View = (main, ctx) => {
           onConfirm: () => {
             store.clearMyData();
             announce(t("me.delete.done"));
-            ctx.navigate("#/onboarding");
+            ctx.navigate("#/welcome");
           },
         }),
       );
@@ -320,9 +331,10 @@ export const viewMe: View = (main, ctx) => {
     dataSection.replaceChildren(...kids);
   };
 
-  main.replaceChildren(h("div", { class: "view view--fade" }, banner(), h1, profileSection, shortlistSection, installSection, helpSection, dataSection, pageFooter()));
+  main.replaceChildren(h("div", { class: "view view--fade" }, banner(), h1, profileSection, planSection, shortlistSection, installSection, helpSection, dataSection, pageFooter()));
   ctx.setTitle(t("title.me"));
   renderProfile();
+  renderPlan();
   renderInstall();
   renderData();
   const target = ctx.takeFocusTarget();
@@ -335,6 +347,6 @@ export const viewMe: View = (main, ctx) => {
   } else ctx.ready(h1);
   loadListings();
   const off = onInstallChange(renderInstall);
-  const offStore = store.onChange(renderData);
+  const offStore = store.onChange(() => { renderData(); renderPlan(); });
   return { destroy: () => { off(); offStore(); } };
 };

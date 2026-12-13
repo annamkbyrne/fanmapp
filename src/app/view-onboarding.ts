@@ -78,6 +78,8 @@ export const viewOnboarding: View = (main, ctx) => {
       top.append(
         h("button", { type: "button", class: "back-link", onclick: () => history.back() }, icon("chevron-left"), t("common.back")),
       );
+    } else {
+      top.append(h("a", { class: "back-link", href: "#/welcome" }, icon("chevron-left"), t("common.back")));
     }
     view.append(
       top,
@@ -199,7 +201,7 @@ export const viewOnboarding: View = (main, ctx) => {
           return;
         }
         announce(t("onboarding.done"));
-        ctx.navigate("#/home");
+        ctx.navigate("#/plan");
       };
       primary = h("button", { type: "button", class: "btn btn--primary btn--block", "data-testid": "onboarding-finish", onclick: finish }, t("onboarding.finish"));
       if (storageFailed) extras.push(h("button", { type: "button", class: "btn btn--secondary", onclick: finish }, t("common.tryAgain")));

@@ -565,3 +565,53 @@ dialog.sheet .sheet__body { background: var(--color-surface); border-radius: var
 .path-tag .icon { inline-size: 1rem; block-size: 1rem; }
 .path-tag--ok { color: var(--color-success); }
 .path-tag--blocked { color: var(--color-danger); }
+
+/* ---------- Welcome (first visit): the website hero, as an app screen ---------- */
+body.is-welcome { background: var(--fanm-cocoa); color: #f4eee4; }
+.welcome {
+  min-height: calc(100svh - var(--safe-bottom));
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  gap: var(--space-4); padding: var(--space-8) var(--space-6);
+  max-width: 34rem; margin-inline: auto;
+}
+.welcome > * { margin: 0; }
+.welcome__brand { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); font-weight: 400; outline-offset: 6px; }
+.welcome__fanm { font-family: var(--font-display); font-size: clamp(4rem, 22vw, 6.5rem); line-height: 0.9; letter-spacing: 0.02em; font-weight: 400; color: #f4eee4; }
+.welcome__the { font-family: var(--font-sans); font-size: var(--text-footnote); font-weight: 500; letter-spacing: 0.45em; text-transform: uppercase; padding-inline-start: 0.45em; color: #f4eee4; }
+.welcome__rule { display: block; width: 3.5rem; height: 1px; background: #e9c6b1; margin-block: var(--space-2); }
+.welcome__headline { font-size: clamp(2.25rem, 11vw, 3rem); line-height: 1.05; font-weight: 500; text-transform: uppercase; letter-spacing: 0.01em; color: #f4eee4; }
+.welcome__headline em { display: block; font-family: var(--font-accent); font-style: italic; font-weight: 400; text-transform: none; color: #e9c6b1; }
+.welcome__blurb { font-size: var(--text-body); line-height: 1.55; color: #e8dfd0; max-width: 24rem; }
+.welcome__cta {
+  margin-block-start: var(--space-2); width: 100%; max-width: 22rem; min-height: 52px;
+  background: #f4eee4; color: #161412; border-color: #f4eee4; gap: var(--space-2);
+}
+.welcome__cta:active { background: #e8dfd0; }
+.welcome__cta:focus-visible { outline: 2px solid #e9c6b1; outline-offset: 3px; }
+.welcome__note { font-family: var(--font-mono); font-size: var(--text-footnote); letter-spacing: 0.08em; text-transform: uppercase; color: #e8dfd0; }
+.welcome__browse { font-size: var(--text-subhead); color: #e8dfd0; }
+.welcome__browse a { color: #f4eee4; min-height: var(--target-min); display: inline-flex; align-items: center; text-underline-offset: 3px; }
+.welcome a:focus-visible { outline: 2px solid #e9c6b1; outline-offset: 3px; }
+
+/* ---------- Your plan ---------- */
+.plan-card { display: grid; gap: var(--space-2); margin-block: var(--space-4); border-width: 2px; border-color: var(--color-text); }
+.plan-card > * { margin: 0; }
+.plan-card__name { font-family: var(--font-display); font-size: var(--text-title1); font-weight: 400; }
+.plan-card__price { font-size: var(--text-title2); font-weight: 500; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; }
+.plan-card__sub { font-size: var(--text-subhead); font-weight: 400; color: var(--color-text-secondary); }
+.plan-card__list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.plan-card__list li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2); align-items: start; margin: 0; }
+.plan-card__list .icon { color: var(--color-success); inline-size: 1.25rem; block-size: 1.25rem; margin-block-start: 2px; }
+.plan-card__condition { font-size: var(--text-subhead); color: var(--color-text-secondary); border-block-start: 1px solid var(--color-rule); padding-block-start: var(--space-2); }
+.plan__actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3); }
+.plan__actions .btn { width: 100%; }
+.plan__status:empty { display: none; }
+.plan__status { font-weight: var(--weight-semibold); }
+.plan-compare { margin-block: var(--space-4); }
+.plan-compare summary { min-height: var(--target-min); display: flex; align-items: center; cursor: pointer; font-weight: var(--weight-semibold); }
+.plan-compare__list { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
+.plan-compare__item { border: 1px solid var(--color-rule); padding: var(--space-3) var(--space-4); margin: 0; display: grid; gap: var(--space-1); }
+.plan-compare__item > p { margin: 0; }
+.plan-compare__sub { color: var(--color-text-secondary); font-size: var(--text-subhead); }
+.me-plan { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; }
+.me-plan__name { margin: 0; font-family: var(--font-display); font-size: var(--text-title2); }
