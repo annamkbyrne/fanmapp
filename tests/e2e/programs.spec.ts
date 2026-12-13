@@ -55,7 +55,7 @@ test("works without a profile, and the switch goes back to For you", async ({ pa
   await expect(h1(page)).toHaveText("Verified programs for South Florida founders");
   await expect(page.getByTestId("program-card").first()).toBeVisible();
   await seed(page, { profile: BROWARD_PROFILE });
-  await page.goto("/#/funding/all");
+  await page.reload();
   await page.getByTestId("switch-funding").click();
   await expect(h1(page)).toHaveText("Funding");
   await expect(page.getByTestId("switch-funding")).toHaveAttribute("aria-current", "page");

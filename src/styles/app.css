@@ -692,7 +692,7 @@ body.is-welcome { background: var(--fanm-cocoa); color: #f4eee4; }
 
 /* ---------- top bar: wordmark, Get funded, Menu (like the website header) ---------- */
 .topbar {
-  position: sticky; inset-block-start: 0; z-index: var(--z-bar);
+  position: relative; z-index: var(--z-bar);
   background: var(--fanm-paper); color: var(--fanm-ink);
   border-block-end: 1px solid var(--color-rule);
   padding-block-start: var(--safe-top);
@@ -743,4 +743,4 @@ body.is-welcome { background: var(--fanm-cocoa); color: #f4eee4; }
 .menu-sheet__soon { color: var(--color-text-secondary); flex-wrap: wrap; }
 body.menu-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .menu-sheet[open] { animation: none; } }
-html { scroll-padding-block-start: calc(72px + var(--safe-top)); }
+.programs__scam a, .programs__score a { display: inline-flex; align-items: center; min-height: var(--target-min); }
