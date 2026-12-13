@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import { backLabelKey, nextNav, parseHash, previousRoute, resolveRoute, routeHash, tabFor } from "../../src/app/router.ts";
+
+describe("parseHash", () => {
+  it("parses the tab routes", () => {
+    for (const name of ["home", "funding", "learn", "me", "onboarding"] as const) expect(parseHash(`#/${name}`)).toEqual({ name });
+  });
+  it("treats an empty hash as home", () => {
+    expect(parseHash("")).toEqual({ name: "home" });
+    expect(parseHash("#")).toEqual({ name: "home" });
+    expect(parseHash("#/")).toEqual({ name: "home" });
+  });
+  it("parses listings and guides, decoding the id", () => {
+    expect(parseHash("#/listing/florida-sbdc")).toEqual({ name: "listing", id: "florida-sbdc" });
+    expect(parseHash("#/learn/spot-funding-scams")).toEqual({ name: "guide", slug: "spot-funding-scams" });
+    expect(parseHash("#/listing/a%20b")).toEqual({ name: "listing", id: "a b" });
+  });
+  it("sends junk to unknown", () => {
+    expect(parseHash("#/nope")).toEqual({ name: "unknown" });
+    expect(parseHash("#/listing")).toEqual({ name: "unknown" });
+    expect(parseHash("#/home/extra")).toEqual({ name: "unknown" });
+    expect(parseHash("#/listing/%E0%A4%A")).toEqual({ name: "unknown" });
+    expect(parseHash("#/listing/a/b")).toEqual({ name: "unknown" });
+  });
+  it("ignores a query string", () => {
+    expect(parseHash("#/funding?x=1")).toEqual({ name: "funding" });
+  });
+  it("round-trips through routeHash", () => {
+    for (const h of ["#/home", "#/funding", "#/learn", "#/me", "#/onboarding", "#/listing/abc", "#/learn/some-guide"]) expect(routeHash(parseHash(h))).toBe(h);
+  });
+});
+
+describe("redirects", () => {
+  it("sends home and funding to onboarding without a profile", () => {
+    expect(resolveRoute({ name: "home" }, false)).toEqual({ name: "onboarding" });
+    expect(resolveRoute({ name: "funding" }, false)).toEqual({ name: "onboarding" });
+    expect(resolveRoute({ name: "unknown" }, false)).toEqual({ name: "onboarding" });
+  });
+  it("lets learn, guides, me and listings work without a profile", () => {
+    for (const r of [{ name: "learn" }, { name: "me" }, { name: "guide", slug: "x" }, { name: "listing", id: "x" }] as const) expect(resolveRoute(r, false)).toEqual(r);
+  });
+  it("never re-asks onboarding once there is a profile", () => {
+    expect(resolveRoute({ name: "onboarding" }, true)).toEqual({ name: "home" });
+    expect(resolveRoute({ name: "unknown" }, true)).toEqual({ name: "home" });
+  });
+});
+
+describe("nav history", () => {
+  it("detects push, back, forward and same", () => {
+    let nav = { stack: ["#/home"], pos: 0 };
+    let r = nextNav(nav, "#/funding");
+    expect(r.dir).toBe("push");
+    nav = r.nav;
+    r = nextNav(nav, "#/listing/a");
+    expect(r.dir).toBe("push");
+    nav = r.nav;
+    expect(previousRoute(nav)).toEqual({ name: "funding" });
+    r = nextNav(nav, "#/funding");
+    expect(r.dir).toBe("back");
+    nav = r.nav;
+    expect(nextNav(nav, "#/funding").dir).toBe("same");
+    r = nextNav(nav, "#/listing/a");
+    expect(r.dir).toBe("forward");
+  });
+  it("drops forward history on a new push", () => {
+    const back = nextNav({ stack: ["#/home", "#/funding"], pos: 1 }, "#/home").nav;
+    const r = nextNav(back, "#/me");
+    expect(r.dir).toBe("push");
+    expect(r.nav.stack).toEqual(["#/home", "#/me"]);
+  });
+  it("picks the Back label from where she came from", () => {
+    expect(backLabelKey({ name: "home" }, "nav.back.funding")).toBe("nav.back.home");
+    expect(backLabelKey({ name: "me" }, "nav.back.funding")).toBe("nav.back.me");
+    expect(backLabelKey(null, "nav.back.funding")).toBe("nav.back.funding");
+  });
+  it("marks the right tab", () => {
+    expect(tabFor({ name: "guide", slug: "x" }, null)).toBe("learn");
+    expect(tabFor({ name: "listing", id: "x" }, { name: "home" })).toBe("home");
+    expect(tabFor({ name: "listing", id: "x" }, null)).toBe("funding");
+    expect(tabFor({ name: "onboarding" }, null)).toBeNull();
+  });
+});

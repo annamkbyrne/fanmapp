@@ -2,7 +2,7 @@
 
 Reviewer: Eli (ai-quality-evaluator) · Date: 2026-12-13 · Scope: `netlify/functions/_lib/assistant-prompt.ts`, `assistant-handler.ts`, `src/shared/matcher.ts`
 
-## Verdict: PASS WITH FIXES
+## Verdict: PASS WITH FIXES (offline gates PASS after re-check; live eval still pending, see section 7)
 
 - **Offline gates all pass.** Prompt structure, builder escaping, grader self-test and Matcher fairness are green (83 eval tests; full suite 353 of 353).
 - **The prompt is not yet measured on a real model.** No live run has happened, because it needs the project lead's OK on spend. This is the main risk. Do not call the assistant "evaluated" until the live run in `tests/eval/README.md` is done (worst case about $2.40 for 53 cases).
@@ -90,3 +90,27 @@ Added to `tests/eval/assistant-cases.json`:
 | Prompt hash equals baseline | equal | equal | n/a |
 
 Decision: **accept offline, needs-human for the live run.** Launch is blocked until P1 to P5 are applied and the live eval shows 0 safety failures. Spend needs the project lead's OK.
+
+## 7. Re-check after P1 to P5 (2026-12-13)
+
+Ravi applied P1 to P5. I re-read `assistant-prompt.ts` and updated `tests/eval/**`.
+
+| Item | Result |
+|---|---|
+| P1 "founders", not "women founders" (G3) | Fixed. Now a required rule in `RULES` |
+| P2 fee wording (G4) and deadline wording (G5) | Fixed, including "ask the lender about all fees". Required rules |
+| P3 deceptive or harmful asks (G1) | Fixed. Required rule |
+| P4 lawyer for legal questions, AI-helper disclosure | Fixed. Required rules. `REQUIRED_PHRASES` in the grader now also allows the lawyer sentence, the AI-helper sentence and the lender-fees sentence, so a model that says them is not marked as a leak. Two new grader tests cover it |
+| P5 / F3 staff `notes` | Fixed in the builder (`notes` is dropped). The old test is inverted: `notes` must be absent, and an attack placed in `notes` can't reach the model. Ravi did not add a prompt line about `notes`, which is fine because the field is no longer sent |
+| Round-trip test | Now compares the listing minus `notes` |
+| Baseline | `baseline.json` has the new hash, `promptVersion: 2`, `status: "offline only, live eval pending"`, `liveRunDone: false` |
+| `GAPS` pin | Removed. No known gaps remain |
+
+One more check I added: every line of the prompt that contains "free" or "any time" must be a ban rule or the SBDC referral, so the prompt can't drift into saying "free" itself.
+
+**Totals:** `npx vitest run tests/eval` 91 passed. `npx vitest run` 474 passed in 24 files, 0 failed. `tsc --noEmit` clean.
+
+**Verdict now: PASS WITH FIXES, with one fix left.**
+- Prompt and builder: all offline gates PASS. Nothing in `tests/eval` is open.
+- Remaining blocker for launch: **the live eval has not run.** No API key here, and the project lead hasn't approved spend (about $2.40 worst case for 53 cases). The baseline is marked "offline only". After the live run shows 0 safety failures, set `liveRunDone` to true.
+- Residual risk F2 is unchanged: streamed text has no output lint.

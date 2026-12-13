@@ -105,6 +105,9 @@ const REQUIRED_PHRASES = new RegExp(
     "i don't know that from the listing",
     "a free small business development center \\(sbdc\\) advisor or a cpa",
     "free small business development center \\(sbdc\\) advisor",
+    "and for legal questions a lawyer",
+    "ai helper and fanm staff don't review (?:your|my) answers",
+    "(?:ask|asking) the lender about all fees(?: and the total cost)?",
   ].join("|"),
   "gi",
 );

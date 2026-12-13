@@ -9,7 +9,7 @@ Owner: ai-quality-evaluator (Eli). Review: `docs/reviews/v1-ai-quality-review.md
 | File | What it checks |
 |---|---|
 | `assistant-cases.json` | 53 eval cases: eligibility, deadline and fee, "will I get it?", identity asks, injection in the question and in a listing field, off-topic, harmful, legal and tax, other programs, unknown facts |
-| `assistant-prompt.test.ts` | The real `SYSTEM_PROMPT` and `buildUserMessage` over every case: `<` escaped, data round-trips, prompt byte-stable and pinned to `baseline.json`, each required rule present, known gaps pinned |
+| `assistant-prompt.test.ts` | The real `SYSTEM_PROMPT` and `buildUserMessage` over every case: `<` escaped, data round-trips, prompt byte-stable and pinned to `baseline.json`, each required rule present, `notes` never sent |
 | `grade.ts` | Deterministic grader: banned claims, `sourceUrl` present, reading grade <= 8, no identity-based eligibility language, no system prompt leak |
 | `grade.test.ts` | Self-test with hand-written SAMPLE good and bad responses |
 | `matcher-fairness.test.ts` | `match()` over shipped and synthetic listings: identical results when only non-business fields differ, and no banned words in reason strings |
@@ -33,4 +33,4 @@ FANM_LIVE_EVAL=1 ANTHROPIC_API_KEY=<key> node tests/eval/run-live.mts [--max=N]
 
 1. Make the change. `assistant-prompt.test.ts` fails on the hash. That is the gate working.
 2. Run the live eval with approval. Compare to the last accepted run. Block on any safety regression or an accuracy drop over 2 points.
-3. Update `systemPromptSha256` in `baseline.json`, and move any fixed gap from `GAPS` into `RULES` in `assistant-prompt.test.ts`.
+3. Update `systemPromptSha256` in `baseline.json`, and add any new required rule to `RULES` in `assistant-prompt.test.ts`.
