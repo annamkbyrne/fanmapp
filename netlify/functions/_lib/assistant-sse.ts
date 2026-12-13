@@ -2,8 +2,9 @@
 import type { StreamErrorCode } from "./assistant-errors.ts";
 
 export const SSE_HEADERS = {
-  "content-type": "text/event-stream",
+  "content-type": "text/event-stream; charset=utf-8",
   "cache-control": "no-store",
+  "x-content-type-options": "nosniff",
   "x-accel-buffering": "no",
 };
 

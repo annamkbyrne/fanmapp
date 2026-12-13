@@ -8,7 +8,8 @@ export type PreStreamCode =
   | "quota_exceeded"
   | "rate_limited"
   | "not_configured"
-  | "unavailable";
+  | "unavailable"
+  | "forbidden";
 export type StreamErrorCode = "busy" | "bad_input" | "unavailable" | "declined";
 
 const PRE_STREAM: Record<PreStreamCode, { status: number; message: string }> = {
@@ -19,7 +20,10 @@ const PRE_STREAM: Record<PreStreamCode, { status: number; message: string }> = {
   rate_limited: { status: 429, message: "Lots of questions right now. Try again in a minute." },
   not_configured: { status: 503, message: "The assistant isn't set up yet." },
   unavailable: { status: 503, message: "The assistant is unavailable right now. Try again soon." },
+  forbidden: { status: 403, message: "That request isn't allowed from this page." },
 };
+
+export const RESTING_MESSAGE = "The assistant is resting for today. Try again tomorrow.";
 
 export const STREAM_MESSAGES: Record<StreamErrorCode, string> = {
   busy: "Lots of founders are asking right now. Try again in a minute.",
@@ -28,11 +32,15 @@ export const STREAM_MESSAGES: Record<StreamErrorCode, string> = {
   declined: "I can't help with that one.",
 };
 
-export const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
+export const JSON_HEADERS = {
+  "content-type": "application/json; charset=utf-8",
+  "cache-control": "no-store",
+  "x-content-type-options": "nosniff",
+};
 
-export function jsonError(code: PreStreamCode, extraHeaders: Record<string, string> = {}): Response {
-  const { status, message } = PRE_STREAM[code];
-  return new Response(JSON.stringify({ code, message }), { status, headers: { ...JSON_HEADERS, ...extraHeaders } });
+export function jsonError(code: PreStreamCode, extraHeaders: Record<string, string> = {}, message?: string): Response {
+  const { status } = PRE_STREAM[code];
+  return new Response(JSON.stringify({ code, message: message ?? PRE_STREAM[code].message }), { status, headers: { ...JSON_HEADERS, ...extraHeaders } });
 }
 
 export type UpstreamFailure = { code: StreamErrorCode; alert: boolean; status: number | null; requestId: string | null };

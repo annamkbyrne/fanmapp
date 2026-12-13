@@ -10,6 +10,7 @@ export type LogEntry = {
   upstreamStatus?: number | null;
   alert?: boolean;
   refunded?: boolean;
+  budgetPct?: 80 | 100;
   usage?: { inputTokens: number; outputTokens: number };
 };
 

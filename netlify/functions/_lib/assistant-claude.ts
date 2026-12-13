@@ -11,7 +11,9 @@ export const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 
 export type FinalInfo = {
   stopReason: string | null;
-  usage: { inputTokens: number; outputTokens: number };
+  usage: { inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number };
+  /** True if a fallback model served any part of the answer (priced higher). */
+  fallbackUsed: boolean;
   requestId: string | null;
 };
 
@@ -60,7 +62,13 @@ export function createClaudeClient(opts: { apiKey: string; fetch?: typeof fetch 
           const m = await s.finalMessage();
           return {
             stopReason: m.stop_reason,
-            usage: { inputTokens: m.usage.input_tokens, outputTokens: m.usage.output_tokens },
+            usage: {
+              inputTokens: m.usage.input_tokens,
+              outputTokens: m.usage.output_tokens,
+              cacheReadTokens: m.usage.cache_read_input_tokens ?? 0,
+              cacheWriteTokens: m.usage.cache_creation_input_tokens ?? 0,
+            },
+            fallbackUsed: m.model !== MODEL || (m.usage.iterations ?? []).some((e) => e.type === "fallback_message"),
             requestId: s.request_id ?? null,
           };
         },

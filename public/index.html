@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The FANM Collective</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#5b2a6e">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="FANM">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/app/app.css">
+  <script type="module" src="/app/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#main"></a>
+  <main id="main" tabindex="-1"></main>
+  <div class="toasts">
+    <div id="update-region" role="status" aria-live="polite"></div>
+    <div id="toast-region" role="status" aria-live="polite"></div>
+  </div>
+  <nav id="tabbar" class="tabbar glass glass--bar glass--bottom" hidden></nav>
+  <!-- Polite status region for short messages (Saved, Moved, Answer ready). Never the token stream. -->
+  <div id="status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

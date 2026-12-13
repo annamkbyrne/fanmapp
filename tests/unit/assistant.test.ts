@@ -40,13 +40,31 @@ class MemStore implements QuotaStore {
     this.data.set(key, { count, etag: ++this.etagSeq });
     return true;
   }
+  usd = new Map<string, { usd: number; etag: number }>();
+  async getUsd(key: string) {
+    const v = this.usd.get(key);
+    return v ? { usd: v.usd, etag: String(v.etag) } : null;
+  }
+  async createUsd(key: string, usd: number) {
+    this.beforeWrite?.();
+    if (this.usd.has(key)) return false;
+    this.usd.set(key, { usd, etag: ++this.etagSeq });
+    return true;
+  }
+  async updateUsd(key: string, usd: number, etag: string) {
+    this.beforeWrite?.();
+    const v = this.usd.get(key);
+    if (!v || String(v.etag) !== etag) return false;
+    this.usd.set(key, { usd, etag: ++this.etagSeq });
+    return true;
+  }
   count(key: string) {
     return this.data.get(key)?.count;
   }
 }
 
 type Script = { chunks?: string[]; failBefore?: number; error?: unknown; stopReason?: string };
-const okInfo = (stopReason = "end_turn"): FinalInfo => ({ stopReason, usage: { inputTokens: 100, outputTokens: 20 }, requestId: "req_up1" });
+const okInfo = (stopReason = "end_turn"): FinalInfo => ({ stopReason, usage: { inputTokens: 100, outputTokens: 20, cacheReadTokens: 0, cacheWriteTokens: 0 }, fallbackUsed: false, requestId: "req_up1" });
 
 /** A fake ClaudeClient. `error` is thrown after `failBefore` chunks have been yielded. */
 function fakeClaude(script: Script, seen: { system: string; user: string }[] = []): ClaudeClient {
@@ -77,11 +95,13 @@ let nowValue: Date;
 let seen: { system: string; user: string }[];
 let script: Script;
 let apiKey: string | undefined;
+let env: { disabled: string | undefined; dailyBudgetUsd: string | undefined; allowedOrigins: string[] };
 
 function deps(): AssistantDeps {
   return {
     listings,
     getApiKey: () => apiKey,
+    getEnv: () => env,
     getQuotaStore: () => store,
     createClaude: () => fakeClaude(script, seen),
     now: () => nowValue,
@@ -90,10 +110,10 @@ function deps(): AssistantDeps {
   };
 }
 
-const post = (body: unknown, method = "POST") =>
+const post = (body: unknown, method = "POST", headers: Record<string, string | null> = {}) =>
   new Request("https://fanm.test/api/assistant", {
     method,
-    headers: { "content-type": "application/json" },
+    headers: Object.fromEntries(Object.entries({ "content-type": "application/json", ...headers }).filter(([, v]) => v !== null)) as Record<string, string>,
     body: method === "GET" || method === "HEAD" ? undefined : typeof body === "string" ? body : JSON.stringify(body),
   });
 
@@ -116,6 +136,7 @@ beforeEach(() => {
   nowValue = new Date("2026-12-13T15:00:00Z");
   script = { chunks: ["Hello ", `Check ${listing.sourceUrl}`] };
   apiKey = "sk-ant-test-not-real";
+  env = { disabled: undefined, dailyBudgetUsd: undefined, allowedOrigins: ["https://fanm.test"] };
 });
 
 const keyNow = () => quotaKey(DEVICE, nowValue);
@@ -135,6 +156,8 @@ describe("pre-stream errors", () => {
   test("400 for bad JSON", async () => {
     const res = await handleAssistant(post("{not json"), deps());
     expect(res.status).toBe(400);
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("content-type")).toBe("application/json; charset=utf-8");
     expect(await res.json()).toMatchObject({ code: "bad_request" });
   });
 
@@ -241,12 +264,170 @@ describe("pre-stream errors", () => {
   });
 });
 
+// ---- cross-site checks (S1) -------------------------------------------------
+describe("cross-site checks", () => {
+  const forbidden = async (req: Request) => {
+    const res = await handleAssistant(req, deps());
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ code: "forbidden" });
+    expect(store.data.size).toBe(0);
+    expect(seen).toHaveLength(0);
+  };
+  test("text/plain and missing content type are refused", async () => {
+    await forbidden(post(goodBody(), "POST", { "content-type": "text/plain" }));
+    await forbidden(post(goodBody(), "POST", { "content-type": "application/x-www-form-urlencoded" }));
+    await forbidden(post(goodBody(), "POST", { "content-type": null }));
+  });
+  test("application/json with a charset is accepted", async () => {
+    const res = await handleAssistant(post(goodBody(), "POST", { "content-type": "Application/JSON; charset=utf-8" }), deps());
+    expect(res.status).toBe(200);
+    await res.text();
+  });
+  test("Sec-Fetch-Site other than same-origin is refused, same-origin is allowed", async () => {
+    for (const v of ["cross-site", "same-site", "none"]) await forbidden(post(goodBody(), "POST", { "sec-fetch-site": v }));
+    const ok = await handleAssistant(post(goodBody(), "POST", { "sec-fetch-site": "same-origin" }), deps());
+    expect(ok.status).toBe(200);
+    await ok.text();
+  });
+  test("Sec-Fetch-Site same-origin wins even if Origin is odd; cross-site wins over a matching Origin", async () => {
+    await forbidden(post(goodBody(), "POST", { "sec-fetch-site": "cross-site", origin: "https://fanm.test" }));
+  });
+  test("without Sec-Fetch-Site, Origin must match URL or DEPLOY_PRIME_URL", async () => {
+    await forbidden(post(goodBody(), "POST", { origin: "https://evil.example" }));
+    env.allowedOrigins = [];
+    await forbidden(post(goodBody(), "POST", { origin: "https://fanm.test" })); // nothing configured: fail closed
+    env.allowedOrigins = ["https://fanm.test", "https://deploy-preview-3--fanm.netlify.app"];
+    for (const origin of ["https://fanm.test", "https://deploy-preview-3--fanm.netlify.app"]) {
+      const res = await handleAssistant(post(goodBody(), "POST", { origin }), deps());
+      expect(res.status).toBe(200);
+      await res.text();
+    }
+  });
+  test("neither header (curl) is allowed", async () => {
+    const res = await handleAssistant(post(goodBody()), deps());
+    expect(res.status).toBe(200);
+    await res.text();
+  });
+  test("the check happens before the body is read", async () => {
+    const req = post(goodBody(), "POST", { "content-type": "text/plain" });
+    await handleAssistant(req, deps());
+    expect(req.bodyUsed).toBe(false);
+  });
+});
+
+// ---- spend stop (S2) ---------------------------------------------------------
+describe("spend stop", () => {
+  const RESTING = "The assistant is resting for today. Try again tomorrow.";
+  const day = () => `budget/${nowValue.toISOString().slice(0, 10)}`;
+  const expectResting = async (res: Response) => {
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ code: "unavailable", message: RESTING });
+    expect(seen).toHaveLength(0);
+    expect(store.count(await keyNow())).toBeUndefined(); // no quota used
+  };
+
+  test.each(["1", "true", "TRUE"])("ASSISTANT_DISABLED=%s turns it off", async (v) => {
+    env.disabled = v;
+    await expectResting(await handleAssistant(post(goodBody()), deps()));
+  });
+  test("other ASSISTANT_DISABLED values do not", async () => {
+    env.disabled = "0";
+    const res = await handleAssistant(post(goodBody()), deps());
+    expect(res.status).toBe(200);
+    await res.text();
+  });
+  test.each(["abc", "0", "-5", "NaN", "Infinity"])("invalid budget %s fails closed with an alert", async (v) => {
+    env.dailyBudgetUsd = v;
+    await expectResting(await handleAssistant(post(goodBody()), deps()));
+    expect(logs.at(-1)).toMatchObject({ outcome: "stopped_bad_budget", alert: true });
+  });
+  test("budget defaults to 20", async () => {
+    store.usd.set(day(), { usd: 19.99, etag: 1 });
+    await (await handleAssistant(post(goodBody()), deps())).text();
+    seen.length = 0;
+    store.data.clear();
+    store.usd.set(day(), { usd: 20, etag: 2 });
+    await expectResting(await handleAssistant(post(goodBody()), deps()));
+  });
+  test("over budget stops; a new UTC day starts fresh", async () => {
+    env.dailyBudgetUsd = "1";
+    store.usd.set(day(), { usd: 1.5, etag: 1 });
+    await expectResting(await handleAssistant(post(goodBody()), deps()));
+    nowValue = new Date("2026-12-14T00:00:01Z");
+    const res = await handleAssistant(post(goodBody()), deps());
+    expect(res.status).toBe(200);
+    await res.text();
+  });
+  test("a budget read failure fails closed with no Claude call", async () => {
+    store.getUsd = async () => {
+      throw new Error("blobs down");
+    };
+    const res = await handleAssistant(post(goodBody()), deps());
+    expect(res.status).toBe(503);
+    expect(seen).toHaveLength(0);
+  });
+  test("each call adds its estimated cost at Opus 5.5 list prices", async () => {
+    script = { chunks: ["x"] };
+    await (await handleAssistant(post(goodBody()), deps())).text(); // 100 in, 20 out
+    expect(store.usd.get(day())!.usd).toBeCloseTo((100 * 4 + 20 * 20) / 1e6, 10);
+  });
+  test("fallback and cache usage are priced (higher rates when a fallback answered)", async () => {
+    const { estimateUsd } = await import("../../netlify/functions/_lib/assistant-budget.ts");
+    const usage = { inputTokens: 1000, outputTokens: 1000, cacheReadTokens: 1000, cacheWriteTokens: 1000 };
+    expect(estimateUsd({ usage, fallbackUsed: false })).toBeCloseTo((4 + 20 + 0.2 + 5) / 1000, 10);
+    expect(estimateUsd({ usage, fallbackUsed: true })).toBeCloseTo((5 + 25 + 0.5 + 6.25) / 1000, 10);
+  });
+  test("alerts once at 80% and once at 100%", async () => {
+    env.dailyBudgetUsd = "0.001"; // one call costs 0.0008 (80%); two cost 0.0016
+    await (await handleAssistant(post(goodBody()), deps())).text();
+    expect(logs.filter((l) => l.alert && l.budgetPct === 80)).toHaveLength(1);
+    expect(logs.filter((l) => l.budgetPct === 100)).toHaveLength(0);
+    await (await handleAssistant(post(goodBody()), deps())).text();
+    expect(logs.filter((l) => l.alert && l.budgetPct === 100)).toHaveLength(1);
+    expect(logs.filter((l) => l.budgetPct === 80)).toHaveLength(1);
+  });
+  test("a lost budget write never breaks the answer", async () => {
+    store.createUsd = async () => false;
+    const res = await handleAssistant(post(goodBody()), deps());
+    expect((await readSse(res)).at(-1)!.event).toBe("done");
+  });
+});
+
+// ---- client cancel (S4) -----------------------------------------------------
+describe("client cancel", () => {
+  test("cancel before the first delta is not refunded and logs client_closed", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const d: AssistantDeps = {
+      ...deps(),
+      createClaude: () => ({
+        stream: () => ({
+          text: (async function* () {
+            await gate;
+            throw Object.assign(new Error("aborted"), { status: undefined });
+            yield "";
+          })(),
+          final: async () => okInfo(),
+          abort: () => release(),
+        }),
+      }),
+    };
+    const res = await handleAssistant(post(goodBody()), d);
+    const reader = res.body!.getReader();
+    await reader.cancel();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(store.count(await keyNow())).toBe(1); // still counted
+    expect(logs.at(-1)).toMatchObject({ outcome: "client_closed", refunded: false });
+  });
+});
+
 // ---- streaming --------------------------------------------------------------
 describe("streaming", () => {
   test("success: SSE headers, delta sequence, then done with remaining", async () => {
     const res = await handleAssistant(post(goodBody()), deps());
     expect(res.status).toBe(200);
-    expect(res.headers.get("content-type")).toBe("text/event-stream");
+    expect(res.headers.get("content-type")).toBe("text/event-stream; charset=utf-8");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     expect(res.headers.get("cache-control")).toBe("no-store");
     const events = await readSse(res);
     expect(events).toEqual([
@@ -433,6 +614,7 @@ describe("assistant.mts entry point", () => {
       const res = await assistant(post(goodBody()));
       expect(res.status).toBe(503);
       expect(await res.json()).toMatchObject({ code: "not_configured" });
+      expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     } finally {
       if (saved !== undefined) process.env["ANTHROPIC_API_KEY"] = saved;
     }
@@ -445,5 +627,18 @@ describe("system prompt", () => {
       expect(SYSTEM_PROMPT.toLowerCase()).toContain(phrase.toLowerCase().replace("not verified", "have not verified"));
     }
     expect(SYSTEM_PROMPT).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+  });
+  test("has the compliance and AI-quality rules", () => {
+    expect(SYSTEM_PROMPT).not.toMatch(/women/i);
+    for (const phrase of ['"no application fee is listed"', '"no deadline is listed"', "making up numbers", "for legal questions a lawyer", "I am an AI helper|you are an AI helper"]) {
+      expect(SYSTEM_PROMPT).toMatch(new RegExp(phrase.replace(/[.*+?^${}()[\]\\]/g, (c) => (c === "|" ? "|" : "\\" + c))));
+    }
+  });
+  test("the staff-only notes field never reaches the model", async () => {
+    const { buildUserMessage } = await import("../../netlify/functions/_lib/assistant-prompt.ts");
+    const msg = buildUserMessage({ ...listing, notes: "STAFF ONLY re-check this" }, PROFILE as never, "q", "2026-12-13");
+    expect(msg).not.toContain("STAFF ONLY");
+    expect(msg).not.toContain('"notes"');
+    expect(msg).toContain(listing.name);
   });
 });

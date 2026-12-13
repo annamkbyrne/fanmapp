@@ -13,6 +13,10 @@ export interface QuotaStore {
   createCount(key: string, count: number): Promise<boolean>;
   /** Write only if the etag still matches. Returns false if it lost the race. */
   updateCount(key: string, count: number, etag: string): Promise<boolean>;
+  /** Daily spend counters (`budget/<yyyy-mm-dd>`, value { usd }). Same compare-and-set rules. */
+  getUsd(key: string): Promise<{ usd: number; etag: string } | null>;
+  createUsd(key: string, usd: number): Promise<boolean>;
+  updateUsd(key: string, usd: number, etag: string): Promise<boolean>;
 }
 
 export type Reservation =
