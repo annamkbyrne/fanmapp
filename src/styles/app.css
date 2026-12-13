@@ -568,13 +568,101 @@ dialog.sheet .sheet__body { background: var(--color-surface); border-radius: var
 
 /* ---------- Welcome (first visit): the website hero, as an app screen ---------- */
 body.is-welcome { background: var(--fanm-cocoa); color: #f4eee4; }
+body.is-welcome main { padding: 0; max-width: none; }
 .welcome {
-  min-height: calc(100svh - var(--safe-bottom));
-  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  gap: var(--space-4); padding: var(--space-8) var(--space-6);
-  max-width: 34rem; margin-inline: auto;
+  height: 100svh; display: flex; flex-direction: column;
+  padding-block: var(--safe-top) var(--safe-bottom);
 }
 .welcome > * { margin: 0; }
+/* Slides: native horizontal scroll with snap, one slide per screen. */
+.welcome__track {
+  flex: 1 1 auto; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.welcome__track::-webkit-scrollbar { display: none; }
+.welcome__track:focus-visible { outline: 2px solid #e9c6b1; outline-offset: -4px; }
+@media (prefers-reduced-motion: reduce) { .welcome__track { scroll-behavior: auto; } }
+.welcome__slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; display: flex; }
+.welcome__slide > * { margin: 0; }
+main .welcome__slide { margin: 0; }
+.welcome__slide-inner {
+  margin: auto; width: 100%; max-width: 34rem; padding: var(--space-6) var(--space-6) var(--space-4);
+  display: flex; flex-direction: column; gap: var(--space-3);
+}
+.welcome__slide-inner > * { margin: 0; }
+.welcome__slide--1 .welcome__slide-inner { align-items: center; text-align: center; gap: var(--space-4); }
+.welcome__footer { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: 0 var(--space-6) var(--space-5); }
+.welcome__footer > * { margin: 0; }
+.welcome__dots { display: flex; justify-content: center; }
+.welcome__dot { inline-size: 44px; block-size: 44px; display: grid; place-items: center; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.welcome__dot span { inline-size: 8px; block-size: 8px; border-radius: 50%; background: rgba(244, 238, 228, 0.6); transition: background 0.2s, transform 0.2s; }
+.welcome__dot[aria-current="true"] span { background: #f4eee4; transform: scale(1.25); }
+.welcome__dot:focus-visible { outline: 2px solid #e9c6b1; outline-offset: -4px; }
+/* Slide heads, like the website's section heads. */
+.welcome__kicker { font-family: var(--font-mono); font-size: var(--text-footnote); letter-spacing: var(--tracking-label); text-transform: uppercase; color: #e9c6b1; }
+.welcome__title { font-family: var(--font-sans); font-size: 1.875rem; line-height: 1.05; font-weight: 500; text-transform: uppercase; color: #f4eee4; }
+.welcome__title em { font-family: var(--font-accent); font-style: italic; font-weight: 400; text-transform: none; color: #e9c6b1; }
+.welcome__tap { font-family: var(--font-mono); font-size: var(--text-footnote); color: #e8dfd0; }
+/* How it works */
+.how { list-style: none; padding: 0; display: grid; gap: 0; margin-block-start: var(--space-2) !important; }
+.how__step { display: grid; grid-template-columns: 3rem 1fr; gap: var(--space-3); border-block-start: 1px solid rgba(244, 238, 228, 0.5); padding-block: var(--space-3); margin: 0; }
+.how__num { font-family: var(--font-sans); font-size: 2rem; line-height: 1; font-weight: 400; color: #e9c6b1; }
+.how__text { display: grid; gap: var(--space-1); }
+.how__text > * { margin: 0; }
+.how__text p { color: #e8dfd0; font-size: var(--text-subhead); line-height: 1.45; }
+.how__title { font-family: var(--font-sans); font-size: 1.125rem; font-weight: 500; text-transform: uppercase; line-height: 1.15; color: #f4eee4; }
+.how__title em { font-family: var(--font-accent); font-style: italic; font-weight: 400; text-transform: none; color: #e9c6b1; }
+.how .how__meta { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: #e9c6b1; }
+/* What you get: the website's six colored tiles */
+.get { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-block-start: var(--space-2) !important; }
+.get__tile { margin: 0; min-height: 7.25rem; padding: var(--space-3); display: flex; flex-direction: column; gap: 2px; }
+.get__num { font-family: var(--font-accent); font-style: italic; font-size: 2rem; line-height: 1; margin-block-end: auto; }
+.get__name { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.get__title { font-family: var(--font-sans); font-size: 0.95rem; font-weight: 500; line-height: 1.2; }
+.get__tile--1 { background: #161412; color: #f4eee4; }
+.get__tile--2 { background: #b5552f; color: #ffffff; }
+.get__tile--3 { background: #c8913a; color: #161412; }
+.get__tile--4 { background: #7a2e2a; color: #f4eee4; }
+.get__tile--5 { background: #e8dfd0; color: #161412; }
+.get__tile--6 { background: #1e3a2b; color: #f4eee4; }
+/* The Fanm Path: tap a stage, like the website */
+.path__stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-block: 1px solid rgba(244, 238, 228, 0.6); }
+.path__stage {
+  min-height: 4.5rem; padding: var(--space-2) 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: transparent; color: #f4eee4; border: 0; cursor: pointer; font: inherit;
+}
+.path__stage + .path__stage { border-inline-start: 1px solid rgba(244, 238, 228, 0.6); }
+.path__stage[aria-pressed="true"] { background: #e9c6b1; color: #161412; }
+.path__stage:focus-visible { outline: 2px solid #f4eee4; outline-offset: -3px; }
+.path__stage-num { font-family: var(--font-accent); font-style: italic; font-size: 1.6rem; line-height: 1; }
+.path__stage-name { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.04em; text-transform: uppercase; text-align: center; line-height: 1.2; }
+.path__panel { background: #e9c6b1; color: #161412; padding: var(--space-4); display: grid; gap: var(--space-2); }
+.path__panel > * { margin: 0; }
+.path__of { font-family: var(--font-mono); font-size: var(--text-footnote); color: #7a2e2a; }
+.path__title { font-family: var(--font-accent); font-size: 1.6rem; font-weight: 400; line-height: 1.1; }
+.path__body { font-size: var(--text-subhead); line-height: 1.45; }
+.path__steps { list-style: none; padding: 0; border-block-start: 1px solid #161412; }
+.path__steps li { display: flex; gap: var(--space-3); align-items: baseline; border-block-end: 1px solid #161412; padding-block: var(--space-2); margin: 0; font-size: var(--text-subhead); }
+.path__step-num { font-family: var(--font-mono); font-size: 0.7rem; color: #1e3a2b; }
+/* Short phones (iPhone SE and smaller): tighten so each slide fits without scrolling. */
+@media (max-height: 740px) {
+  .welcome__slide-inner { padding-block: var(--space-3) var(--space-2); gap: var(--space-2); }
+  .welcome__title { font-size: 1.5rem; }
+  .how__step { padding-block: 6px; grid-template-columns: 2.5rem 1fr; }
+  .how__text { gap: 2px; }
+  .how__num { font-size: 1.6rem; }
+  .how__text p { font-size: 0.85rem; line-height: 1.35; }
+  .get__tile { min-height: 6rem; padding: var(--space-2) var(--space-3); }
+  .get__num { font-size: 1.6rem; }
+  .path__stage { min-height: 3.75rem; }
+  .path__panel { padding: var(--space-3); gap: var(--space-1); }
+  .path__title { font-size: 1.35rem; }
+  .path__body, .path__steps li { font-size: 0.85rem; }
+  .path__steps li { padding-block: 6px; }
+  .welcome__footer { padding-block-end: var(--space-3); }
+  .welcome__fanm { font-size: clamp(3.25rem, 18vw, 5rem); }
+  .welcome__headline { font-size: clamp(1.9rem, 9vw, 2.5rem); }
+}
 .welcome__brand { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); font-weight: 400; outline-offset: 6px; }
 .welcome__fanm { font-family: var(--font-display); font-size: clamp(4rem, 22vw, 6.5rem); line-height: 0.9; letter-spacing: 0.02em; font-weight: 400; color: #f4eee4; }
 .welcome__the { font-family: var(--font-sans); font-size: var(--text-footnote); font-weight: 500; letter-spacing: 0.45em; text-transform: uppercase; padding-inline-start: 0.45em; color: #f4eee4; }
