@@ -33,6 +33,7 @@ function blobQuotaStore(): QuotaStore {
     async getCount(key) {
       const r = await store.getWithMetadata(key, { type: "json" });
       if (r === null) return null;
+      if (r.etag === undefined) throw new Error("quota entry has no etag"); // can't compare-and-set; fail closed
       const count = (r.data as { count?: unknown } | null)?.count;
       return { count: typeof count === "number" && count >= 0 ? count : 0, etag: r.etag };
     },

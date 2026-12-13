@@ -93,11 +93,11 @@ export function isStandalone(): boolean {
 }
 
 export function isIOS(): boolean {
-  return typeof navigator !== "undefined" && isIOSDevice(navigator);
+  return typeof navigator !== "undefined" && isIOSDevice({ ua: navigator.userAgent, platform: navigator.platform, maxTouchPoints: navigator.maxTouchPoints });
 }
 
 export function isIOSSafariBrowser(): boolean {
-  return typeof navigator !== "undefined" && isIOSSafari(navigator);
+  return typeof navigator !== "undefined" && isIOSSafari({ ua: navigator.userAgent, platform: navigator.platform, maxTouchPoints: navigator.maxTouchPoints });
 }
 
 export function canPrompt(): boolean {

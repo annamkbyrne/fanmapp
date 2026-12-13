@@ -46,7 +46,7 @@ function load(version: string | null) {
       keys: async () => [...store.keys()],
       delete: async (n: string) => store.delete(n),
     },
-    fetch: fetchMock, Response, Request: class { url: string; constructor(u: string, public init?: unknown) { this.url = new URL(u, origin).href; } }, URL, Promise, setTimeout, console,
+    fetch: fetchMock, Response, Request: class { url: string; constructor(u: string, _init?: unknown) { this.url = new URL(u, origin).href; } }, URL, Promise, setTimeout, console,
   };
   vm.createContext(ctx);
   vm.runInContext(version === null ? SRC : SRC.replace('"__BUILD_ID__"', JSON.stringify(version)), ctx);
