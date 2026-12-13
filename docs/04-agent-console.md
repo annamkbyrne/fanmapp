@@ -3,6 +3,8 @@
 > A page inside the deployed app where an admin can see every agent in `.claude/agents`, chat with any of them, and let an agent **propose** code changes. Changes are committed to GitHub **only after the admin clicks Approve**, and the commit triggers a Netlify redeploy.
 > Primary sources: Netlify docs (functions limits, background functions, Blobs, env vars, rate limiting, password protection), GitHub REST docs (repository contents, Git database API, fine-grained PATs), and the Claude API docs. Researched 2026-12-12.
 
+> **Status (2026-12-13): demo console is live, sign-in comes next.** The Agents tab (`#/agents`, and `/console` redirects there) shows every agent from `.claude/agents` (roster built into `public/data/agents.json`, front matter only) with a chat per agent. Replies are **scripted, labeled samples** from `netlify/functions/console.mts` (no Claude call), proposals are sample diffs checked by `_lib/console-paths.ts`, and **Approve is a dry run that never commits** (no GitHub token is read). There is no live code path: real Claude chat and GitHub commits are built only after the sign-in gate (§3.1, planned with Supabase). `CONSOLE_DISABLED=1` turns the endpoints off.
+
 ## 1. What the page does
 
 | Area | Behavior |
@@ -99,14 +101,18 @@ export const DENY = [
   ".github/**",            // no CI changes (token has no Workflows permission anyway)
   "netlify/**",            // no function changes: auth, allow-list, GitHub, Claude calls live here
   "netlify.toml",          // headers, CSP, build command
+  "public/_headers", "public/_redirects", // Netlify reads these from the publish dir too
   "scripts/**",            // build scripts run at deploy time
   "package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", // supply chain
   "public/sw.js",          // service worker controls caching of every page
-  "public/console/**",     // the console UI itself
+  "public/console/**",     // the console page itself
+  "src/console/**",        // the console UI code (the console can't change itself)
   "**/.env*", "**/*.pem", "**/*.key",
 ];
 const MAX_FILES = 20, MAX_BYTES_PER_FILE = 200_000, MAX_TOTAL_BYTES = 1_000_000;
 
+// Implemented in netlify/functions/_lib/console-paths.ts: strict charset /^[A-Za-z0-9._@+-]+(\/...)*$/, no trimming,
+// no "."/".." segments, DENY matched on the lowercased path. The sketch below is the original plan.
 export function checkPath(p: string): string | null {
   if (typeof p !== "string" || !p) return "empty path";
   if (p.includes("\0") || p.includes("\\")) return "illegal character";

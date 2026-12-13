@@ -168,7 +168,7 @@ export const jsonError = (status: number, code: string, message: string) => (rou
   route.fulfill({ status, contentType: "application/json", body: JSON.stringify({ code, message }) });
 
 /** The routes in the tab bar. */
-export const TABS = ["home", "funding", "learn", "me"] as const;
+export const TABS = ["home", "funding", "learn", "agents", "me"] as const;
 
 export async function waitForApp(page: Page): Promise<void> {
   await expect(page.locator("main h1")).toBeVisible();

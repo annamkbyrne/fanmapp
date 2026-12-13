@@ -31,6 +31,13 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
 
+# The Agent Console page (a redirect to /#/agents for now): never indexed or cached.
+[[headers]]
+  for = "/console/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Cache-Control = "no-store"
+
 [[headers]]
   for = "/manifest.webmanifest"
   [headers.values]

@@ -1,9 +1,9 @@
-// The bottom tab bar: Home, Funding, Resources (route learn), Me. Always four links, never disabled.
+// The bottom tab bar: Home, Funding, Resources (route learn), Agents, Me. Always five links, never disabled.
 import { h, icon } from "./dom.ts";
 import { t } from "./i18n.ts";
 
-export type Tab = "home" | "funding" | "learn" | "me";
-const TABS: Tab[] = ["home", "funding", "learn", "me"];
+export type Tab = "home" | "funding" | "learn" | "agents" | "me";
+const TABS: Tab[] = ["home", "funding", "learn", "agents", "me"];
 
 export function buildTabbar(nav: HTMLElement): void {
   nav.setAttribute("aria-label", t("nav.tabs.label"));

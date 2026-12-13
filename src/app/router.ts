@@ -7,6 +7,8 @@ export type Route =
   | { name: "guide"; slug: string }
   | { name: "me" }
   | { name: "scorecard" }
+  | { name: "agents" }
+  | { name: "agent"; id: string }
   | { name: "onboarding" }
   | { name: "listing"; id: string }
   | { name: "unknown" };
@@ -39,6 +41,9 @@ export function parseHash(hash: string): Route {
       return arg ? { name: "guide", slug: arg } : { name: "unknown" };
     case "listing":
       return arg ? { name: "listing", id: arg } : { name: "unknown" };
+    case "agents":
+      if (second === undefined) return { name: "agents" };
+      return arg ? { name: "agent", id: arg } : { name: "unknown" };
     default:
       return { name: "unknown" };
   }
@@ -50,6 +55,8 @@ export function routeHash(r: Route): string {
       return `#/learn/${encodeURIComponent(r.slug)}`;
     case "listing":
       return `#/listing/${encodeURIComponent(r.id)}`;
+    case "agent":
+      return `#/agents/${encodeURIComponent(r.id)}`;
     case "unknown":
       return "#/home";
     default:
@@ -94,20 +101,23 @@ export function backLabelKey(prev: Route | null, fallback: string): string {
       return "nav.back.me";
     case "learn":
       return "nav.back.learn";
+    case "agents":
+      return "nav.back.agents";
     default:
       return fallback;
   }
 }
 
-export function isTabRoute(r: Route): r is Extract<Route, { name: "home" | "funding" | "learn" | "me" }> {
-  return r.name === "home" || r.name === "funding" || r.name === "learn" || r.name === "me";
+export function isTabRoute(r: Route): r is Extract<Route, { name: "home" | "funding" | "learn" | "agents" | "me" }> {
+  return r.name === "home" || r.name === "funding" || r.name === "learn" || r.name === "agents" || r.name === "me";
 }
 
 /** Which tab is "current" for a route (listing and guide belong to where she came from or their natural tab). */
-export function tabFor(r: Route, prev: Route | null): "home" | "funding" | "learn" | "me" | null {
+export function tabFor(r: Route, prev: Route | null): "home" | "funding" | "learn" | "agents" | "me" | null {
   if (isTabRoute(r)) return r.name;
+  if (r.name === "agent") return "agents";
   if (r.name === "guide") return "learn";
   if (r.name === "scorecard") return prev?.name === "me" ? "me" : "home";
-  if (r.name === "listing") return prev && isTabRoute(prev) && prev.name !== "learn" ? prev.name : "funding";
+  if (r.name === "listing") return prev && isTabRoute(prev) && prev.name !== "learn" && prev.name !== "agents" ? prev.name : "funding";
   return null;
 }

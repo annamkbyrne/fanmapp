@@ -34,7 +34,7 @@ test.describe("7. Offline", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("This week");
     await expect(page.getByRole("status").filter({ hasText: "You're offline. Showing what was saved earlier." })).toBeVisible();
     // The shell and the saved data both work: the nav is there, and the matches come from the cache.
-    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveCount(4);
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveCount(5);
     await expect(page.getByTestId("match-card").first()).toBeVisible();
 
     // Another tab works offline too, and coming back online hides the banner.

@@ -22,6 +22,8 @@ const ROUTES: Route[] = [
   { name: "guide", hash: "#/learn/spot-funding-scams", profile: true, ready: async (p) => { await heading("How to spot a funding scam")(p); await expect(p.locator(".callout")).toBeVisible(); } },
   { name: "me", hash: "#/me", profile: true, ready: async (p) => { await heading("Me")(p); await expect(p.getByTestId("shortlist-item")).toHaveCount(3); } },
   { name: "me (no profile)", hash: "#/me", profile: false, ready: heading("Me") },
+  { name: "agents", hash: "#/agents", profile: true, ready: async (p) => { await heading("Agents")(p); await expect(p.getByTestId("agent-orchestrator")).toBeVisible(); } },
+  { name: "agent chat", hash: "#/agents/writer", profile: true, ready: async (p) => { await heading("Lena")(p); await expect(p.getByTestId("chat-input")).toBeVisible(); } },
   { name: "scorecard question", hash: "#/scorecard", profile: true, ready: async (p) => { await heading("Funding-Ready Scorecard")(p); await expect(p.getByRole("radio").first()).toBeVisible(); } },
 ];
 

@@ -519,14 +519,14 @@ test.describe("6. Resources (route #/learn)", () => {
     await seed(page, { profile: BROWARD_PROFILE });
     await mockListings(page);
     await page.goto("/#/home");
-    for (const [tab, title] of [["funding", "Funding"], ["learn", "Resources"], ["me", "Me"], ["home", "This week"]] as const) {
+    for (const [tab, title] of [["funding", "Funding"], ["learn", "Resources"], ["agents", "Agents"], ["me", "Me"], ["home", "This week"]] as const) {
       await page.getByTestId(`tab-${tab}`).click();
       await expect(h1(page)).toHaveText(title);
       await expect(h1(page)).toBeFocused();
       await expect(page).toHaveTitle(new RegExp(`^${title} · The FANM Collective`));
       await expect(page.getByTestId(`tab-${tab}`)).toHaveAttribute("aria-current", "page");
     }
-    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveCount(4);
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveCount(5);
   });
 });
 

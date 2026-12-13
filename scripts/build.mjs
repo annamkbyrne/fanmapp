@@ -170,6 +170,36 @@ async function guides() {
   log(`built ${out.length} guides`);
 }
 
+// Agent Console roster: public facts from .claude/agents/*.md front matter (name, model, job, skills).
+// Only these fields are copied; the agents' instructions (the body) never leave the repo.
+async function agents() {
+  const dir = p(".claude/agents");
+  if (!existsSync(dir)) return warn(".claude/agents not found; skipping the agent roster");
+  const files = (await readdir(dir)).filter((f) => f.endsWith(".md")).sort();
+  const out = [];
+  for (const f of files) {
+    const text = (await readFile(join(dir, f), "utf8")).replace(/\r\n/g, "\n");
+    const m = /^---\n([\s\S]*?)\n---/.exec(text);
+    if (!m) throw new Error(`.claude/agents/${f}: missing front matter`);
+    const fm = m[1];
+    const field = (k) => {
+      const r = new RegExp(`^${k}:\\s*(.+)$`, "m").exec(fm);
+      return r ? r[1].trim().replace(/^"(.*)"$/, "$1") : "";
+    };
+    const id = field("name");
+    const desc = field("description");
+    const colon = desc.indexOf(":");
+    if (!id || colon < 1) throw new Error(`.claude/agents/${f}: needs name and a "Name: ..." description`);
+    const job = desc.slice(colon + 1).trim().replace(/\s*Use (proactively |when |for |to |before |on )[\s\S]*$/, "").trim();
+    const skillsBlock = /^skills:\s*\n((?:[ \t]+-[^\n]*\n?)*)/m.exec(fm)?.[1] ?? "";
+    const skills = [...skillsBlock.matchAll(/^\s+-\s+([a-z0-9-]+)\s*$/gm)].map((x) => x[1]);
+    out.push({ id, name: desc.slice(0, colon).trim(), model: field("model") || "inherit", job, skills });
+  }
+  await mkdir(p("public/data"), { recursive: true });
+  await writeFile(p("public/data/agents.json"), JSON.stringify(out));
+  log(`built roster of ${out.length} agents`);
+}
+
 async function microcopy() {
   const src = p("content/microcopy.json");
   if (!existsSync(src)) return warn("content/microcopy.json not found; skipping");
@@ -196,6 +226,7 @@ try {
   await bundleApp();
   await listings();
   await guides();
+  await agents();
   await microcopy();
   await stampSw();
 } catch (e) {

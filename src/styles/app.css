@@ -513,3 +513,55 @@ dialog.sheet .sheet__body { background: var(--color-surface); border-radius: var
   progress::-moz-progress-bar { background: Highlight; }
   .btn { border-color: ButtonText; }
 }
+
+/* ---------- Agent Console (demo) ---------- */
+.tab { min-width: 3.5rem; }
+.console-demo { margin-block: var(--space-4); }
+.console-how { display: grid; gap: var(--space-2); margin-block-end: var(--space-6); }
+.console-how > * { margin: 0; }
+.console-how .hint { display: flex; gap: var(--space-1); align-items: flex-start; }
+.agent-list { margin-block-start: var(--space-3); }
+.agent-card { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-3); align-items: center; color: var(--color-text); text-decoration: none; }
+.agent-card__text { display: grid; gap: var(--space-1); }
+.agent-card__name { font-family: var(--font-display); font-size: var(--text-title2); display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.agent-card__job { color: var(--color-text-secondary); font-size: var(--text-subhead); }
+.agent-avatar {
+  inline-size: 2.75rem; block-size: 2.75rem; display: grid; place-items: center; flex: none;
+  font-family: var(--font-display); font-size: var(--text-title2);
+  background: var(--fanm-forest); color: #F4EEE4;
+}
+.agent-avatar--opus { background: var(--fanm-cocoa); }
+.agent-head { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); align-items: start; }
+.agent-head__job { margin: 0; color: var(--color-text-secondary); }
+.agent-skills { margin-block-end: var(--space-6); }
+.agent-skills summary { min-height: var(--target-min); display: flex; align-items: center; cursor: pointer; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: var(--tracking-label); font-size: var(--text-footnote); }
+.agent-skills .chips { list-style: none; padding: 0; }
+.agent-skills code { font-family: var(--font-mono); font-size: var(--text-footnote); border: 1px solid var(--color-rule); padding: 2px var(--space-2); display: inline-block; }
+.chat { list-style: none; padding: 0; display: grid; gap: var(--space-4); margin-block: var(--space-3); }
+.chat__empty { color: var(--color-text-secondary); }
+.chat__turn { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-rule); background: var(--color-surface); }
+.chat__turn--you { margin-inline-start: var(--space-8); background: var(--color-bg-muted); }
+.chat__who { margin: 0 0 var(--space-1); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: var(--tracking-label); font-size: var(--text-footnote); color: var(--color-text-secondary); }
+.chat__text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat__form { display: grid; gap: var(--space-2); margin-block-start: var(--space-4); }
+.chat__form > * { margin: 0; }
+.proposal { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); }
+.proposal > * { margin: 0; }
+.proposal__title { font-size: var(--text-body); }
+.proposal__blocked { color: var(--color-danger); display: flex; gap: var(--space-1); align-items: flex-start; }
+.proposal__status:empty { display: none; }
+.proposal__status { font-weight: var(--weight-semibold); }
+.diff-files { display: grid; gap: var(--space-3); }
+.diff { border: 1px solid var(--color-rule); }
+.diff__path { margin: 0; padding: var(--space-2) var(--space-3); display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; align-items: center; border-block-end: 1px solid var(--color-rule); }
+.diff__path code { font-family: var(--font-mono); font-size: var(--text-footnote); overflow-wrap: anywhere; }
+.diff__reason { margin: 0; padding: var(--space-2) var(--space-3); font-size: var(--text-subhead); color: var(--color-danger); }
+.diff .diff__lines, .diff .diff__line, .diff .diff__reason { margin-block: 0; }
+.diff__lines { font-family: var(--font-mono); font-size: var(--text-footnote); overflow-x: auto; padding-block: var(--space-1); }
+.diff__line { padding: 2px var(--space-3); white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff__line--del { background: color-mix(in srgb, var(--color-danger) 12%, transparent); }
+.diff__line--add { background: color-mix(in srgb, var(--color-success) 14%, transparent); }
+.path-tag { display: inline-flex; gap: var(--space-1); align-items: center; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: var(--tracking-label); font-size: var(--text-footnote); }
+.path-tag .icon { inline-size: 1rem; block-size: 1rem; }
+.path-tag--ok { color: var(--color-success); }
+.path-tag--blocked { color: var(--color-danger); }
