@@ -10,6 +10,7 @@ import { isFlowRoute, nextNav, parseHash, previousRoute, resolveRoute, routeHash
 import type { Nav, Route } from "./router.ts";
 import { createStore } from "./store.ts";
 import { buildTabbar, updateTabbar } from "./tabbar.ts";
+import { buildTopbar, updateTopbar } from "./topbar.ts";
 import { viewFunding, resetFundingFilters } from "./view-funding.ts";
 import { viewPrograms, resetProgramFilters } from "./view-programs.ts";
 import { viewHome } from "./view-home.ts";
@@ -36,6 +37,7 @@ const store = createStore(safeStorage(), uuid);
 
 const main = document.getElementById("main") as HTMLElement;
 const tabbarEl = document.getElementById("tabbar") as HTMLElement;
+const topbarEl = document.getElementById("topbar") as HTMLElement;
 
 let nav: Nav = { stack: [], pos: -1 };
 let destroyView: (() => void) | null = null;
@@ -163,6 +165,8 @@ function route_(): void {
   document.body.classList.toggle("is-onboarding", flow);
   document.body.classList.toggle("is-welcome", resolved.name === "welcome");
   tabbarEl.hidden = flow;
+  topbarEl.hidden = flow;
+  updateTopbar(topbarEl, resolved.name);
   updateTabbar(tabbarEl, tabFor(resolved, currentPrev), 0);
 
   const view = VIEWS[resolved.name] ?? viewHome;
@@ -184,6 +188,7 @@ function boot(): void {
     });
   }
   buildTabbar(tabbarEl);
+  buildTopbar(topbarEl);
 
   // Remember which card or row opened a screen, for focus on Back.
   main.addEventListener(

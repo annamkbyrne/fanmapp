@@ -531,5 +531,16 @@
   "learn.funding.cta": "See all programs",
   "listing.kind.advising": "Free advising",
   "listing.kind.microloan": "Microloan",
-  "listing.sample": "Sample listing for the class demo. It isn't a real program."
+  "listing.sample": "Sample listing for the class demo. It isn't a real program.",
+  "menu.open": "Menu",
+  "menu.title": "Menu",
+  "menu.home.label": "FANM Collective, home",
+  "menu.getFunded": "Get funded",
+  "menu.scorecard": "Scorecard",
+  "menu.learn": "Learn",
+  "menu.hub": "Mentors and pods",
+  "menu.soon": "Coming soon",
+  "menu.how": "How it works",
+  "menu.pricing": "Pricing",
+  "menu.faq": "FAQ"
 }
