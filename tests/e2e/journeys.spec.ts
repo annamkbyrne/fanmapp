@@ -8,7 +8,9 @@ test.describe("1. First visit and onboarding", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/#\/onboarding$/);
     await expect(h1(page)).toHaveText("Where is your business?");
-    await expect(h1(page)).toBeFocused();
+    // First load does not steal focus: the skip link is the first Tab stop.
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
     await expect(page.locator("#tabbar")).toBeHidden(); // no tab bar during onboarding
     await expect(page.getByText("Saved on this phone, not on our servers")).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "Step 1 of 3" })).toBeVisible();

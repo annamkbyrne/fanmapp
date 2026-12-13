@@ -140,12 +140,16 @@ test.describe("9. keyboard only", () => {
       let reachedTabbar = false;
       for (let i = 0; i < 60 && !reachedTabbar; i++) {
         await page.keyboard.press("Tab");
+        // Wait for the browser to finish scrolling the focused control into view.
+        await page.evaluate(() => new Promise<void>((done) => { let last = -1, n = 0; const tick = () => { const y = scrollY; if (y === last && ++n > 4) done(); else { if (y !== last) n = 0; last = y; requestAnimationFrame(tick); } }; tick(); }));
         const info = await page.evaluate(() => {
           const el = document.activeElement as HTMLElement;
           const bar = document.querySelector("#tabbar")!.getBoundingClientRect();
           const r = el.getBoundingClientRect();
           const cs = getComputedStyle(el);
-          const ring = (parseFloat(cs.outlineWidth) > 0 && cs.outlineStyle !== "none") || (cs.boxShadow !== "none" && cs.boxShadow !== "");
+          const hasRing = (e: Element) => { const c = getComputedStyle(e); return (parseFloat(c.outlineWidth) > 0 && c.outlineStyle !== "none") || (c.boxShadow !== "none" && c.boxShadow !== ""); };
+          // A select inside a stage pill shows its ring on the pill (focus-within), which is what she sees.
+          const ring = hasRing(el) || (el.closest(".stage-pill") !== null && hasRing(el.closest(".stage-pill")!));
           return {
             label: `${el.tagName.toLowerCase()}:${(el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 40)}`,
             inTabbar: !!el.closest("#tabbar"),
@@ -172,18 +176,12 @@ test.describe("9. keyboard only", () => {
     }
   });
 
-  test("the skip link is the first tab stop in the page, shows when focused, and moves focus to the main content", async ({ page }) => {
+  test("on first load the skip link is the first Tab stop, shows when focused, and moves focus to the main content", async ({ page }) => {
     await seed(page, { profile: BROWARD_PROFILE });
     await mockListings(page);
     await page.goto("/#/funding");
-    await expect(page.getByRole("heading", { level: 1 })).toBeFocused(); // the app moves focus to the heading on arrival
-    const first = await page.evaluate(() => {
-      const tabbable = [...document.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])")].filter((el) => !el.closest("[hidden]"));
-      return tabbable[0]?.id;
-    });
-    expect(first, "the first focusable element in the DOM").toBe("skip-link");
-    // Heading focus is the start point, so Shift+Tab reaches the skip link from there.
-    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.keyboard.press("Tab");
     const skip = page.getByRole("link", { name: "Skip to main content" });
     await expect(skip).toBeFocused();
     await expect(skip).toBeInViewport();
@@ -314,7 +312,8 @@ test.describe("10. touch targets: at least 44 x 44 CSS px", () => {
       for (const hash of ["#/home", "#/funding", "#/learn", "#/learn/spot-funding-scams", "#/me", `#/listing/${SAMPLE_IDS.closing}`]) {
         await page.goto(`/${hash}`);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-        await page.waitForTimeout(150);
+        // Let the 250 ms slide-in finish: a half-slid screen is wider than the viewport by design.
+        await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, `${hash} at ${width}px overflows by ${overflow}px`).toBeLessThanOrEqual(0);
       }
