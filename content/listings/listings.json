@@ -1,12 +1,12 @@
 [
   {
     "id": "florida-sbdc-fiu-miami-dade",
-    "name": "Florida SBDC at FIU: free business advice",
+    "name": "Florida SBDC at FIU: business consulting",
     "provider": "Florida Small Business Development Center at FIU",
     "kind": "program",
-    "summary": "Free, private one-on-one advice for Miami-Dade business owners. They help with business plans, loan packages and finding funding.",
+    "summary": "One-on-one advice for Miami-Dade business owners, listed as no cost. They help with business plans, loan packages and finding funding.",
     "amount": {
-      "text": "No money awarded. Advice costs nothing."
+      "text": "No money awarded. One-on-one advice is listed as no cost. Workshops may cost money."
     },
     "counties": [
       "miami-dade"
@@ -30,12 +30,12 @@
   },
   {
     "id": "florida-sbdc-fau-broward-palm-beach",
-    "name": "Florida SBDC at FAU: free business advice",
+    "name": "Florida SBDC at FAU: free business consulting",
     "provider": "Florida Small Business Development Center at FAU",
     "kind": "program",
-    "summary": "Free, private one-on-one advice for Broward and Palm Beach business owners, from idea to established. Ask for help with loan proposals.",
+    "summary": "Private one-on-one consulting at no cost for Broward and Palm Beach business owners, from idea to established. Ask for help with loan proposals.",
     "amount": {
-      "text": "No money awarded. Advice costs nothing."
+      "text": "No money awarded. Consulting is at no cost. Some workshops may charge a fee."
     },
     "counties": [
       "broward",
@@ -120,7 +120,7 @@
     "name": "Broward Municipal Service District Revolving Loan Fund",
     "provider": "Broward County Municipal Service District with Grow America (National Development Council)",
     "kind": "loan",
-    "summary": "Low-interest loans of $3,000 to $150,000 for small businesses in unincorporated Broward. Includes free training and coaching.",
+    "summary": "Loans of $3,000 to $150,000 for small businesses in unincorporated Broward. The lender calls them low-interest. Page is from 2023, so call to confirm.",
     "amount": {
       "min": 3000,
       "max": 150000,

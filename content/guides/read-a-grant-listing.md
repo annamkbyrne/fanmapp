@@ -13,7 +13,7 @@ Read the listing from top to bottom. Look for these seven things:
 - **Money and size.** Some grants ask for a revenue range or a number of employees.
 - **For-profit or nonprofit.** Many small business grants are for for-profit businesses.
 - **Deadline.** Write the date down now. Some programs also close early when the money runs out.
-- **Fees.** Applying should be free. If a listing asks you to pay to apply, stop and read our guide on funding scams.
+- **Fees.** Applying for a grant should be free. If a listing asks you to pay to apply, stop and read our guide on funding scams.
 - **Source.** Find the official page of the county, city, bank or program. That page is the real answer.
 
 ## Check yourself against each rule
@@ -26,6 +26,6 @@ A "yes" on every line does not mean you will get the money. Many people apply an
 
 - Read the official page again. Look for a FAQ.
 - Call or email the program. Ask your one question in plain words.
-- Talk to a CPA or SBDC advisor if the rules mention taxes or legal forms. An SBDC is a Small Business Development Center. Advice there is free.
+- Talk to a CPA, a lawyer or an SBDC advisor if the rules mention taxes or legal forms. An SBDC is a Small Business Development Center. One-on-one advice is usually at no cost. Some workshops may charge a fee.
 
 **Do this this week:** Pick one listing that looks close to your business. Open the official page and write down the county, the deadline and the one rule you are not sure about. Then email the program with that question.

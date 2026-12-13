@@ -1,0 +1,110 @@
+// Hash router: pure parsing, redirects and back/forward detection. No DOM.
+
+export type Route =
+  | { name: "home" }
+  | { name: "funding" }
+  | { name: "learn" }
+  | { name: "guide"; slug: string }
+  | { name: "me" }
+  | { name: "onboarding" }
+  | { name: "listing"; id: string }
+  | { name: "unknown" };
+
+function decode(s: string): string | null {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return null;
+  }
+}
+
+/** "#/listing/abc" -> { name: "listing", id: "abc" }. An empty hash is Home. */
+export function parseHash(hash: string): Route {
+  const path = hash.replace(/^#/, "").split("?")[0] ?? "";
+  const parts = path.split("/").filter((p) => p !== "");
+  if (parts.length === 0) return { name: "home" };
+  const [first, second, ...extra] = parts;
+  if (extra.length > 0) return { name: "unknown" };
+  const arg = second === undefined ? undefined : decode(second);
+  switch (first) {
+    case "home":
+    case "funding":
+    case "me":
+    case "onboarding":
+      return second === undefined ? { name: first } : { name: "unknown" };
+    case "learn":
+      if (second === undefined) return { name: "learn" };
+      return arg ? { name: "guide", slug: arg } : { name: "unknown" };
+    case "listing":
+      return arg ? { name: "listing", id: arg } : { name: "unknown" };
+    default:
+      return { name: "unknown" };
+  }
+}
+
+export function routeHash(r: Route): string {
+  switch (r.name) {
+    case "guide":
+      return `#/learn/${encodeURIComponent(r.slug)}`;
+    case "listing":
+      return `#/listing/${encodeURIComponent(r.id)}`;
+    case "unknown":
+      return "#/home";
+    default:
+      return `#/${r.name}`;
+  }
+}
+
+/** Applies the redirect rules (flows 1.4). Returns the route to actually show. */
+export function resolveRoute(r: Route, hasProfile: boolean): Route {
+  if (r.name === "unknown") return hasProfile ? { name: "home" } : { name: "onboarding" };
+  if (!hasProfile && (r.name === "home" || r.name === "funding")) return { name: "onboarding" };
+  if (hasProfile && r.name === "onboarding") return { name: "home" };
+  return r;
+}
+
+// ---- navigation history, so Back can restore scroll and focus ----
+export type Nav = { stack: string[]; pos: number };
+export type NavDir = "push" | "back" | "forward" | "same";
+
+export function nextNav(nav: Nav, hash: string): { nav: Nav; dir: NavDir } {
+  const cur = nav.stack[nav.pos];
+  if (cur === hash) return { nav, dir: "same" };
+  if (nav.pos > 0 && nav.stack[nav.pos - 1] === hash) return { nav: { stack: nav.stack, pos: nav.pos - 1 }, dir: "back" };
+  if (nav.stack[nav.pos + 1] === hash) return { nav: { stack: nav.stack, pos: nav.pos + 1 }, dir: "forward" };
+  const stack = [...nav.stack.slice(0, nav.pos + 1), hash];
+  return { nav: { stack, pos: stack.length - 1 }, dir: "push" };
+}
+
+export function previousRoute(nav: Nav): Route | null {
+  const prev = nav.stack[nav.pos - 1];
+  return prev === undefined ? null : parseHash(prev);
+}
+
+/** Which "Back to ..." label key applies for the screen she came from. */
+export function backLabelKey(prev: Route | null, fallback: string): string {
+  switch (prev?.name) {
+    case "home":
+      return "nav.back.home";
+    case "funding":
+      return "nav.back.funding";
+    case "me":
+      return "nav.back.me";
+    case "learn":
+      return "nav.back.learn";
+    default:
+      return fallback;
+  }
+}
+
+export function isTabRoute(r: Route): r is Extract<Route, { name: "home" | "funding" | "learn" | "me" }> {
+  return r.name === "home" || r.name === "funding" || r.name === "learn" || r.name === "me";
+}
+
+/** Which tab is "current" for a route (listing and guide belong to where she came from or their natural tab). */
+export function tabFor(r: Route, prev: Route | null): "home" | "funding" | "learn" | "me" | null {
+  if (isTabRoute(r)) return r.name;
+  if (r.name === "guide") return "learn";
+  if (r.name === "listing") return prev && isTabRoute(prev) && prev.name !== "learn" ? prev.name : "funding";
+  return null;
+}

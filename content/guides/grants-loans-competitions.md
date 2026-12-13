@@ -38,6 +38,6 @@ A competition is a contest. You pitch your business. Judges pick winners, and wi
 
 Ask three questions. What do I need the money for? When do I need it? Can I pay it back if it's a loan?
 
-For any loan, talk to a CPA or SBDC advisor before you sign. This guide is general information, not legal or tax advice.
+For any loan, talk to a CPA, a lawyer or an SBDC advisor before you sign. This guide is general information, not legal or tax advice.
 
 **Do this this week:** Write one sentence on what you need money for and by when. Then open the Funding tab and look for the type that fits that sentence.

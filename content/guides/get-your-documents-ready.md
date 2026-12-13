@@ -29,6 +29,6 @@ This sample is not a real business. Use your own numbers.
 
 Make one folder on your phone or computer. Name it "Funding documents." Put the four papers in it. Check once a month that nothing has expired.
 
-If you are not sure which tax or legal forms you need, talk to a CPA or SBDC advisor.
+If you are not sure which tax or legal forms you need, talk to a CPA, a lawyer or an SBDC advisor.
 
 **Do this this week:** Make your "Funding documents" folder. Add whichever of the four papers you already have. Write down the one you are missing, and set a day to get it.

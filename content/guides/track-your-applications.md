@@ -38,6 +38,6 @@ Put the most urgent one at the top. Use "Move up" and "Move down" on your Shortl
 
 ## After you submit
 
-Save a copy of what you sent. Note when the program says you will hear back. If that date passes, send a short, polite email to ask about it. If money comes with rules, talk to a CPA or SBDC advisor about records and taxes.
+Save a copy of what you sent. Note when the program says you will hear back. If that date passes, send a short, polite email to ask about it. If money comes with rules, talk to a CPA, a lawyer or an SBDC advisor about records and taxes.
 
 **Do this this week:** Open your Shortlist. Move one listing to its right stage. Write the next deadline on your calendar.

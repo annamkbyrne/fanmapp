@@ -30,6 +30,6 @@ This is a made-up example. Write yours with your own facts.
 - Is every number true?
 - Does it match what is on your Sunbiz page and your budget?
 
-If your business has tax or legal details to explain, talk to a CPA or SBDC advisor.
+If your business has tax or legal details to explain, talk to a CPA, a lawyer or an SBDC advisor.
 
 **Do this this week:** Write your three sentences in a note on your phone. Read them aloud to a friend. Ask her to say back what you do. Fix any part she gets wrong.

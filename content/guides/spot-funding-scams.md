@@ -1,12 +1,12 @@
 # How to spot a funding scam
 
-_Real funding is free to apply for. If someone asks you to pay, walk away._
+_A real grant never costs money to apply for. If someone asks you to pay to get funding, walk away._
 
 Scammers know founders want funding. They send messages that sound exciting. Learn the signs so you can protect your money and your time.
 
 ## The rule to remember
 
-**Never pay to apply.** A real grant or loan program does not charge you to get the money. Be careful with any "processing fee," "tax fee" or "release fee."
+**Never pay to apply.** A real grant program does not charge you to apply or to get the money. Be careful with any "processing fee," "tax fee" or "release fee." A real lender may charge fees that are written in the loan terms. Ask for the total cost in writing. Never pay someone up front to "release" or lock in a loan or grant.
 
 ## Red flags
 
@@ -25,7 +25,7 @@ Scammers know founders want funding. They send messages that sound exciting. Lea
 3. Call the phone number listed there.
 4. Search the program's name with the word "scam."
 
-You can also read the FTC's page on government grant scams at consumer.ftc.gov. The FTC is the Federal Trade Commission.
+You can also read the Federal Trade Commission's (FTC) page on government grant scams: consumer.ftc.gov/articles/government-grant-scams.
 
 ## If you think you were scammed
 
