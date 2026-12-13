@@ -48,6 +48,7 @@ const ICONS: Record<string, string[]> = {
   clock: ["M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z", "M12 7v5l3 2"],
   "chevron-left": ["m15 5-7 7 7 7"],
   "chevron-right": ["m9 5 7 7-7 7"],
+  "chevron-down": ["m6 9 6 6 6-6"],
   "arrow-up": ["M12 19V5", "m5 12 7-7 7 7"],
   "arrow-down": ["M12 5v14", "m19 12-7 7-7-7"],
   trash: ["M4 7h16", "M10 11v6", "M14 11v6", "m6 7 1 13h10l1-13", "M9 7V4h6v3"],

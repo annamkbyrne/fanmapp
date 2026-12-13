@@ -3,7 +3,7 @@ import type { Fit, Listing, MatchResult } from "../shared/types.ts";
 import { deadlineInfo, formatDate } from "./logic.ts";
 import { h, icon, nextId } from "./dom.ts";
 import { t } from "./i18n.ts";
-import { offlineBanner } from "./chrome.ts";
+import { announce, offlineBanner } from "./chrome.ts";
 import type { ShortlistStage } from "../shared/types.ts";
 
 /** Visually hidden text (also used for punctuation that gives links a good spoken name). */
@@ -45,7 +45,7 @@ export function deadlineLines(deadline: string, today: string): HTMLElement[] {
 }
 
 /** One <li> with one link around the whole card (one 44px+ target). Its name comes from the visible text. */
-export function matchCard(m: MatchResult, today: string): HTMLElement {
+export function matchCard(m: MatchResult, today: string, level: 2 | 3 = 3): HTMLElement {
   const l = m.listing;
   return h(
     "li",
@@ -55,7 +55,7 @@ export function matchCard(m: MatchResult, today: string): HTMLElement {
       { class: "match-card__link", href: `#/listing/${encodeURIComponent(l.id)}`, "data-focus-key": `card:${l.id}` },
       fitBadge(m.fit),
       srOnly(". "),
-      h("h3", { class: "match-card__name" }, l.name),
+      h(level === 2 ? "h2" : "h3", { class: "match-card__name" }, l.name),
       srOnly(", "),
       h("span", { class: "match-card__funder" }, l.provider),
       srOnly(". "),
@@ -107,7 +107,12 @@ export function errorState(opts: { title: string; body: string; onRetry: () => v
     { class: "card state state--error" },
     h("p", { class: "state__title" }, icon("info"), opts.title),
     h("p", null, opts.body),
-    h("button", { type: "button", class: "btn btn--primary", onclick: opts.onRetry }, t("common.tryAgain")),
+    h("button", { type: "button", class: "btn btn--primary", onclick: () => {
+      // The button is about to be replaced by a skeleton: keep focus on the screen's heading and say what is happening.
+      document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
+      announce(t("state.loading"));
+      opts.onRetry();
+    } }, t("common.tryAgain")),
   );
 }
 
@@ -138,6 +143,22 @@ export function fieldError(id: string): HTMLElement {
   const p = h("p", { class: "field-error", id });
   p.hidden = true;
   return p;
+}
+
+/** Sets a heading's text. If it has focus, refocus it so a screen reader reads the new name. */
+export function renameHeading(h1: HTMLElement, text: string): void {
+  const had = document.activeElement === h1;
+  h1.textContent = text;
+  if (had) {
+    h1.blur();
+    h1.focus({ preventScroll: true });
+  }
+}
+
+/** Hides an error AND empties it, so a stale message never stays in aria-describedby. */
+export function hideError(el: HTMLElement): void {
+  el.textContent = "";
+  el.hidden = true;
 }
 
 export function newId(prefix: string): string {

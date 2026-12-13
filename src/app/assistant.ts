@@ -3,7 +3,7 @@
 // Streamed text is rendered with textContent only and is never in a live region.
 import type { Listing, Profile } from "../shared/types.ts";
 import { announce } from "./chrome.ts";
-import { isHttps } from "./components.ts";
+import { hideError, isHttps } from "./components.ts";
 import { startAssistant, parseAssistantEvent } from "./assistant-client.ts";
 import { h, nextId } from "./dom.ts";
 import { assistantError } from "./errors.ts";
@@ -139,7 +139,8 @@ export function mountAssistant(root: HTMLElement, opts: { listing: Listing; prof
     setState("error");
     const msg = t(e.key);
     showError(msg);
-    textarea.setAttribute("aria-invalid", "true");
+    // Only her own input can be "invalid": not a busy or offline service.
+    if (e.key === "assistant.error.badRequest") textarea.setAttribute("aria-invalid", "true");
     if (text) {
       partial.hidden = false;
       finishText();
@@ -152,7 +153,7 @@ export function mountAssistant(root: HTMLElement, opts: { listing: Listing; prof
   async function ask() {
     if (state === "streaming") return;
     const question = textarea.value.trim();
-    error.hidden = true;
+    hideError(error);
     textarea.removeAttribute("aria-invalid");
     if (!question) {
       showError(t("assistant.error.empty"));

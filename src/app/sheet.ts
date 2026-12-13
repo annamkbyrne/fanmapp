@@ -39,14 +39,18 @@ export function openSheet(opts: SheetOptions): void {
   const discard = h("button", { type: "button", class: "btn btn--danger" }, t("common.discard.confirm"));
   discardRow.append(h("p", { id: "discard-title", class: "sheet__discard-title" }, t("common.discard.title")), keep, discard);
 
+  let before: HTMLElement | null = null; // what had focus when the discard row opened
   const requestClose = () => {
     if (parts.isDirty()) {
+      if (discardRow.hidden) before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       discardRow.hidden = false;
       keep.focus(); // Keep editing is the default
     } else dialog.close();
   };
   keep.addEventListener("click", () => {
     discardRow.hidden = true;
+    // The focused button just disappeared: put focus back where she was editing.
+    (before && before.isConnected && before !== keep ? before : cancel).focus();
   });
   discard.addEventListener("click", () => dialog.close());
 

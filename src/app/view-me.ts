@@ -1,9 +1,9 @@
 // Me: profile, shortlist (stage, Move up/down, Remove with Undo), install help, help, delete my data.
 import { isoDateLocal } from "../shared/matcher.ts";
 import type { County, Listing, Need, Profile, ShortlistItem, ShortlistStage, Stage } from "../shared/types.ts";
-import { canPrompt as canPromptNow, isIOS, isStandalone, onInstallChange, prompt } from "../pwa/install.ts";
-import { announce, clearToast, showToast } from "./chrome.ts";
-import { banner, choiceRow, deadlineLines, errorState, pageFooter, pageHeading, skeletonCards, stageIcon } from "./components.ts";
+import { canPrompt as canPromptNow, isIOS, isIOSSafariBrowser, isStandalone, onInstallChange, prompt } from "../pwa/install.ts";
+import { announce } from "./chrome.ts";
+import { banner, choiceRow, deadlineLines, errorState, hideError, pageFooter, pageHeading, skeletonCards, stageIcon } from "./components.ts";
 import { SCAM_GUIDE_SLUG } from "./config.ts";
 import type { View } from "./ctx.ts";
 import { getListings } from "./data.ts";
@@ -57,6 +57,14 @@ export const viewMe: View = (main, ctx) => {
     return rows;
   };
 
+  // Created once and re-attached on every render, so it is still in the page when the Edit sheet closes
+  // and focus can return to it.
+  const editBtn = h("button", { type: "button", class: "btn btn--secondary", "data-testid": "profile-edit" }, t("me.profile.edit"));
+  editBtn.addEventListener("click", () => {
+    const p = store.readProfile();
+    if (p) openEdit(editBtn, p);
+  });
+
   const renderProfile = () => {
     const p = store.readProfile();
     const head = h("h2", { id: "profile-h", class: "section-title" }, t("me.profile.title"));
@@ -64,8 +72,7 @@ export const viewMe: View = (main, ctx) => {
       profileSection.replaceChildren(head, h("div", { class: "card state" }, h("p", { class: "state__title" }, t("me.profile.empty.title")), h("p", null, t("me.profile.empty.body")), h("a", { class: "btn btn--primary", href: "#/onboarding" }, t("me.profile.empty.cta"))));
       return;
     }
-    const edit = h("button", { type: "button", class: "btn btn--secondary", "data-testid": "profile-edit", onclick: () => openEdit(edit, p) }, t("me.profile.edit"));
-    profileSection.replaceChildren(head, h("dl", { class: "facts card" }, profileValue(p).map(([k, v]) => h("div", { class: "facts__row" }, h("dt", null, k), h("dd", null, v)))), edit);
+    profileSection.replaceChildren(head, h("dl", { class: "facts card" }, profileValue(p).map(([k, v]) => h("div", { class: "facts__row" }, h("dt", null, k), h("dd", null, v)))), editBtn);
   };
 
   const openEdit = (opener: HTMLElement, p: Profile) => {
@@ -100,11 +107,11 @@ export const viewMe: View = (main, ctx) => {
           const id = nextId("e-num");
           const errId = `${id}-err`;
           input.id = id;
-          const err = h("p", { id: errId, class: "field-error" }, t("me.edit.error.number"));
+          const err = h("p", { id: errId, class: "field-error" }); // empty until a real error, so nothing stale is described
           err.hidden = true;
           const describedBy = [hint ? `${id}-hint` : "", errId].filter(Boolean).join(" ");
           input.setAttribute("aria-describedby", describedBy);
-          input.addEventListener("input", () => { err.hidden = true; input.removeAttribute("aria-invalid"); });
+          input.addEventListener("input", () => { hideError(err); input.removeAttribute("aria-invalid"); });
           return { err, node: h("div", { class: "field" }, h("label", { for: id }, label), hint ? h("p", { id: `${id}-hint`, class: "hint" }, hint) : null, input, err) };
         };
         const years = numberField(yearsInput, t("me.edit.years.label"), t("me.edit.years.hint"));
@@ -117,8 +124,8 @@ export const viewMe: View = (main, ctx) => {
             const y = parseOptionalCount(yearsInput.value);
             const e = parseOptionalCount(empInput.value);
             const bad: HTMLInputElement[] = [];
-            if (!y.ok) { years.err.hidden = false; yearsInput.setAttribute("aria-invalid", "true"); bad.push(yearsInput); }
-            if (!e.ok) { emps.err.hidden = false; empInput.setAttribute("aria-invalid", "true"); bad.push(empInput); }
+            if (!y.ok) { years.err.textContent = t("me.edit.error.number"); years.err.hidden = false; yearsInput.setAttribute("aria-invalid", "true"); bad.push(yearsInput); }
+            if (!e.ok) { emps.err.textContent = t("me.edit.error.number"); emps.err.hidden = false; empInput.setAttribute("aria-invalid", "true"); bad.push(empInput); }
             if (bad.length || !y.ok || !e.ok) {
               announce(t("me.edit.error.number"));
               bad[0]?.focus();
@@ -142,12 +149,15 @@ export const viewMe: View = (main, ctx) => {
   const listHost = h("div");
   const nameOf = (item: ShortlistItem): string => listings?.find((l) => l.id === item.listingId)?.name ?? item.listingId;
 
+  // Undo lives in the page flow (a status row above the list), so it is the next Tab stop after Remove.
+  const undoRow = h("div", { class: "undo-row", role: "status" });
+
   function renderShortlist(focus?: { id: string; what: "up" | "down" | "name" | "remove" } | "empty") {
     const items = store.readShortlist();
     const head = h("h2", { id: "shortlist-h", class: "section-title" }, t("me.shortlist.title"));
     if (items.length === 0) {
       const emptyTitle = h("p", { class: "state__title", tabindex: "-1" }, t("me.shortlist.empty.title"));
-      shortlistSection.replaceChildren(head, h("div", { class: "card state" }, emptyTitle, h("p", null, t("me.shortlist.empty.body")), h("a", { class: "btn btn--primary", href: "#/funding" }, t("me.shortlist.empty.cta"))));
+      shortlistSection.replaceChildren(head, undoRow, h("div", { class: "card state" }, emptyTitle, h("p", null, t("me.shortlist.empty.body")), h("a", { class: "btn btn--primary", href: "#/funding" }, t("me.shortlist.empty.cta"))));
       if (focus === "empty") emptyTitle.focus();
       return;
     }
@@ -170,7 +180,7 @@ export const viewMe: View = (main, ctx) => {
         announce(t("me.shortlist.stageChanged", { name, stage: t(`stage.${stage}`) }));
         refreshBadge();
       });
-      pill.append(select);
+      pill.append(select, icon("chevron-down"));
       const first = i === 0;
       const last = i === items.length - 1;
       const up = h("button", { type: "button", class: "btn btn--icon", "aria-label": t("me.shortlist.moveUp", { name }), "aria-disabled": first ? "true" : null, "data-testid": "shortlist-up", onclick: () => move(item.listingId, -1) }, icon("arrow-up"));
@@ -193,6 +203,7 @@ export const viewMe: View = (main, ctx) => {
       head,
       h("p", { class: "hint" }, t("me.shortlist.count", { count: items.length })),
       h("p", { class: "hint" }, t("me.shortlist.reorderHint")),
+      undoRow,
       ...(loadFailed ? [errorState({ title: t("matches.error.title"), body: t("matches.error.body"), onRetry: loadListings })] : []),
       ol,
     );
@@ -205,7 +216,7 @@ export const viewMe: View = (main, ctx) => {
   function move(id: string, dir: -1 | 1) {
     const r = moveItem(store.readShortlist(), id, dir);
     if (!r) return; // already at the end: aria-disabled does nothing
-    clearToast();
+    undoRow.replaceChildren();
     store.writeShortlist(r.list);
     const total = r.list.length;
     // Focus stays on the pressed button; if it just reached an end, it goes to the other Move button.
@@ -225,19 +236,17 @@ export const viewMe: View = (main, ctx) => {
     store.writeShortlist(r.list);
     const neighbour = r.list[r.index] ?? r.list[r.index - 1];
     renderShortlist(neighbour ? { id: neighbour.listingId, what: "name" } : "empty");
-    announce(t("me.shortlist.removed", { name }));
     refreshBadge();
-    showToast({
-      message: t("me.shortlist.removed", { name }),
-      actionLabel: t("me.shortlist.undo"),
-      onAction: () => {
+    undoRow.replaceChildren(
+      h("span", null, t("me.shortlist.removed", { name })), // the row is the status region: one announcement
+      h("button", { type: "button", class: "btn btn--text", onclick: () => {
         store.writeShortlist(insertAt(store.readShortlist(), r.item, r.index));
-        clearToast();
+        undoRow.replaceChildren();
         renderShortlist({ id: r.item.listingId, what: "name" });
         announce(t("me.shortlist.restored", { name }));
         refreshBadge();
-      },
-    });
+      } }, t("me.shortlist.undo")),
+    );
   }
 
   const refreshBadge = () => {
@@ -264,7 +273,7 @@ export const viewMe: View = (main, ctx) => {
       kids.push(
         h("h3", { class: "card__title" }, t("me.install.ios.title")),
         h("ol", { class: "steps" }, h("li", null, t("me.install.ios.step1"), " ", icon("share", t("me.install.shareIcon.alt"))), h("li", null, t("me.install.ios.step2")), h("li", null, t("me.install.ios.step3"))),
-        h("p", { class: "hint" }, t("me.install.ios.note")),
+        ...(isIOSSafariBrowser() ? [] : [h("p", { class: "hint" }, t("me.install.ios.note"))]),
       );
     } else kids.push(h("p", null, t("me.install.android.fallback")));
     installSection.replaceChildren(...kids);
@@ -295,7 +304,6 @@ export const viewMe: View = (main, ctx) => {
           opener: del,
           onConfirm: () => {
             store.clearMyData();
-            clearToast();
             announce(t("me.delete.done"));
             ctx.navigate("#/onboarding");
           },

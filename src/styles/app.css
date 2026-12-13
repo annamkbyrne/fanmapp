@@ -288,7 +288,7 @@ progress::-moz-progress-bar { background: var(--color-accent); border-radius: va
 
 /* ---------- guides ---------- */
 .guide { max-width: 65ch; }
-.guide__summary { font-style: italic; color: var(--color-text-secondary); }
+.guide__summary { color: var(--color-text-secondary); }
 .guide__body { line-height: var(--leading-body); }
 .guide__body > * + * { margin-block-start: var(--space-4); }
 .guide__body h2 { font-size: var(--text-title2); margin-block-start: var(--space-6); }
@@ -364,7 +364,7 @@ dialog.sheet::backdrop { background: var(--color-scrim); }
 dialog.sheet[open] { animation: sheet-up var(--dur-base) var(--ease-spring); }
 @keyframes sheet-up { from { transform: translateY(var(--space-10)); opacity: 0; } to { transform: none; opacity: 1; } }
 .sheet__grabber { display: block; width: 2.5rem; height: 5px; margin: var(--space-1) auto var(--space-2); border-radius: var(--radius-pill); background: var(--color-border-strong); }
-.sheet__header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-2); }
+.sheet__header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2); }
 .sheet__header > :first-child { justify-self: start; }
 .sheet__header > :last-child { justify-self: end; }
 .sheet__title { font-size: var(--text-body); text-align: center; margin: 0; }
@@ -376,11 +376,47 @@ dialog.sheet[open] { animation: sheet-up var(--dur-base) var(--ease-spring); }
 
 .boot-error { padding: var(--space-4); }
 
+/* ---------- review fixes (Wren S4, S7, N11; Sable M1 to M6, L2, L3, L7) ---------- */
+/* S4: while a toast shows, focused controls scroll clear of it as well as the tab bar (2.4.11). */
+html:has(.toast) { scroll-padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom) + var(--space-4) + 6rem); }
+body:has(.toast) { padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom) + 6rem); }
+body.is-onboarding:has(.toast) { padding-bottom: calc(var(--safe-bottom) + 6rem); }
+
+/* S7: 44px targets for these two links. */
+.shortlist__item .card__title a, .week__guide a { display: inline-flex; align-items: center; min-height: var(--target-min); }
+
+/* S11: the inline Undo row. */
+.undo-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.undo-row:empty { display: none; }
+.undo-row > span { font-weight: var(--weight-semibold); }
+
+/* M1: the persistent update toast is solid, so the page never has more than 2 blurred layers. */
+#update-region .toast { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* M2: an inset ring stays inside the tab, so the screen edge can't clip it. */
+.tab:focus-visible { outline-offset: calc(-1 * var(--focus-ring-width)); }
+.tab__label { overflow-wrap: normal; text-align: center; } /* L7 */
+
+/* M3: the stage pill reads as a control (chevron) and its ring sits on the pill. */
+.stage-pill > .icon:last-child { width: 1.125rem; height: 1.125rem; pointer-events: none; margin-inline-start: calc(-1 * var(--space-1)); }
+.stage-select:focus-visible { outline: none; }
+.stage-pill:has(.stage-select:focus-visible) { outline: var(--focus-ring-width) solid var(--color-focus); outline-offset: var(--focus-ring-offset); }
+
+/* M4: no extra gap between a label and its hint or error inside these grids. */
+.field > *, .disclosure__body > *, .stage-row > *, .shortlist-block > * { margin: 0; }
+
+/* M6: long forms in a sheet sit on an opaque panel; glass stays on the header strip and grabber. */
+dialog.sheet .sheet__body { background: var(--color-surface); border-radius: var(--radius-md); padding-inline: var(--space-3); }
+
+/* L2: one ring on a choice row, not two. */
+.choice input:focus-visible { outline: none; }
+
 /* ---------- wider screens ---------- */
 @media (min-width: 40rem) {
   .btn--block { width: auto; min-width: 16rem; }
   .onboarding__top ~ .btn--block { width: 100%; }
-  dialog.sheet { inset-block-end: auto; inset-block-start: 10vh; border-radius: var(--radius-xl); }
+  dialog.sheet { inset-block-end: auto; inset-block-start: 10vh; border-radius: var(--radius-xl); border-block-end-width: 1px; box-shadow: var(--shadow-lg); }
+  dialog.sheet .sheet__grabber { display: none; }
 }
 
 /* ---------- reduced motion: instant everything (durations are already 0ms from tokens) ---------- */
@@ -393,4 +429,9 @@ dialog.sheet[open] { animation: sheet-up var(--dur-base) var(--ease-spring); }
   .card, .choice, .notice, .btn--secondary { border: 1px solid CanvasText; }
   .badge, .stage-pill { border: 1px solid CanvasText; }
   .tab[aria-current="page"]::before { background: Highlight; }
+  /* M5: keep the progress bar and button edges visible when the browser replaces colors. */
+  progress { border: 1px solid CanvasText; }
+  progress::-webkit-progress-value { background: Highlight; }
+  progress::-moz-progress-bar { background: Highlight; }
+  .btn { border-color: ButtonText; }
 }

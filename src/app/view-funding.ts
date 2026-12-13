@@ -50,10 +50,9 @@ export const viewFunding: View = (main, ctx) => {
     if (shown.length === 0) {
       const reset = h("button", { type: "button", class: "btn btn--primary", onclick: () => { filters = { ...NO_FILTERS, kinds: [] }; renderList(); } }, t("funding.filter.reset"));
       results.replaceChildren(emptyState({ title: t("funding.emptyFiltered.title"), body: t("funding.emptyFiltered.body"), action: reset }));
-      if (justApplied) reset.focus();
       return;
     }
-    results.replaceChildren(h("ul", { class: "card-list", "aria-label": t("funding.title") }, shown.map((m) => matchCard(m, today)))  );
+    results.replaceChildren(h("ul", { class: "card-list", "aria-label": t("funding.title") }, shown.map((m) => matchCard(m, today, 2)))  );
   };
 
   const openFilters = () => {

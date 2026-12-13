@@ -2,7 +2,7 @@
 // Step changes use history.pushState on the same hash so the system Back button goes to the previous step.
 import type { County, Need, Profile, Stage } from "../shared/types.ts";
 import { announce } from "./chrome.ts";
-import { choiceRow, fieldError } from "./components.ts";
+import { choiceRow, fieldError, hideError } from "./components.ts";
 import type { View } from "./ctx.ts";
 import { DISTRICT_LOOKUP_URL } from "./config.ts";
 import { h, icon, nextId } from "./dom.ts";
@@ -104,7 +104,7 @@ export const viewOnboarding: View = (main, ctx) => {
               const was = answers.county;
               answers.county = c;
               if (was === "miami-dade" && c !== "miami-dade") delete answers.district; // her district no longer applies
-              errorEl.hidden = true;
+              hideError(errorEl);
               group.querySelectorAll("input").forEach((i) => i.removeAttribute("aria-invalid"));
             },
           }),
@@ -131,12 +131,13 @@ export const viewOnboarding: View = (main, ctx) => {
       const selectId = nextId("ob-district");
       const select = h("select", { id: selectId, class: "select", "aria-describedby": `${hintId} ${errorId}` },
         h("option", { value: "" }, t("onboarding.district.placeholder")),
+        h("option", { value: "unsure", selected: answers.district === "unsure" }, t("onboarding.district.notSure")),
         Array.from({ length: 13 }, (_, i) => h("option", { value: String(i + 1), selected: answers.district === i + 1 }, t("onboarding.district.option", { n: i + 1 }))),
       );
       select.addEventListener("change", () => {
-        errorEl.hidden = true;
+        hideError(errorEl);
         select.removeAttribute("aria-invalid");
-        answers.district = select.value ? Number(select.value) : undefined;
+        answers.district = select.value === "unsure" ? "unsure" : select.value ? Number(select.value) : undefined;
       });
       const wrap = h("div", { class: "field" }, h("label", { for: selectId }, t("onboarding.district.label")), select, errorEl);
       view.append(
@@ -153,7 +154,7 @@ export const viewOnboarding: View = (main, ctx) => {
       for (const s of STAGES) {
         stageGroup.append(choiceRow({ type: "radio", name: "stage", value: s, label: t(`onboarding.stage.${s}.label`), hint: t(`onboarding.stage.${s}.hint`), checked: answers.stage === s, onChange: () => {
           answers.stage = s;
-          errorEl.hidden = true;
+          hideError(errorEl);
           stageGroup.querySelectorAll("input").forEach((i) => i.removeAttribute("aria-invalid"));
         } }));
       }

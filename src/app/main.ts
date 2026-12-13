@@ -1,7 +1,7 @@
 // FANM app entry. Plain TypeScript and DOM. Boots the shell, then routes by hash.
 import { isoDateLocal } from "../shared/matcher.ts";
 import { onUpdateAvailable, applyUpdate, registerServiceWorker } from "../pwa/register.ts";
-import { clearToast, forgetBanners, refreshBanners, showUpdateToast } from "./chrome.ts";
+import { announce, clearToast, forgetBanners, refreshBanners, showUpdateToast } from "./chrome.ts";
 import type { Ctx, View } from "./ctx.ts";
 import { getListings, getMessages } from "./data.ts";
 import { setMessages, t } from "./i18n.ts";
@@ -41,6 +41,9 @@ const openerByHash = new Map<string, string>();
 let currentHash = "";
 let currentRoute: Route = { name: "unknown" };
 let currentPrev: Route | null = null;
+let firstRender = true;
+// Set when she taps an in-app link, so a tab tap is never mistaken for the system Back.
+let pushIntent = false;
 
 const VIEWS: Record<string, View> = {
   home: viewHome,
@@ -77,6 +80,11 @@ function makeCtx(route: Route, dir: string): Ctx {
     setTitle,
     ready(h1) {
       window.scrollTo(0, 0);
+      // Don't focus on the very first paint, so the first Tab press reaches the skip link.
+      if (firstRender) {
+        firstRender = false;
+        return;
+      }
       h1.focus({ preventScroll: true });
     },
     restore() {
@@ -122,7 +130,12 @@ function route_(): void {
   }
   lastOpener = null;
 
-  const step = nextNav(nav, canonical);
+  let step = nextNav(nav, canonical);
+  if (pushIntent && (step.dir === "back" || step.dir === "forward")) {
+    const stack = [...nav.stack.slice(0, nav.pos + 1), canonical];
+    step = { nav: { stack, pos: stack.length - 1 }, dir: "push" };
+  }
+  pushIntent = false;
   nav = step.nav;
   if (step.dir === "same" && currentHash === canonical) return;
   destroyView?.();
@@ -169,8 +182,14 @@ function boot(): void {
   );
   // Footer "Get help" and the install link ask a heading to receive focus.
   document.addEventListener("click", (e) => {
+    const plain = !e.defaultPrevented && e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
+    const link = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>("a[href^=\"#/\"]");
+    if (link && plain) {
+      pushIntent = true;
+      window.setTimeout(() => { pushIntent = false; }, 600); // the hash may not change (same link)
+    }
     const a = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-focus-target]");
-    if (!a) return;
+    if (!a || !plain) return; // a new-tab click must not leave a stale focus request
     pendingFocusTarget = a.dataset["focusTarget"] ?? null;
     if (currentRoute.name === "me" && a.getAttribute("href") === "#/me") {
       // Already on Me: the hash doesn't change, so move focus here.
@@ -184,7 +203,10 @@ function boot(): void {
 
   window.addEventListener("hashchange", route_);
   window.addEventListener("online", refreshBanners);
-  window.addEventListener("offline", refreshBanners);
+  window.addEventListener("offline", () => {
+    refreshBanners();
+    announce(t("state.offline.banner")); // an unhidden banner is not reliably announced
+  });
   store.onChange(() => void refreshBadge());
 
   registerServiceWorker();

@@ -2,8 +2,8 @@
 import { isoDateLocal, match } from "../shared/matcher.ts";
 import type { Listing, MatchResult, ShortlistStage } from "../shared/types.ts";
 import { mountAssistant } from "./assistant.ts";
-import { announce, clearToast, showToast } from "./chrome.ts";
-import { banner, deadlineLines, errorState, fitBadge, isHttps, pageFooter, skeletonLines, stageIcon } from "./components.ts";
+import { announce } from "./chrome.ts";
+import { banner, deadlineLines, errorState, fitBadge, isHttps, pageFooter, renameHeading, skeletonLines, stageIcon } from "./components.ts";
 import type { View } from "./ctx.ts";
 import { getListings } from "./data.ts";
 import { h, icon, nextId } from "./dom.ts";
@@ -31,7 +31,7 @@ export const viewListing: View = (main, ctx) => {
 
   const renderListing = (listing: Listing) => {
     const result: MatchResult | undefined = profile ? match(profile, [listing], today)[0] : undefined;
-    h1.textContent = listing.name;
+    renameHeading(h1, listing.name);
     ctx.setTitle(t("title.listing", { name: listing.name }));
     const out: Node[] = [h("p", { class: "funder" }, listing.provider)];
     if (listing.summary) out.push(h("p", null, listing.summary));
@@ -84,11 +84,10 @@ export const viewListing: View = (main, ctx) => {
         const stage = select.value as ShortlistStage;
         ctx.store.writeShortlist(setStage(ctx.store.readShortlist(), listing.id, stage, new Date().toISOString()));
         pill.className = `stage-pill stage-pill--${stage}`;
-        pill.replaceChildren(stageIcon(stage), select);
-        select.focus();
+        pill.firstElementChild?.replaceWith(stageIcon(stage)); // swap only the icon, so the focused select is not re-parented
         announce(t("listing.stage.changed", { stage: t(`stage.${stage}`) }));
       });
-      pill.append(select);
+      pill.append(select, icon("chevron-down"));
       shortlistBlock.replaceChildren(
         h("label", { for: selId, class: "label" }, t("listing.stage.label")),
         pill,
@@ -96,8 +95,9 @@ export const viewListing: View = (main, ctx) => {
       );
       if (focusStage) select.focus();
     };
+    const undoRow = h("div", { class: "undo-row", role: "status" });
     const save = () => {
-      clearToast();
+      undoRow.replaceChildren();
       ctx.store.writeShortlist(addItem(ctx.store.readShortlist(), listing.id, new Date().toISOString()));
       renderShortlist(true); // the pressed button is gone, so focus goes to the stage select
       announce(t("listing.save.done"));
@@ -109,20 +109,19 @@ export const viewListing: View = (main, ctx) => {
       ctx.store.writeShortlist(r.list);
       renderShortlist();
       shortlistBlock.querySelector<HTMLElement>("button")?.focus();
-      announce(t("listing.removed"));
-      showToast({
-        message: t("listing.removed"),
-        actionLabel: t("me.shortlist.undo"),
-        onAction: () => {
+      // Undo is an in-flow status row next to the Save button, so it is the next Tab stop. It is its own announcement.
+      undoRow.replaceChildren(
+        h("span", null, t("listing.removed")),
+        h("button", { type: "button", class: "btn btn--text", onclick: () => {
           ctx.store.writeShortlist(insertAt(ctx.store.readShortlist(), r.item, r.index));
+          undoRow.replaceChildren();
           renderShortlist(true);
-          clearToast();
           announce(t("me.shortlist.restored", { name: listing.name }));
-        },
-      });
+        } }, t("me.shortlist.undo")),
+      );
     };
     renderShortlist();
-    out.push(shortlistBlock);
+    out.push(shortlistBlock, undoRow);
 
     const assistantRoot = h("section", { class: "assistant", "data-testid": "assistant" });
     out.push(assistantRoot);
@@ -138,7 +137,7 @@ export const viewListing: View = (main, ctx) => {
       (all) => {
         const listing = all.find((l) => l.id === id);
         if (!listing) {
-          h1.textContent = t("listing.notFound.title");
+          renameHeading(h1, t("listing.notFound.title"));
           ctx.setTitle(t("listing.notFound.title"));
           body.replaceChildren(h("p", null, t("listing.notFound.body")), h("a", { class: "btn btn--primary", href: "#/funding" }, t("listing.notFound.cta")));
           body.setAttribute("aria-busy", "false");
@@ -147,7 +146,8 @@ export const viewListing: View = (main, ctx) => {
         renderListing(listing);
       },
       () => {
-        h1.textContent = t("matches.error.title");
+        renameHeading(h1, t("matches.error.title"));
+        ctx.setTitle(t("matches.error.title"));
         body.setAttribute("aria-busy", "false");
         body.replaceChildren(errorState({ title: t("matches.error.title"), body: t("matches.error.body"), onRetry: load }));
       },

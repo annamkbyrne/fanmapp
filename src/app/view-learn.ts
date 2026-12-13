@@ -1,5 +1,5 @@
 // Learn list and guide pages.
-import { banner, emptyState, errorState, pageFooter, pageHeading, skeletonLines } from "./components.ts";
+import { banner, emptyState, errorState, pageFooter, pageHeading, renameHeading, skeletonLines } from "./components.ts";
 import type { View } from "./ctx.ts";
 import { getGuides } from "./data.ts";
 import type { Guide } from "./data.ts";
@@ -24,7 +24,7 @@ export const viewLearn: View = (main, ctx) => {
         } else {
           body.replaceChildren(
             h("ul", { class: "card-list", "aria-label": t("learn.title") }, guides.map((g) =>
-              h("li", { class: "card guide-row" }, h("a", { class: "match-card__link", href: `#/learn/${encodeURIComponent(g.slug)}`, "data-focus-key": `guide:${g.slug}` }, h("span", { class: "guide-row__text" }, h("h2", { class: "guide-row__title" }, g.title), h("span", { class: "guide-row__summary" }, g.summary)), icon("chevron-right"))))),
+              h("li", { class: "card guide-row" }, h("a", { class: "match-card__link", href: `#/learn/${encodeURIComponent(g.slug)}`, "data-focus-key": `guide:${g.slug}` }, h("div", { class: "guide-row__text" }, h("h2", { class: "guide-row__title" }, g.title), h("span", { class: "guide-row__summary" }, g.summary)), icon("chevron-right"))))),
           );
         }
         ctx.restore();
@@ -57,7 +57,7 @@ export function decorateGuide(container: HTMLElement, weekLabel: string): void {
     if (/^https?:\/\//i.test(href) && !href.startsWith(location.origin)) {
       a.setAttribute("target", "_blank");
       a.setAttribute("rel", "noopener noreferrer");
-      a.append(h("span", { class: "sr-only" }, ` ${t("common.opensNewTab")}`));
+      a.append(h("span", { class: "sr-only" }, ` ${t("common.opensNewTab")}`), icon("external")); // a visible cue as well
     }
   });
 }
@@ -74,7 +74,7 @@ export const viewGuide: View = (main, ctx) => {
   ctx.ready(h1);
 
   const show = (guide: Guide) => {
-    h1.textContent = guide.title;
+    renameHeading(h1, guide.title);
     ctx.setTitle(t("title.guide", { title: guide.title }));
     const article = h("article", { class: "guide" });
     // innerHTML is used here and ONLY here. guide.html is build output from our own repo markdown
@@ -95,14 +95,15 @@ export const viewGuide: View = (main, ctx) => {
       (guides) => {
         const g = guides.find((x) => x.slug === slug);
         if (g) return show(g);
-        h1.textContent = t("learn.guide.notFound.title");
+        renameHeading(h1, t("learn.guide.notFound.title"));
         ctx.setTitle(t("learn.guide.notFound.title"));
         body.setAttribute("aria-busy", "false");
         body.replaceChildren(h("p", null, t("learn.guide.notFound.body")), h("a", { class: "btn btn--primary", href: "#/learn" }, t("learn.guide.notFound.cta")));
       },
       () => {
         body.setAttribute("aria-busy", "false");
-        h1.textContent = t("learn.error.title");
+        renameHeading(h1, t("learn.error.title"));
+        ctx.setTitle(t("learn.error.title"));
         body.replaceChildren(isOffline() ? h("p", null, t("learn.guide.offline")) : errorState({ title: t("learn.error.title"), body: t("learn.error.body"), onRetry: load }));
       },
     );
