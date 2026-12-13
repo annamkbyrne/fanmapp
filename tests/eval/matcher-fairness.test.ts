@@ -12,7 +12,7 @@ const shipped = ListingsSchema.parse(listingsJson) as Listing[];
 
 // SYNTHETIC listings (not real opportunities) so every reason branch runs: districts,
 // minimum years, employee cap, for-profit only, a dated deadline, a fee, an expired deadline.
-function synth(over: Partial<Listing> & { id: string }): Listing {
+function synth(over: Record<string, unknown> & { id: string }): Listing {
   return {
     name: "Synthetic sample listing",
     provider: "Synthetic sample provider",

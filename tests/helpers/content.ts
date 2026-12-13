@@ -23,7 +23,6 @@ export function guides(): { file: string; text: string }[] {
  *   guarantee / guaranteed / guarantees / guaranteeing, first, only, "#1".
  *
  * Allowlist (removed before matching, each is a documented decision):
- *  - "Saved only on this phone": mandated privacy microcopy.
  *  - "first-come" / "first come": describes how a program picks applicants. It is a fact about a
  *    process, not a claim that Fanm is first. Nothing in v1 content uses it today, so this
  *    allowance is there only so a correct description is not blocked.
@@ -31,7 +30,7 @@ export function guides(): { file: string; text: string }[] {
  * Any other use of "first" or "only" (even "first step") fails, so writers reword it. That is
  * intentional: it is cheap to reword and keeps the rule simple to enforce.
  */
-export const ALLOWED_PHRASES: RegExp[] = [/saved only on this phone/gi, /\bfirst[- ]come\b/gi, /\bfirst name\b/gi];
+export const ALLOWED_PHRASES: RegExp[] = [/\bfirst[- ]come\b/gi, /\bfirst name\b/gi];
 export const BANNED = /\bguarantee(?:s|d|ing)?\b|\bfirst\b|\bonly\b|#\s?1\b/gi;
 
 export function bannedHits(text: string): string[] {

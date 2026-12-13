@@ -92,7 +92,10 @@ describe("microcopy.json", () => {
 
   it("has the trust keys with exact text", () => {
     expect(mc["listing.unverified"]).toBe("Not yet verified by Fanm staff.");
-    expect(mc["privacy.savedOnPhone"]).toBe("Saved only on this phone");
+    expect(mc["privacy.savedOnPhone"]).toBe("Saved on this phone, not on our servers");
+    expect(mc["listing.fee.none"]).toBe("None listed. Ask the program.");
+    expect(mc["listing.deadline.rolling"]).toBe("No deadline listed");
+    expect(mc["assistant.title"]).toMatch(/\bAI\b/);
     expect(mc["fit.eligible"]).toBe("Looks like a fit");
     expect(mc["fit.check"]).toBe("Check the details");
     expect(mc["me.data.delete"]).toBe("Delete my data on this phone");
@@ -100,6 +103,8 @@ describe("microcopy.json", () => {
 
   it.each([
     "assistant.disclaimer",
+    "assistant.staticNote",
+    "learn.guide.disclaimer",
     "assistant.error.busy",
     "assistant.error.unavailable",
     "assistant.error.declined",
@@ -120,7 +125,7 @@ describe("microcopy.json", () => {
     for (const [k, v] of limit) expect(v as string, k).not.toMatch(/\bpa(?:y|ys|ying|id|yment|yments)\b|\bupgrad\w*|\bpric\w*/i);
   });
 
-  it("has no banned claim words (allowlist: 'Saved only on this phone')", () => {
+  it("has no banned claim words ", () => {
     for (const [k, v] of entries) expect(bannedHits(v as string), k).toEqual([]);
   });
 
