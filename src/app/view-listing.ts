@@ -57,7 +57,7 @@ export const viewListing: View = (main, ctx) => {
       [t("listing.fact.deadline"), h("span", { class: "deadline-lines" }, deadlineLines(listing.deadline, today))],
       [t("listing.fact.counties"), counties + districts],
       [t("listing.fact.stage"), joinList(listing.stages.map((s) => t(`onboarding.stage.${s}.label`)))],
-      [t("listing.fact.forProfit"), listing.forProfitOnly ? t("onboarding.forProfit.yes") : `${t("onboarding.forProfit.yes")} / ${t("onboarding.forProfit.no")}`],
+      [t("listing.fact.forProfit"), t(listing.forProfitOnly ? "listing.fact.forProfit.forProfitOnly" : "listing.fact.forProfit.both")],
       [t("listing.fact.fee"), listing.applicationFee === 0 ? t("listing.fee.none") : unknown],
       [t("listing.fact.lastChecked"), listing.lastCheckedAt ? formatDate(listing.lastCheckedAt, today) : unknown],
     ];
