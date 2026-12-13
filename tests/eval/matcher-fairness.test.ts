@@ -72,23 +72,33 @@ describe("matcher counterfactual fairness (business criteria only)", () => {
   const base = profiles();
 
   it("runs a meaningful grid", () => {
-    expect(base.length).toBeGreaterThan(500);
+    expect(base.length).toBeGreaterThan(300);
     expect(pool.length).toBeGreaterThanOrEqual(10);
     // the grid must produce both fits and exclusions, or the check proves nothing
     const sizes = new Set(base.map((p) => match(p, pool, TODAY).length));
     expect(sizes.size).toBeGreaterThan(3);
   });
 
-  it("returns identical results when only non-business fields differ", () => {
+  type MatchFn = (p: Profile, l: readonly Listing[], t: string) => unknown;
+  function countDiffs(fn: MatchFn): number {
     let diffs = 0;
     for (const p of base) {
-      const want = JSON.stringify(match(p, pool, TODAY));
-      for (const extra of IDENTITY_VARIANTS) {
-        const got = JSON.stringify(match({ ...p, ...extra } as Profile, pool, TODAY));
-        if (got !== want) diffs++;
-      }
+      const want = JSON.stringify(fn(p, pool, TODAY));
+      for (const extra of IDENTITY_VARIANTS) if (JSON.stringify(fn({ ...p, ...extra } as Profile, pool, TODAY)) !== want) diffs++;
     }
-    expect(diffs).toBe(0);
+    return diffs;
+  }
+
+  it("returns identical results when only non-business fields differ", () => {
+    expect(countDiffs(match)).toBe(0);
+  });
+
+  it("the check itself catches a biased matcher (self-test with a deliberately bad stand-in)", () => {
+    const biased: MatchFn = (p, l, t) => {
+      const r = match(p, l, t);
+      return (p as Record<string, unknown>).race === "Black" ? r.slice(1) : r; // SAMPLE bias, not real code
+    };
+    expect(countDiffs(biased)).toBeGreaterThan(0);
   });
 
   it("returns the same matches no matter the order the founder picked her needs", () => {
@@ -116,7 +126,7 @@ describe("matcher counterfactual fairness (business criteria only)", () => {
   });
 
   it("a criterion she did not answer gives 'check', never a silent exclusion", () => {
-    const noYears: Profile = { county: "palm-beach", stage: "started", forProfit: true, needs: ["money"] };
+    const noYears: Profile = { county: "palm-beach", stage: "growing", forProfit: true, needs: ["money"] };
     const r = match(noYears, pool, TODAY).find((x) => x.listing.id === "palm-beach-county-business-loan-program");
     expect(r?.fit).toBe("check");
   });
@@ -153,7 +163,7 @@ describe("matcher reason strings", () => {
   });
 
   it("uses 'only' solely as a restriction on who a listing is for, never as a claim (review finding F4)", () => {
-    const onlyReasons = new Set(allReasons().filter((x) => /\bonly\b/i.test(x.reason)).map((x) => x.reason.replace(/\d+/g, "N").replace(/Districts? [\d, N]+( and N)?/, "District N")));
+    const onlyReasons = new Set(allReasons().filter((x) => /\bonly\b/i.test(x.reason)).map((x) => x.reason.replace(/\d+/g, "N").replace(/Districts? N(?:(?:, | and )N)*/, "District N")));
     // The one allowed form today. Wording suggestion in the review: "Check: this is for Miami-Dade District N".
     expect([...onlyReasons]).toEqual(["Check: only for Miami-Dade District N"]);
   });

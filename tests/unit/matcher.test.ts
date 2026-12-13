@@ -110,7 +110,7 @@ describe("match: exclusions", () => {
     const r = match(profile(), [listing({ deadline: "rolling" })], "2099-12-31");
     expect(r).toHaveLength(1);
     expect(r[0].fit).toBe("eligible");
-    expect(r[0].reasons).toContain("No set deadline. You can apply any time");
+    expect(r[0].reasons).toContain("No deadline listed. Check the official page");
   });
 
   it("excludes a listing with an invalid deadline", () => {
@@ -123,7 +123,7 @@ describe("match: exclusions", () => {
     expect(match(profile(), [fee(25)], TODAY)).toEqual([]);
     expect(match(profile(), [fee(0.01)], TODAY)).toEqual([]);
     expect(match(profile(), [fee(Number.NaN)], TODAY)).toEqual([]);
-    expect(match(profile(), [fee(0)], TODAY)[0].reasons).toContain("Free to apply");
+    expect(match(profile(), [fee(0)], TODAY)[0].reasons).toContain("No application fee listed");
   });
 
   it("excludes a county mismatch", () => {

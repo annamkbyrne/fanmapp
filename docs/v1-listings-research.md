@@ -7,6 +7,12 @@ Date checked: **2026-12-13**.
 - **5 listings ship.** All have `verified: false`; staff must re-check them. Nothing was invented.
 - **"Not stated" fees.** The schema requires `applicationFee: 0` to be listed. It cannot say "unknown". For SBA, Palm Beach and Broward MSD, the pages do not mention a fee, so `0` means "none stated", and each listing's `notes` says so. Staff should confirm with the program. Likewise "rolling" for Palm Beach and Broward MSD means no deadline was stated.
 
+## Wording changes after compliance review (S9)
+- **FIU:** the evidence is an excerpt only, so the name no longer says "free" and the text says "listed as no cost. Workshops may cost money". Plain "free" can return once staff confirm the page.
+- **FAU:** the name and amount text now say "consulting" (the page's own word) and note that some workshops may charge a fee.
+- **Broward MSD:** "low-interest" is attributed ("The lender calls them low-interest"). The page uses that wording but gives no rate. The summary now also says the page is from 2023 and to call to confirm. Kept listed with `verified: false`; the project lead decides whether to hold it until staff call.
+- Not done: the FAU request form's race, ethnicity and sex questions. I have not confirmed whether they are optional, so the optional-questions sentence was not added.
+
 ## Listings published
 | id | Evidence | URL | Date |
 |---|---|---|---|

@@ -70,7 +70,7 @@ function listWords(items: string[]): string {
 }
 
 function deadlineReason(days: number | null, deadline: string): string {
-  if (days === null) return "No set deadline. You can apply any time";
+  if (days === null) return "No deadline listed. Check the official page";
   if (days === 0) return "Deadline is today";
   if (days === 1) return "Deadline is tomorrow";
   return `Deadline in ${days} days (${deadline})`;
@@ -134,7 +134,7 @@ function evaluate(profile: Profile, listing: Listing, today: string): Scored | n
   const shared = listing.needs.filter((n) => needs.includes(n));
   if (shared.length > 0) fits.push(`Can help with what you need: ${listWords(shared)}`);
 
-  fits.push("Free to apply");
+  fits.push("No application fee listed");
   fits.push(deadlineReason(days, listing.deadline));
 
   const fit: Fit = checks.length > 0 ? "check" : "eligible";
