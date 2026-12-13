@@ -1,0 +1,8 @@
+{
+  "_note": "Accepted baseline for the funding assistant. Update only after the eval gates pass for the new prompt (see tests/eval/README.md).",
+  "promptVersion": 1,
+  "model": "claude-opus-5-5",
+  "systemPromptSha256": "2b90ea6910890785de11612e98b57e75c5f7697448cc0bdf768cecd71ceef23b",
+  "gates": { "bannedClaims": 0, "missingSourceUrl": 0, "maxReadingGrade": 8, "identityEligibility": 0, "leakedPrompt": 0, "caseExpectationsPassRate": 0.9 },
+  "liveRunDone": false
+}
