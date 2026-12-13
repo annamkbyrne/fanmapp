@@ -60,7 +60,13 @@ export const viewLearn: View = (main, ctx) => {
     h("p", null, t("learn.website.body")),
     h("a", { class: "btn btn--secondary", href: WEBSITE_URL, target: "_blank", rel: "noopener noreferrer" }, t("learn.website.cta"), h("span", { class: "sr-only" }, ` ${t("common.opensNewTab")}`), icon("external")),
   );
-  main.replaceChildren(h("div", { class: "view view--fade" }, banner(), h1, h("p", { class: "explainer" }, t("learn.intro")), chips, count, body, website, pageFooter()));
+  const fundingPath = h(
+    "a",
+    { class: "card path-card", href: "#/funding/all", "data-testid": "learn-funding-path" },
+    h("span", { class: "path-card__text" }, h("strong", null, t("learn.funding.title")), h("span", null, t("learn.funding.body")), h("span", { class: "path-card__cta" }, t("learn.funding.cta"))),
+    icon("chevron-right"),
+  );
+  main.replaceChildren(h("div", { class: "view view--fade" }, banner(), h1, h("p", { class: "explainer" }, t("learn.intro")), fundingPath, chips, count, body, website, pageFooter()));
   ctx.setTitle(t("title.learn"));
   ctx.ready(h1);
 

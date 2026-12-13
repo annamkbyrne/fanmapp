@@ -3,90 +3,68 @@
     "id": "florida-sbdc-fiu-miami-dade",
     "name": "Florida SBDC at FIU: business consulting",
     "provider": "Florida Small Business Development Center at FIU",
-    "kind": "program",
+    "kind": "advising",
     "summary": "One-on-one advice for Miami-Dade business owners, listed as no cost. They help with business plans, loan packages and finding funding.",
     "amount": {
       "text": "No money awarded. One-on-one advice is listed as no cost. Workshops may cost money."
     },
-    "counties": [
-      "miami-dade"
-    ],
-    "stages": [
-      "idea",
-      "started",
-      "growing"
-    ],
+    "counties": ["miami-dade"],
+    "stages": ["idea", "started", "growing"],
     "forProfitOnly": false,
     "deadline": "rolling",
     "applicationFee": 0,
     "sourceUrl": "https://business.fiu.edu/centers/sbdc/",
     "lastCheckedAt": "2026-12-13",
     "verified": false,
-    "needs": [
-      "skills",
-      "money"
-    ],
+    "needs": ["skills", "money"],
+    "costText": "Free for one-on-one advice. Some workshops may cost money.",
+    "reach": "local",
     "notes": "Checked from search excerpts of the FIU page only; the full page read failed on 2026-12-13. Some workshops may cost money, but consulting is described as no-cost. Staff should re-check."
   },
   {
     "id": "florida-sbdc-fau-broward-palm-beach",
     "name": "Florida SBDC at FAU: free business consulting",
     "provider": "Florida Small Business Development Center at FAU",
-    "kind": "program",
+    "kind": "advising",
     "summary": "Private one-on-one consulting at no cost for Broward and Palm Beach business owners, from idea to established. Ask for help with loan proposals.",
     "amount": {
       "text": "No money awarded. Consulting is at no cost. Some workshops may charge a fee."
     },
-    "counties": [
-      "broward",
-      "palm-beach"
-    ],
-    "stages": [
-      "idea",
-      "started",
-      "growing"
-    ],
+    "counties": ["broward", "palm-beach"],
+    "stages": ["idea", "started", "growing"],
     "forProfitOnly": false,
     "deadline": "rolling",
     "applicationFee": 0,
     "sourceUrl": "https://www.fau.edu/sbdc/consulting/",
     "lastCheckedAt": "2026-12-13",
     "verified": false,
-    "needs": [
-      "skills",
-      "money"
-    ],
-    "notes": "Full page read 2026-12-13. The page says consulting is personalized, confidential and at no cost, for pre-venture to established businesses, and lists Access to Capital and Loan Proposal Development. The request form asks demographic questions for SBA reporting; eligibility is not based on them."
+    "needs": ["skills", "money"],
+    "costText": "Free for one-on-one consulting. Some workshops may charge a fee.",
+    "reach": "local",
+    "notes": "Page was read on an earlier pass (2026-12-13). It says consulting is personalized, confidential and at no cost, for pre-venture to established businesses, and lists Access to Capital and Loan Proposal Development. The request form asks demographic questions for SBA reporting; eligibility is not based on them. No exact quote saved, so providerWords is omitted."
   },
   {
     "id": "sba-microloan-florida-intermediaries",
     "name": "SBA microloan through a community lender",
     "provider": "U.S. Small Business Administration, through approved community lenders",
-    "kind": "loan",
+    "kind": "microloan",
     "summary": "Small loans up to $50,000 to start or grow a for-profit business. You apply through a community lender, not the SBA. Lenders set terms.",
     "amount": {
       "max": 50000,
       "text": "Up to $50,000 (SBA says the average is about $13,000)"
     },
-    "counties": [
-      "miami-dade",
-      "broward",
-      "palm-beach"
-    ],
-    "stages": [
-      "started",
-      "growing"
-    ],
+    "counties": ["miami-dade", "broward", "palm-beach"],
+    "stages": ["started", "growing"],
     "forProfitOnly": true,
     "deadline": "rolling",
     "applicationFee": 0,
     "sourceUrl": "https://www.sba.gov/funding-programs/loans/microloans",
     "lastCheckedAt": "2026-12-13",
     "verified": false,
-    "needs": [
-      "money"
-    ],
-    "notes": "Full page read 2026-12-13 (page modified 2026-12-01). This is a loan you pay back. The page does not mention an application fee, so applicationFee 0 means 'none stated'. Each lender decides who gets a loan and sets rates (about 8% to 13%, up to 7 years) and any fees, so ask the lender about fees first. Cannot be used to pay old debts or buy real estate. Staff should confirm which lenders serve each county."
+    "needs": ["money"],
+    "costText": "Interest and fees set by the lender (ask before you apply). You repay the loan.",
+    "reach": "national",
+    "notes": "Page was read on an earlier pass (2026-12-13, page modified 2026-12-01). This is a loan you pay back. The page does not mention an application fee, so applicationFee 0 means 'none stated'. Each lender decides who gets a loan and sets rates (about 8% to 13%, up to 7 years) and any fees, so ask the lender about fees first. Cannot be used to pay old debts or buy real estate. Staff should confirm which lenders serve each county."
   },
   {
     "id": "palm-beach-county-business-loan-program",
@@ -97,12 +75,8 @@
     "amount": {
       "text": "Varies, check the official page"
     },
-    "counties": [
-      "palm-beach"
-    ],
-    "stages": [
-      "growing"
-    ],
+    "counties": ["palm-beach"],
+    "stages": ["growing"],
     "forProfitOnly": true,
     "minYearsInBusiness": 2,
     "deadline": "rolling",
@@ -110,10 +84,10 @@
     "sourceUrl": "https://discover.pbc.gov/HED/Pages/Palm-Beach-County-Business-Loan-Program.aspx",
     "lastCheckedAt": "2026-12-13",
     "verified": false,
-    "needs": [
-      "money"
-    ],
-    "notes": "Full page read 2026-12-13 of the county page. It says it typically requires a cash or equity contribution of at least 10% of total project costs, and in general only private for-profit businesses with 2 or more years of operations can apply. Uses: real estate, construction, machinery and equipment, working capital, lines of credit. No amounts are on the page. No application fee is stated, so applicationFee 0 means 'none stated'. No deadline is stated, so 'rolling' is an assumption. Staff should confirm."
+    "needs": ["money"],
+    "costText": "Not stated on the apply page; ask before you apply",
+    "reach": "local",
+    "notes": "Page was read on an earlier pass (2026-12-13). It says it typically requires a cash or equity contribution of at least 10% of total project costs, and in general only private for-profit businesses with 2 or more years of operations can apply. Uses: real estate, construction, machinery and equipment, working capital, lines of credit. No amounts are on the page. No application fee is stated, so applicationFee 0 means 'none stated'. No deadline is stated, so 'rolling' is an assumption. Staff should confirm."
   },
   {
     "id": "broward-msd-revolving-loan-fund",
@@ -126,13 +100,8 @@
       "max": 150000,
       "text": "$3,000 to $150,000, depending on the loan type"
     },
-    "counties": [
-      "broward"
-    ],
-    "stages": [
-      "started",
-      "growing"
-    ],
+    "counties": ["broward"],
+    "stages": ["started", "growing"],
     "forProfitOnly": false,
     "maxEmployees": 100,
     "deadline": "rolling",
@@ -140,10 +109,310 @@
     "sourceUrl": "https://growamerica.org/broward-district-revolving-loan-program/",
     "lastCheckedAt": "2026-12-13",
     "verified": false,
-    "needs": [
-      "money",
-      "skills"
-    ],
-    "notes": "Full page read 2026-12-13, but the page dates from March 2023 and may be stale. Call the number on the page to confirm it is open. Business must be in the Broward County Municipal Service District (unincorporated Broward): check your address first. Micro-loans $3,000-$10,000, start-up $10,000-$50,000, capital access $50,000-$150,000. For 1 to 100 employees. The page calls these low-interest loans but gives no rate. No fee stated (applicationFee 0 means none stated). No deadline stated; rolling is assumed."
+    "needs": ["money", "skills"],
+    "costText": "Interest and fees set by the lender (ask before you apply)",
+    "reach": "local",
+    "notes": "Page was read on an earlier pass (2026-12-13), but it dates from March 2023 and may be stale. Call the number on the page to confirm it is open. Business must be in the Broward County Municipal Service District (unincorporated Broward): check your address first. Micro-loans $3,000-$10,000, start-up $10,000-$50,000, capital access $50,000-$150,000. For 1 to 100 employees. The page calls these low-interest loans but gives no rate. No fee stated (applicationFee 0 means none stated). No deadline stated; rolling is assumed."
+  },
+  {
+    "id": "florida-sbdc-network-statewide",
+    "name": "Florida SBDC Network: free business consulting",
+    "provider": "Florida Small Business Development Center Network",
+    "kind": "advising",
+    "summary": "Free one-on-one business advice from a statewide network of local centers. Get help with plans, loan packages and finding funding. Find the center for your county.",
+    "amount": {
+      "text": "No money awarded. One-on-one advice is listed as no cost."
+    },
+    "counties": ["miami-dade", "broward", "palm-beach"],
+    "stages": ["idea", "started", "growing"],
+    "forProfitOnly": false,
+    "deadline": "rolling",
+    "applicationFee": 0,
+    "sourceUrl": "https://floridasbdc.org/",
+    "lastCheckedAt": "2026-12-13",
+    "verified": false,
+    "needs": ["skills", "money"],
+    "costText": "Free for one-on-one advice. Some workshops may cost money.",
+    "reach": "florida",
+    "notes": "Search excerpts only; the official page could not be opened on 2026-12-13 (network blocked), so providerWords is omitted. Excerpts describe no-cost one-on-one consulting. Staff should re-check."
+  },
+  {
+    "id": "florida-womens-business-center-counseling",
+    "name": "Florida Women's Business Center: 1-on-1 counseling",
+    "provider": "Florida Women's Business Center",
+    "kind": "advising",
+    "summary": "Free one-on-one business counseling for people starting or growing a business. The center is in Delray Beach and is an SBA resource partner. Sign up ahead of time.",
+    "amount": {
+      "text": "No money awarded. One-on-one counseling is listed as free."
+    },
+    "counties": ["palm-beach", "broward"],
+    "stages": ["idea", "started", "growing"],
+    "forProfitOnly": false,
+    "deadline": "rolling",
+    "applicationFee": 0,
+    "sourceUrl": "https://flwbc.org/",
+    "lastCheckedAt": "2026-12-13",
+    "verified": false,
+    "needs": ["skills", "money"],
+    "costText": "Free for one-on-one counseling (per library event listing). Confirm on their site.",
+    "reach": "local",
+    "notes": "Search excerpts only (a Broward library event listing and SBA material); the official page could not be opened on 2026-12-13. Service area beyond Palm Beach and Broward is unconfirmed. Staff should re-check cost, area and who is served."
+  },
+  {
+    "id": "goldman-sachs-10000-small-businesses-mdc",
+    "name": "Goldman Sachs 10,000 Small Businesses at Miami Dade College",
+    "provider": "Miami Dade College with Goldman Sachs",
+    "kind": "program",
+    "summary": "A free business education class with networking and help reaching capital. For owners of businesses that have run about 2 years. New classes open on a schedule.",
+    "amount": {
+      "text": "No money awarded. Training, networking and access to capital help."
+    },
+    "counties": ["miami-dade", "broward", "palm-beach"],
+    "stages": ["growing"],
+    "forProfitOnly": true,
+    "minYearsInBusiness": 2,
+    "deadline": "rolling",
+    "applicationFee": 0,
+    "sourceUrl": "https://www.mdc.edu/10ksb/apply/default.aspx",
+    "lastCheckedAt": "2026-12-13",
+    "verified": false,
+    "needs": ["skills", "money", "people"],
+    "costText": "Free (MDC describes it as no cost)",
+    "reach": "local",
+    "notes": "Search excerpts only; the official page could not be opened on 2026-12-13. An MDC release said the 39th class starts 2027-01-19 and its deadline was 2026-10-07, so that round has likely closed. 'rolling' here means classes recur; check MDC for the next date. Older pages say 2+ years in business and South Florida based. Staff should re-check."
+  },
+  {
+    "id": "kiva-us-zero-interest-loans",
+    "name": "Kiva U.S. 0% interest crowdfunded loans",
+    "provider": "Kiva",
+    "kind": "microloan",
+    "summary": "Loans from $1,000 to $15,000 with 0% interest, funded by people online. You repay the loan. You build a loan page and ask friends and others to lend.",
+    "amount": {
+      "min": 1000,
+      "max": 15000,
+      "text": "$1,000 to $15,000"
+    },
+    "counties": ["miami-dade", "broward", "palm-beach"],
+    "stages": ["started", "growing"],
+    "forProfitOnly": false,
+    "deadline": "rolling",
+    "applicationFee": 0,
+    "sourceUrl": "https://www.kiva.org/borrow",
+    "lastCheckedAt": "2026-12-13",
+    "verified": false,
+    "needs": ["money", "people"],
+    "costText": "0% interest and no fees. You repay the loan.",
+    "reach": "national",
+    "notes": "Search excerpts only; the official page could not be opened on 2026-12-13, so providerWords is omitted. Excerpts say 0% interest, no fees, repayment up to 36 months, and a loan is not guaranteed to fund. Staff should re-check amounts and terms."
+  },
+  {
+    "id": "sba-504-loan-fixed-assets",
+    "name": "SBA 504 Loan",
+    "provider": "U.S. Small Business Administration, through Certified Development Companies",
+    "kind": "loan",
+    "summary": "Long-term, fixed-rate loans to buy big fixed assets like buildings or equipment. You apply through a community lender called a CDC. You repay the loan.",
+    "amount": {
+      "max": 5500000,
+      "text": "Up to $5.5 million (SBA portion; check your project with a CDC)"
+    },
+    "counties": ["miami-dade", "broward", "palm-beach"],
+    "stages": ["growing"],
+    "forProfitOnly": true,
+    "deadline": "rolling",
+    "applicationFee": 0,
+    "sourceUrl": "https://www.sba.gov/funding-programs/loans/504-loans",
+    "lastCheckedAt": "2026-12-13",
+    "verified": false,
+    "needs": ["money"],
+    "costText": "Interest and fees set by the lender (ask before you apply)",
+    "reach": "national",
+    "notes": "Search excerpts only; sba.gov could not be opened on 2026-12-13. Excerpts give a $5.5 million cap (some sources say $5 million) and a 2026 rule that lets 7(a) and 504 combine up to $10 million. Fees were not read, so applicationFee 0 means 'none stated'. Staff should re-check."
+  },
+  {
+    "id": "sba-7a-loan",
+    "name": "SBA 7(a) Loan",
+    "provider": "U.S. Small Business Administration, through approved lenders",
+    "kind": "loan",
+    "summary": "SBA-backed loans for working money, equipment, real estate or buying a business. You apply through a bank or lender. You repay the loan.",
+    "amount": {
+      "max": 5000000,
+      "text": "Up to $5 million (smaller express loans are capped at $500,000)"
+    },
+    "counties": ["miami-dade", "broward", "palm-beach"],
+    "stages": ["started", "growing"],
+    "forProfitOnly": true,
+    "deadline": "rolling",
+    "applicationFee": 0,
+    "sourceUrl": "https://www.sba.gov/funding-programs/loans/7a-loans",
+    "lastCheckedAt": "2026-12-13",
+    "verified": false,
+    "needs": ["money"],
+    "costText": "Interest and fees set by the lender (ask before you apply)",
+    "reach": "national",
+    "notes": "Search excerpts only; sba.gov could not be opened on 2026-12-13. Excerpts give a $5 million cap and $500,000 for express loans. SBA and lender fees were not read, so applicationFee 0 means 'none stated'. Staff should re-check."
+  },
+  {
+    "id": "score-broward-mentoring",
+    "name": "SCORE Broward: free business mentoring",
+    "provider": "SCORE Broward",
+    "kind": "advising",
+    "summary": "Free business mentoring and workshops from volunteer mentors in Broward. Request a mentor and get matched to someone who fits your business.",
+    "amount": {
+      "text": "No money awarded. Mentoring is listed as free."
+    },
+    "counties": ["broward"],
+    "stages": ["idea", "started", "growing"],
+    "forProfitOnly": false,
+    "deadline": "rolling",
+    "applicationFee": 0,
+    "sourceUrl": "https://www.score.org/broward",
+    "lastCheckedAt": "2026-12-13",
+    "verified": false,
+    "needs": ["skills", "people"],
+    "costText": "Free for mentoring. Some events may cost money.",
+    "reach": "local",
+    "notes": "Search excerpts only; the official page could not be opened on 2026-12-13. Excerpts say SCORE mentoring is free. Staff should re-check."
+  },
+  {
+    "id": "score-free-mentoring-national",
+    "name": "SCORE free mentoring (U.S.)",
+    "provider": "SCORE",
+    "kind": "advising",
+    "summary": "Free business mentoring from volunteer mentors, online or in person. Request a mentor, then meet by phone, video or at a local chapter.",
+    "amount": {
+      "text": "No money awarded. Mentoring is listed as free."
+    },
+    "counties": ["miami-dade", "broward", "palm-beach"],
+    "stages": ["idea", "started", "growing"],
+    "forProfitOnly": false,
+    "deadline": "rolling",
+    "applicationFee": 0,
+    "sourceUrl": "https://www.score.org/find-mentor",
+    "lastCheckedAt": "2026-12-13",
+    "verified": false,
+    "needs": ["skills", "people"],
+    "costText": "Free for mentoring. Some events may cost money.",
+    "reach": "national",
+    "notes": "Search excerpts only; score.org could not be opened on 2026-12-13. Excerpts say mentoring is always free. Staff should re-check."
+  },
+  {
+    "id": "score-miami-dade-mentoring",
+    "name": "SCORE Miami-Dade: free business mentoring",
+    "provider": "SCORE Miami Dade and Puerto Rico",
+    "kind": "advising",
+    "summary": "Free business mentoring and workshops in Miami-Dade. Fill out a request form with your ZIP code and get matched with a volunteer mentor.",
+    "amount": {
+      "text": "No money awarded. Mentoring is listed as free."
+    },
+    "counties": ["miami-dade"],
+    "stages": ["idea", "started", "growing"],
+    "forProfitOnly": false,
+    "deadline": "rolling",
+    "applicationFee": 0,
+    "sourceUrl": "https://www.score.org/miamidade",
+    "lastCheckedAt": "2026-12-13",
+    "verified": false,
+    "needs": ["skills", "people"],
+    "costText": "Free for mentoring. Some events may cost money.",
+    "reach": "local",
+    "notes": "Search excerpts only; the official page could not be opened on 2026-12-13. Excerpts say free mentoring and workshops, and that the chapter also covers parts of Broward. Staff should re-check."
+  },
+  {
+    "id": "score-palm-beach-mentoring",
+    "name": "SCORE Palm Beach County: free business mentoring",
+    "provider": "SCORE Palm Beach County",
+    "kind": "advising",
+    "summary": "Free business mentoring for Palm Beach County owners from volunteer mentors. Request a mentor on the chapter site. Paid forums are separate.",
+    "amount": {
+      "text": "No money awarded. Mentoring is listed as free."
+    },
+    "counties": ["palm-beach"],
+    "stages": ["idea", "started", "growing"],
+    "forProfitOnly": false,
+    "deadline": "rolling",
+    "applicationFee": 0,
+    "sourceUrl": "https://palmbeach.score.org/",
+    "lastCheckedAt": "2026-12-13",
+    "verified": false,
+    "needs": ["skills", "people"],
+    "costText": "Free for mentoring. Paid forums and some events cost money.",
+    "reach": "local",
+    "notes": "Search excerpts only; the official page could not be opened on 2026-12-13. Excerpts say free mentoring and paid CEO forums and advisory boards. The exact chapter URL was not confirmed. Staff should re-check."
+  },
+  {
+    "id": "sample-south-florida-main-street-micro-grant",
+    "name": "Sample: South Florida Main Street Micro-grant",
+    "provider": "Sample funder (demo)",
+    "kind": "microgrant",
+    "summary": "Sample for the demo. A made-up small grant for storefront and home-based businesses in all three counties. Awarded on business plans and need. Free to apply.",
+    "amount": {
+      "min": 1000,
+      "max": 5000,
+      "text": "Sample: $1,000 to $5,000"
+    },
+    "counties": ["miami-dade", "broward", "palm-beach"],
+    "stages": ["started", "growing"],
+    "forProfitOnly": true,
+    "deadline": "2027-01-31",
+    "applicationFee": 0,
+    "sourceUrl": "https://fanmco.netlify.app/",
+    "lastCheckedAt": "2026-12-13",
+    "verified": false,
+    "needs": ["money"],
+    "costText": "Free to apply (sample)",
+    "reach": "local",
+    "sample": true,
+    "notes": "Made up for the class demo. Not a real program, funder or deadline."
+  },
+  {
+    "id": "sample-palm-beach-growth-grant",
+    "name": "Sample: Palm Beach Small Shop Growth Grant",
+    "provider": "Sample funder (demo)",
+    "kind": "grant",
+    "summary": "Sample for the demo. A made-up grant for Palm Beach County businesses with 1 or more years of sales. Money for equipment or marketing. Free to apply.",
+    "amount": {
+      "min": 5000,
+      "max": 10000,
+      "text": "Sample: $5,000 to $10,000"
+    },
+    "counties": ["palm-beach"],
+    "stages": ["started", "growing"],
+    "forProfitOnly": true,
+    "minYearsInBusiness": 1,
+    "deadline": "2027-02-28",
+    "applicationFee": 0,
+    "sourceUrl": "https://fanmco.netlify.app/",
+    "lastCheckedAt": "2026-12-13",
+    "verified": false,
+    "needs": ["money"],
+    "costText": "Free to apply (sample)",
+    "reach": "local",
+    "sample": true,
+    "notes": "Made up for the class demo. Not a real program, funder or deadline."
+  },
+  {
+    "id": "sample-broward-pitch-day",
+    "name": "Sample: Broward Neighborhood Pitch Day",
+    "provider": "Sample funder (demo)",
+    "kind": "competition",
+    "summary": "Sample for the demo. A made-up pitch contest for Broward business owners. Judges score a 5-minute pitch on plan, customers and use of funds. Free to enter.",
+    "amount": {
+      "min": 2500,
+      "max": 15000,
+      "text": "Sample: prizes from $2,500 to $15,000"
+    },
+    "counties": ["broward"],
+    "stages": ["idea", "started", "growing"],
+    "forProfitOnly": true,
+    "deadline": "2027-03-15",
+    "applicationFee": 0,
+    "sourceUrl": "https://fanmco.netlify.app/",
+    "lastCheckedAt": "2026-12-13",
+    "verified": false,
+    "needs": ["money", "skills"],
+    "costText": "Free to apply (sample)",
+    "reach": "local",
+    "sample": true,
+    "notes": "Made up for the class demo. Not a real program, funder or deadline."
   }
 ]

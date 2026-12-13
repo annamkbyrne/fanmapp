@@ -3,6 +3,7 @@
 export type Route =
   | { name: "home" }
   | { name: "funding" }
+  | { name: "programs" }
   | { name: "learn" }
   | { name: "guide"; slug: string }
   | { name: "me" }
@@ -32,8 +33,10 @@ export function parseHash(hash: string): Route {
   if (extra.length > 0) return { name: "unknown" };
   const arg = second === undefined ? undefined : decode(second);
   switch (first) {
-    case "home":
     case "funding":
+      if (second === undefined) return { name: "funding" };
+      return second === "all" ? { name: "programs" } : { name: "unknown" };
+    case "home":
     case "me":
     case "onboarding":
     case "welcome":
@@ -61,6 +64,8 @@ export function routeHash(r: Route): string {
       return `#/listing/${encodeURIComponent(r.id)}`;
     case "agent":
       return `#/agents/${encodeURIComponent(r.id)}`;
+    case "programs":
+      return "#/funding/all";
     case "unknown":
       return "#/home";
     default:
@@ -107,6 +112,8 @@ export function backLabelKey(prev: Route | null, fallback: string): string {
       return "nav.back.home";
     case "funding":
       return "nav.back.funding";
+    case "programs":
+      return "nav.back.programs";
     case "me":
       return "nav.back.me";
     case "learn":
@@ -126,6 +133,7 @@ export function isTabRoute(r: Route): r is Extract<Route, { name: "home" | "fund
 export function tabFor(r: Route, prev: Route | null): "home" | "funding" | "learn" | "agents" | "me" | null {
   if (isTabRoute(r)) return r.name;
   if (r.name === "agent") return "agents";
+  if (r.name === "programs") return "funding";
   if (r.name === "guide") return "learn";
   if (r.name === "scorecard") return prev?.name === "me" ? "me" : "home";
   if (r.name === "plan") return prev?.name === "me" ? "me" : prev?.name === "scorecard" ? "home" : null;

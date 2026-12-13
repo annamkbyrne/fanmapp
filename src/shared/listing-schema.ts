@@ -20,7 +20,7 @@ export const ListingSchema = z
     id: z.string().regex(kebabId),
     name: z.string().min(3).max(120),
     provider: z.string().min(2).max(120),
-    kind: z.enum(["grant", "loan", "competition", "program", "microgrant"]),
+    kind: z.enum(["grant", "loan", "competition", "program", "microgrant", "advising", "microloan"]),
     summary: z.string().min(10).max(200),
     amount: z.object({
       min: z.number().min(0).optional(),
@@ -46,6 +46,18 @@ export const ListingSchema = z
     verified: z.literal(false),
     needs: z.array(z.enum(["money", "people", "skills"])).min(1),
     notes: z.string().max(600).optional(),
+    // What it costs her, in plain words (fees, interest). Shown as "Cost" on the card.
+    costText: z.string().min(1).max(160).optional(),
+    // A short, exact quote from the official page. Shown as "In the provider's words".
+    providerWords: z.string().min(10).max(700).optional(),
+    // How far the program reaches beyond South Florida. Shown as a tag.
+    reach: z.enum(["local", "florida", "national"]).optional(),
+    // A made-up listing for the class demo. Always labeled "Sample" and never links out as if real.
+    sample: z.literal(true).optional(),
+  })
+  .refine((l) => l.sample !== true || l.sourceUrl.startsWith("https://fanmco.netlify.app/"), {
+    message: "sample listings must point to the FANM website, never to a real funder",
+    path: ["sourceUrl"],
   })
   .refine((l) => l.districts === undefined || (l.counties.length === 1 && l.counties[0] === "miami-dade"), {
     message: "districts apply only to Miami-Dade-only listings",

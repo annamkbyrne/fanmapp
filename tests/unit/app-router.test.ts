@@ -24,6 +24,12 @@ describe("parseHash", () => {
   });
   it("ignores a query string", () => {
     expect(parseHash("#/funding?x=1")).toEqual({ name: "funding" });
+    expect(parseHash("#/funding/all")).toEqual({ name: "programs" });
+    expect(parseHash("#/funding/other")).toEqual({ name: "unknown" });
+    expect(routeHash({ name: "programs" })).toBe("#/funding/all");
+    expect(resolveRoute({ name: "programs" }, false)).toEqual({ name: "programs" });
+    expect(tabFor({ name: "programs" }, null)).toBe("funding");
+    expect(backLabelKey({ name: "programs" }, "nav.back.funding")).toBe("nav.back.programs");
   });
   it("round-trips through routeHash", () => {
     for (const h of ["#/home", "#/funding", "#/learn", "#/me", "#/onboarding", "#/listing/abc", "#/learn/some-guide"]) expect(routeHash(parseHash(h))).toBe(h);

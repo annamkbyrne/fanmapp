@@ -20,7 +20,7 @@ export const viewListing: View = (main, ctx) => {
   let assistant: { destroy(): void } | null = null;
 
   const backKey = backLabelKey(ctx.prev, "nav.back.funding");
-  const backHash = backKey === "nav.back.home" ? "#/home" : backKey === "nav.back.me" ? "#/me" : backKey === "nav.back.learn" ? "#/learn" : "#/funding";
+  const backHash = backKey === "nav.back.home" ? "#/home" : backKey === "nav.back.me" ? "#/me" : backKey === "nav.back.learn" ? "#/learn" : backKey === "nav.back.programs" ? "#/funding/all" : "#/funding";
   const back = h("a", { class: "back-link", href: backHash, onclick: (e: Event) => { e.preventDefault(); ctx.goBack(backHash); } }, icon("chevron-left"), t(backKey));
   const h1 = h("h1", { class: "page-title", tabindex: "-1" }, t("state.loading"));
   const body = h("div", { "aria-busy": "true" }, skeletonLines(5));
@@ -37,6 +37,7 @@ export const viewListing: View = (main, ctx) => {
     if (listing.summary) out.push(h("p", null, listing.summary));
     if (result) out.push(h("p", null, fitBadge(result.fit)));
 
+    if (listing.sample) out.push(h("div", { class: "notice notice--sample" }, icon("info"), h("p", null, t("listing.sample"))));
     out.push(h("div", { class: "notice" }, icon("info"), h("p", null, `${t("listing.unverified")} ${t("listing.unverified.next")}`), h("p", null, t("listing.neverPay"))));
     if (isClosed(listing.deadline, today)) out.push(h("div", { class: "notice" }, icon("clock"), h("p", null, t("listing.closed"))));
 
@@ -65,7 +66,7 @@ export const viewListing: View = (main, ctx) => {
       h("section", { "aria-labelledby": "facts-h" }, h("h2", { id: "facts-h", class: "section-title" }, t("listing.facts.title")), h("dl", { class: "facts" }, facts.map(([k, v]) => h("div", { class: "facts__row" }, h("dt", null, k), h("dd", null, v))))),
     );
 
-    if (isHttps(listing.sourceUrl)) {
+    if (!listing.sample && isHttps(listing.sourceUrl)) {
       out.push(h("p", null, h("a", { class: "btn btn--primary btn--block", href: listing.sourceUrl, target: "_blank", rel: "noopener noreferrer", "aria-label": t("listing.source.label", { name: listing.name }), "data-focus-key": "source" }, t("listing.source.cta"), icon("external"))));
     }
 

@@ -10,6 +10,7 @@ import { t } from "./i18n.ts";
 import { NO_FILTERS, activeFilterCount, availableKinds, filterMatches, sortByDeadline } from "./logic.ts";
 import type { Filters, Kind } from "./logic.ts";
 import { openSheet } from "./sheet.ts";
+import { fundingSwitch } from "./view-programs.ts";
 
 // Filters live in memory for the session. main.ts resets them when she leaves Funding and listing pages.
 let filters: Filters = { ...NO_FILTERS, kinds: [] };
@@ -118,7 +119,7 @@ export const viewFunding: View = (main, ctx) => {
   };
 
   main.replaceChildren(
-    h("div", { class: "view view--fade" }, banner(), h1, toolbar, count, h("p", { class: "hint" }, t("funding.sort.note")), h("p", { class: "hint" }, t("fit.explainer")), results, pageFooter()),
+    h("div", { class: "view view--fade" }, banner(), fundingSwitch("funding"), h1, toolbar, count, h("p", { class: "hint" }, t("funding.sort.note")), h("p", { class: "hint" }, t("fit.explainer")), results, pageFooter()),
   );
   labelButtons();
   ctx.setTitle(t("title.funding"));

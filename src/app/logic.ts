@@ -3,7 +3,7 @@ import { daysUntil } from "../shared/matcher.ts";
 import type { Listing, MatchResult, ShortlistItem } from "../shared/types.ts";
 
 export type Kind = Listing["kind"];
-export const KIND_ORDER: readonly Kind[] = ["grant", "microgrant", "loan", "competition", "program"];
+export const KIND_ORDER: readonly Kind[] = ["grant", "microgrant", "competition", "loan", "microloan", "program", "advising"];
 export const CLOSING_SOON_DAYS = 7;
 
 // ---- deadlines ----

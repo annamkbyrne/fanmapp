@@ -11,6 +11,7 @@ import type { Nav, Route } from "./router.ts";
 import { createStore } from "./store.ts";
 import { buildTabbar, updateTabbar } from "./tabbar.ts";
 import { viewFunding, resetFundingFilters } from "./view-funding.ts";
+import { viewPrograms, resetProgramFilters } from "./view-programs.ts";
 import { viewHome } from "./view-home.ts";
 import { viewGuide, viewLearn } from "./view-learn.ts";
 import { viewListing } from "./view-listing.ts";
@@ -52,6 +53,7 @@ let pushIntent = false;
 const VIEWS: Record<string, View> = {
   home: viewHome,
   funding: viewFunding,
+  programs: viewPrograms,
   learn: viewLearn,
   guide: viewGuide,
   me: viewMe,
@@ -152,6 +154,7 @@ function route_(): void {
   clearToast();
   forgetBanners();
   if (resolved.name !== "funding" && resolved.name !== "listing") resetFundingFilters();
+  if (resolved.name !== "programs" && resolved.name !== "listing") resetProgramFilters();
 
   currentHash = canonical;
   currentRoute = resolved;

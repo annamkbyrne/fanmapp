@@ -615,3 +615,77 @@ body.is-welcome { background: var(--fanm-cocoa); color: #f4eee4; }
 .plan-compare__sub { color: var(--color-text-secondary); font-size: var(--text-subhead); }
 .me-plan { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; }
 .me-plan__name { margin: 0; font-family: var(--font-display); font-size: var(--text-title2); }
+
+/* ---------- Funding: For you | All programs switch ---------- */
+.switch { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--color-rule); margin-block: var(--space-2) var(--space-3); }
+.switch__item {
+  display: flex; align-items: center; justify-content: center; min-height: var(--target-min);
+  font-family: var(--font-mono); font-size: var(--text-footnote); letter-spacing: var(--tracking-label); text-transform: uppercase;
+  color: var(--color-text); text-decoration: none;
+}
+.switch__item + .switch__item { border-inline-start: 1px solid var(--color-rule); }
+.switch__item[aria-current="page"] { background: var(--color-text); color: var(--color-bg); }
+
+/* ---------- All programs directory ---------- */
+.programs .page-title { font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.01em; line-height: var(--leading-tight); margin-block-end: var(--space-2); }
+.programs > p { margin-block: var(--space-2); }
+.programs__filters .field { align-content: start; gap: var(--space-1); }
+.programs__filters .field > * { margin: 0; }
+.programs__sample { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-subhead); color: var(--color-text-secondary); }
+.programs__intro { font-size: var(--text-body); }
+.programs__stats { font-family: var(--font-mono); font-size: var(--text-footnote); color: var(--color-text-secondary); }
+.programs__disclaimer { font-size: var(--text-subhead); }
+.programs__filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3); margin-block: var(--space-4) var(--space-2); }
+.programs__filters .field__label { font-size: var(--text-footnote); }
+.field__select {
+  min-height: var(--target-min); width: 100%; padding: 0 var(--space-3);
+  font: inherit; font-size: var(--text-subhead); color: var(--color-text);
+  background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 0;
+}
+
+.ptags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ptag {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 2px var(--space-2); border: 1px solid var(--color-rule);
+  font-family: var(--font-mono); font-size: var(--text-footnote); letter-spacing: var(--tracking-label); text-transform: uppercase;
+  color: var(--color-text); background: var(--color-surface);
+}
+.ptag--grant, .ptag--microgrant, .ptag--competition { background: var(--color-success-soft); border-color: var(--color-success); color: var(--color-success); }
+.ptag--loan, .ptag--microloan { background: var(--color-text); border-color: var(--color-text); color: var(--color-bg); }
+.ptag--sample { background: var(--color-accent-soft); border-color: var(--color-accent); color: var(--color-accent); }
+.ptag--plain { text-transform: none; letter-spacing: 0; font-family: var(--font-sans); font-size: var(--text-footnote); flex-wrap: wrap; }
+.ptag--plain .deadline { font-size: inherit; }
+.ptag .icon { width: 1rem; height: 1rem; }
+
+.pcard { display: grid; gap: var(--space-3); border-color: var(--color-rule); }
+.pcard > * { margin: 0; }
+.pcard__runby { font-family: var(--font-mono); font-size: var(--text-footnote); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-accent); }
+.pcard__name { font-size: var(--text-title2); text-transform: uppercase; line-height: var(--leading-tight); }
+.pfacts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin: 0; border-block: 1px solid var(--color-border); padding-block: var(--space-3); }
+.pfacts dt { font-family: var(--font-mono); font-size: var(--text-footnote); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-text-secondary); }
+.pfacts dd { margin: var(--space-1) 0 0; }
+.pfacts__cost { font-size: var(--text-subhead); font-weight: var(--weight-semibold); }
+.pfacts__amount { font-family: var(--font-display); font-size: var(--text-title2); line-height: var(--leading-tight); }
+.pcard__quote { font-size: var(--text-subhead); }
+.pcard__quote.is-clamped { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.pcard__more { justify-self: start; padding-inline: 0; }
+.pcard__fee { font-size: var(--text-footnote); font-weight: var(--weight-semibold); }
+.pcard__checked { font-family: var(--font-mono); font-size: var(--text-footnote); color: var(--color-text-secondary); }
+.pcard__actions { display: grid; gap: var(--space-2); }
+.pcard__site { display: grid; justify-items: center; text-align: center; }
+.pcard__newtab { font-size: var(--text-footnote); font-weight: 400; }
+.pcard__sample { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--text-subhead); color: var(--color-text-secondary); }
+.programs__scam { margin-block-start: var(--space-6); background: var(--color-bg-muted); border-color: var(--color-rule); display: grid; gap: var(--space-2); }
+.programs__scam > * { margin: 0; }
+.programs__how { margin-block-start: var(--space-3); border-color: var(--color-rule); }
+.programs__how summary { min-height: var(--target-min); display: flex; align-items: center; cursor: pointer; font-weight: var(--weight-semibold); }
+.programs__score { margin-block-start: var(--space-4); }
+
+/* Learn: a second path to the funding directory */
+.path-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-3); margin-block: var(--space-3); color: var(--color-text); text-decoration: none; border-color: var(--color-rule); }
+.path-card__text { display: grid; gap: var(--space-1); }
+.path-card__text > span { font-size: var(--text-subhead); color: var(--color-text-secondary); }
+.path-card__text > .path-card__cta { color: var(--color-accent); font-weight: var(--weight-semibold); text-decoration: underline; }
+.notice--sample { border-color: var(--color-accent); }
+.pfacts__amount--long { font-family: var(--font-sans); font-size: var(--text-subhead); font-weight: var(--weight-semibold); line-height: var(--leading-snug); }
+.pfacts > div { margin: 0; }

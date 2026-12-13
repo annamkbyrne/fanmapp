@@ -19,7 +19,7 @@ test.describe("1. First visit and onboarding", () => {
     await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
     // "Just looking?" opens the guides without any answers.
     await page.getByTestId("welcome-browse").click();
-    await expect(h1(page)).toHaveText("Resources");
+    await expect(h1(page)).toHaveText("Learn");
     await page.goBack();
     await page.getByRole("link", { name: "Find my funding" }).click();
     await expect(page).toHaveURL(/#\/onboarding$/);
@@ -479,13 +479,13 @@ test.describe("5. Me: edit profile, reorder, delete my data", () => {
   });
 });
 
-test.describe("6. Resources (route #/learn)", () => {
+test.describe("6. Learn (route #/learn)", () => {
   test("lists the guides and opens one with 'Do this this week' and the disclaimer", async ({ page }) => {
     await seed(page, { profile: BROWARD_PROFILE });
     await page.goto("/#/learn");
-    await expect(h1(page)).toHaveText("Resources");
+    await expect(h1(page)).toHaveText("Learn");
     await expect(page.getByTestId("tab-learn")).toHaveAttribute("aria-current", "page");
-    const rows = page.getByRole("list", { name: "Resources" }).getByRole("listitem");
+    const rows = page.getByRole("list", { name: "Learn" }).getByRole("listitem");
     await expect(rows).toHaveCount(19);
     await expect(page.getByRole("heading", { level: 2, name: "How to spot a funding scam" })).toBeVisible();
 
@@ -502,7 +502,7 @@ test.describe("6. Resources (route #/learn)", () => {
     for (const a of await page.locator("main a[target=_blank]").all()) await expect(a).toHaveAttribute("rel", /noopener/);
 
     // Back returns to the list with focus on the row that opened the guide.
-    await page.getByRole("link", { name: "Back to Resources" }).click();
+    await page.getByRole("link", { name: "Back to Learn" }).click();
     await expect(page).toHaveURL(/#\/learn$/);
     await expect(page.getByRole("link", { name: /Get your documents ready/ })).toBeFocused();
   });
@@ -521,7 +521,7 @@ test.describe("6. Resources (route #/learn)", () => {
   test("an unknown guide says so and links back", async ({ page }) => {
     await page.goto("/#/learn/not-a-guide");
     await expect(h1(page)).toHaveText("This article isn't here");
-    await expect(page.getByRole("link", { name: "Back to Resources" }).last()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Back to Learn" }).last()).toBeVisible();
   });
 
   test("topic chips filter the articles and keep the filter after Back", async ({ page }) => {
@@ -533,12 +533,12 @@ test.describe("6. Resources (route #/learn)", () => {
     await chip.click();
     await expect(chip).toHaveAttribute("aria-pressed", "true");
     await expect(all).toHaveAttribute("aria-pressed", "false");
-    const rows = page.getByRole("list", { name: "Resources" }).getByRole("listitem");
+    const rows = page.getByRole("list", { name: "Learn" }).getByRole("listitem");
     await expect(rows).toHaveCount(2);
     await expect(page.getByText("2 articles")).toBeVisible();
     await page.getByRole("link", { name: /Copyright basics for founders/ }).click();
     await expect(page.locator(".guide .kicker")).toContainText(/Copyright & brand · \d+ min read/i);
-    await page.getByRole("link", { name: "Back to Resources" }).click();
+    await page.getByRole("link", { name: "Back to Learn" }).click();
     await expect(page.getByRole("button", { name: "Copyright & brand" })).toHaveAttribute("aria-pressed", "true");
     await expect(rows).toHaveCount(2);
     await page.getByRole("button", { name: "All", exact: true }).click();
@@ -555,7 +555,7 @@ test.describe("6. Resources (route #/learn)", () => {
     await seed(page, { profile: BROWARD_PROFILE });
     await mockListings(page);
     await page.goto("/#/home");
-    for (const [tab, title] of [["funding", "Funding"], ["learn", "Resources"], ["agents", "Agents"], ["me", "Me"], ["home", "This week"]] as const) {
+    for (const [tab, title] of [["funding", "Funding"], ["learn", "Learn"], ["agents", "Agents"], ["me", "Me"], ["home", "This week"]] as const) {
       await page.getByTestId(`tab-${tab}`).click();
       await expect(h1(page)).toHaveText(title);
       await expect(h1(page)).toBeFocused();
