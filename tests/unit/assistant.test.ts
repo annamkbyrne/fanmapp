@@ -770,7 +770,7 @@ describe("demo mode (class demo: scripted, labeled SAMPLE answers)", () => {
     expect(events.at(-1)).toEqual({ event: "done", data: { remaining: MONTHLY_LIMIT } });
     expect(seen).toHaveLength(0);
     expect(store.data.size).toBe(0);
-    expect(logs.at(-1)).toMatchObject({ outcome: "demo" });
+    expect(logs.at(-1)).toMatchObject({ outcome: "demo", alert: true }); // missing key still alerts
   });
 
   test("ASSISTANT_DEMO=1 uses demo mode even with a key (no Claude call)", async () => {
@@ -779,6 +779,7 @@ describe("demo mode (class demo: scripted, labeled SAMPLE answers)", () => {
     const text = (await readSse(res)).filter((e) => e.event === "delta").map((e) => e.data["text"]).join("");
     expect(text.startsWith(DEMO_LABEL)).toBe(true);
     expect(seen).toHaveLength(0);
+    expect(logs.at(-1)?.alert).toBeUndefined(); // an explicit demo is not an alert
   });
 
   test("the kill switch still wins in demo mode", async () => {

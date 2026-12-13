@@ -119,7 +119,9 @@ export async function handleAssistant(req: Request, deps: AssistantDeps): Promis
         deps.log({ evt: "assistant", id, listingId: listing.id, outcome: "stopped_disabled" });
         return jsonError("unavailable", {}, RESTING_MESSAGE);
       }
-      deps.log({ evt: "assistant", id, listingId: listing.id, outcome: "demo" });
+      // Security re-review 3 (D1 minimum): a demo that starts only because the key is missing still alerts,
+      // so a lost production key is noticed. An explicit ASSISTANT_DEMO=1 is not an alert.
+      deps.log({ evt: "assistant", id, listingId: listing.id, outcome: "demo", ...(apiKey ? {} : { alert: true }) });
       return streamDemo(demoAppAnswer(question, listing, listing.sourceUrl), req.signal, deps.demoDelayMs ?? DEMO_CHUNK_DELAY_MS);
     }
     if (!apiKey) {

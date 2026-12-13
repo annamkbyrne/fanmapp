@@ -200,3 +200,34 @@ S3 is fixed: `nosniff` and `charset=utf-8` are now on both the JSON and SSE head
 - After a client disconnect, the budget write runs inside the stream's `start()`. I haven't verified that Netlify always lets it finish. Over-counting elsewhere and the Anthropic spend limit (P1) cover the gap.
 
 **Re-review 2 verdict: PASS.** Every security finding from this review is closed. Before launch the project lead still has to do P1 (Anthropic spend limit and alert, required) and P2 (key with Functions scope only), and keep `ANTHROPIC_LOG` unset. The Netlify platform-log point in the privacy claim is still unverified. Until netlify-engineer confirms it from Netlify's docs, compliance-guardian should keep it out of the copy.
+
+---
+
+## Re-review 3 (demo mode, 2026-12-13, uncommitted working tree)
+
+**Scope:** the new `netlify/functions/_lib/assistant-demo.ts`, plus the changes to `_lib/assistant-handler.ts`, `assistant.mts`, the demo tests in `tests/unit/assistant.test.ts`, and the re-export in `tests/eval/demo-responder.ts`. **Checks:** vitest passes 544 of 544, and tsc is clean (both re-run by me).
+
+1. **New abuse or cost path? No.**
+   - Demo mode runs only after the method, cross-site, schema and listing checks.
+   - The kill switch still wins.
+   - It makes no Claude call and no Blobs read or write, so it can't spend money.
+   - The per-IP rate limit still applies. Each request lasts under 1 s (about 20 chunks at 25 ms).
+   - I found no slow-regex (ReDoS) risk: the patterns in `classifyQuestion` (`assistant-demo.ts:109-121`) have no nested quantifiers, and the input is at most 500 characters.
+   - The question is only matched against keywords. It's never echoed.
+   - One correction to the summary: a "how much" question **does** echo the free-text `amount.text` field (`assistant-demo.ts:62`). That text is repo-curated listing content, and the app shows it as text only (F1), so the risk is low.
+2. **Falling back to demo when the key is missing: acceptable for the class demo, not for production.** It fails open.
+   - If the key is lost in production (a rotation slip, or the wrong scope), founders silently get scripted samples.
+   - The `not_configured` alert also stops firing: demo mode logs `outcome: "demo"` with no alert.
+   - The answers are labeled, so the product rule "samples are labeled" is met. But relying on someone remembering to set `ASSISTANT_DEMO=0` is fragile.
+   - **D1 (should-fix before any production launch, api-integration-expert):**
+     - Make demo mode opt-in only: on only when `ASSISTANT_DEMO` is `1` or `true`. Unset or a missing key gives 503 `not_configured` with `alert: true`, as before. The class-demo site then sets `ASSISTANT_DEMO=1` explicitly.
+     - If the project lead wants to keep the current default for now, at minimum log `alert: true` whenever demo mode is entered *because* the key is missing.
+     - Add a test either way.
+3. **Cancel handling: fine.**
+   - `cancel()` sets a flag, and the loop stops before the next enqueue.
+   - There's no upstream call to abort and no quota to refund.
+   - The leftover 25 ms timer is harmless.
+   - One nit: when `req.signal` aborts without a `cancel()`, the stream returns without `controller.close()`. The response is already torn down, so there's no impact.
+   - **D2 (note):** `done {remaining: 3}` is always sent in demo mode. That's a UX and copy point, not a security one.
+
+**Re-review 3 verdict: PASS for the class demo; PASS WITH FIXES for production.** D1 must land, or `ASSISTANT_DEMO=0` must be set and verified on the production context, before any public launch. Nothing else in my earlier sign-off changes.

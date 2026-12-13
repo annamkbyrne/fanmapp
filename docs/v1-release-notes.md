@@ -134,7 +134,7 @@ No test calls the real Claude API. No test was skipped or weakened to get green.
    - `ANTHROPIC_API_KEY` (required). Leave `ANTHROPIC_LOG` unset.
    - `ASSISTANT_DAILY_BUDGET_USD` (optional, default `20`).
    - `ASSISTANT_DISABLED` (optional; `1` turns the assistant off).
-   - `ASSISTANT_DEMO` (optional): `1` forces demo mode, and `0` turns it off. **Set it to `0` for a real launch.**
+   - `ASSISTANT_DEMO` (optional): `1` forces demo mode, and `0` turns it off. **Set it to `0` for a real launch.** If demo mode starts because the key is missing, it logs `alert: true`. The security review (re-review 3, D1) asks that demo mode be opt-in only before any production launch.
 3. In the Claude Console, set a monthly **spend limit and alert** on a dedicated FANM workspace. This is required before launch.
 4. Deploy a Deploy Preview and run the smoke tests in section 5 of the release checklist.
 5. Do the real-device steps in sections 1–4 of the checklist, then promote to production.
