@@ -22,7 +22,6 @@ export const viewWelcome: View = (main, ctx) => {
       h("p", { class: "welcome__blurb" }, t("welcome.blurb")),
       h("a", { class: "btn welcome__cta", href: "#/onboarding", "data-testid": "welcome-start" }, t("welcome.cta"), icon("chevron-right")),
       h("p", { class: "welcome__note" }, t("welcome.note")),
-      h("p", { class: "welcome__browse" }, t("welcome.browse.lead"), " ", h("a", { href: "#/learn", "data-testid": "welcome-browse" }, t("welcome.browse.link"))),
     ),
   );
   ctx.setTitle(t("title.welcome"));

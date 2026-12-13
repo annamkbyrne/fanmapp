@@ -18,6 +18,8 @@ export type Route =
   | { name: "onboarding" }
   | { name: "welcome" }
   | { name: "plan" }
+  | { name: "pricing" }
+  | { name: "faq" }
   | { name: "listing"; id: string }
   | { name: "unknown" };
 
@@ -46,6 +48,8 @@ export function parseHash(hash: string): Route {
     case "onboarding":
     case "welcome":
     case "plan":
+    case "pricing":
+    case "faq":
     case "scorecard":
       return second === undefined ? { name: first } : { name: "unknown" };
     case "learn":
@@ -140,6 +144,10 @@ export function backLabelKey(prev: Route | null, fallback: string): string {
       return "nav.back.mentors";
     case "pods":
       return "nav.back.pods";
+    case "pricing":
+      return "nav.back.pricing";
+    case "faq":
+      return "nav.back.faq";
     case "me":
       return "nav.back.me";
     case "learn":

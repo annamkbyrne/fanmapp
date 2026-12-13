@@ -34,9 +34,11 @@ test("Menu opens a sheet with Scorecard, Learn, How it works, Pricing and FAQ, a
   await expect(sheet).toBeVisible();
   await expect(open).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByTestId("menu-close")).toBeFocused();
-  for (const name of ["Scorecard", "Learn", "Pricing"]) await expect(sheet.getByRole("link", { name, exact: true })).toBeVisible();
+  for (const name of ["Scorecard", "Learn", "Pricing", "FAQ"]) await expect(sheet.getByRole("link", { name, exact: true })).toBeVisible();
   await expect(sheet.getByRole("link", { name: "How it works (opens in a new tab)" })).toHaveAttribute("href", "https://fanmco.netlify.app/#how");
-  await expect(sheet.getByRole("link", { name: "FAQ (opens in a new tab)" })).toHaveAttribute("href", "https://fanmco.netlify.app/#faq");
+  // Pricing and FAQ stay in the app.
+  await expect(sheet.getByRole("link", { name: "Pricing", exact: true })).toHaveAttribute("href", "#/pricing");
+  await expect(sheet.getByRole("link", { name: "FAQ", exact: true })).toHaveAttribute("href", "#/faq");
   await expect(sheet.getByRole("link", { name: /Village/ })).toHaveAttribute("href", "#/village");
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
@@ -48,6 +50,6 @@ test("Menu opens a sheet with Scorecard, Learn, How it works, Pricing and FAQ, a
   await expect(h1(page)).toHaveText("Funding-Ready Scorecard");
   await open.click();
   await sheet.getByRole("link", { name: "Pricing", exact: true }).click();
-  await expect(h1(page)).toHaveText("Here's your plan.");
+  await expect(h1(page)).toHaveText("Start free. Grow into the room.");
   await expect(page.locator("#topbar")).toBeVisible();
 });

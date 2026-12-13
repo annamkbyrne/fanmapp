@@ -21,6 +21,7 @@ import { viewMe } from "./view-me.ts";
 import { viewOnboarding } from "./view-onboarding.ts";
 import { viewScorecard } from "./view-scorecard.ts";
 import { viewPlan } from "./view-plan.ts";
+import { resetPricing, viewFaq, viewPricing } from "./view-pricing.ts";
 import { viewWelcome } from "./view-welcome.ts";
 import { viewAgent, viewAgents } from "../console/view-agents.ts";
 
@@ -68,6 +69,8 @@ const VIEWS: Record<string, View> = {
   onboarding: viewOnboarding,
   welcome: viewWelcome,
   plan: viewPlan,
+  pricing: viewPricing,
+  faq: viewFaq,
   listing: viewListing,
   scorecard: viewScorecard,
   agents: viewAgents,
@@ -164,6 +167,7 @@ function route_(): void {
   if (resolved.name !== "funding" && resolved.name !== "listing") resetFundingFilters();
   if (resolved.name !== "programs" && resolved.name !== "listing") resetProgramFilters();
   if (!["village", "mentors", "mentor", "pods", "pod"].includes(resolved.name)) resetVillageFilters();
+  if (resolved.name !== "pricing" && resolved.name !== "faq") resetPricing();
 
   currentHash = canonical;
   currentRoute = resolved;

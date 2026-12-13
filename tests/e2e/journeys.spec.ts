@@ -17,10 +17,8 @@ test.describe("1. First visit and onboarding", () => {
     // First load does not steal focus: the skip link is the first Tab stop.
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
-    // "Just looking?" opens the guides without any answers.
-    await page.getByTestId("welcome-browse").click();
-    await expect(h1(page)).toHaveText("Learn");
-    await page.goBack();
+    // The welcome screen has one way forward: no "Just looking?" link.
+    await expect(page.getByTestId("welcome-browse")).toHaveCount(0);
     await page.getByRole("link", { name: "Find my funding" }).click();
     await expect(page).toHaveURL(/#\/onboarding$/);
     await expect(h1(page)).toHaveText("Where is your business?");

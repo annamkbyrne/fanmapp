@@ -35,6 +35,16 @@ describe("parseHash", () => {
     expect(tabFor({ name: "village" }, null)).toBeNull();
     expect(backLabelKey({ name: "mentors" }, "nav.back.village")).toBe("nav.back.mentors");
     expect(parseHash("#/funding/other")).toEqual({ name: "unknown" });
+    // Pricing and FAQ live in the app (Menu), open to everyone, and have no tab.
+    expect(parseHash("#/pricing")).toEqual({ name: "pricing" });
+    expect(parseHash("#/faq")).toEqual({ name: "faq" });
+    expect(parseHash("#/faq/x")).toEqual({ name: "unknown" });
+    for (const hh of ["#/pricing", "#/faq"]) expect(routeHash(parseHash(hh))).toBe(hh);
+    expect(resolveRoute({ name: "pricing" }, false)).toEqual({ name: "pricing" });
+    expect(resolveRoute({ name: "faq" }, false)).toEqual({ name: "faq" });
+    expect(tabFor({ name: "pricing" }, null)).toBeNull();
+    expect(backLabelKey({ name: "faq" }, "nav.back.home")).toBe("nav.back.faq");
+    expect(backLabelKey({ name: "pricing" }, "nav.back.home")).toBe("nav.back.pricing");
     expect(routeHash({ name: "programs" })).toBe("#/funding/all");
     expect(resolveRoute({ name: "programs" }, false)).toEqual({ name: "programs" });
     expect(tabFor({ name: "programs" }, null)).toBe("funding");
