@@ -142,11 +142,25 @@ async function microcopy() {
   log("copied microcopy.json");
 }
 
+// Stamp the service worker VERSION per deploy (only on Netlify or when FANM_STAMP_SW=1).
+async function stampSw() {
+  if (process.env.NETLIFY !== "true" && process.env.FANM_STAMP_SW !== "1") return;
+  const f = p("public/sw.js");
+  if (!existsSync(f)) throw new Error("SW stamping requested but public/sw.js not found");
+  const src = await readFile(f, "utf8");
+  const placeholder = '"__BUILD_ID__"';
+  if (!src.includes(placeholder)) throw new Error('SW stamping requested but the placeholder "__BUILD_ID__" was not found in public/sw.js');
+  const id = process.env.COMMIT_REF?.slice(0, 12) ?? Date.now().toString(36);
+  await writeFile(f, src.split(placeholder).join(JSON.stringify(id)));
+  log(`stamped public/sw.js VERSION = ${id}`);
+}
+
 try {
   await bundleApp();
   await listings();
   await guides();
   await microcopy();
+  await stampSw();
 } catch (e) {
   console.error(`[build] FAILED: ${e.message}`);
   process.exit(1);
