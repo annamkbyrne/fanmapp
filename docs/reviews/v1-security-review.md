@@ -109,3 +109,75 @@ None.
 
 ## Sign-off
 security-expert: **PASS WITH FIXES.** Blocking items: none. Re-review needed for S1 and S2 (they touch `netlify/**`); S3 to S6 can be checked by QA from their tests.
+
+---
+
+## Re-review (2026-12-13, after commit `f281550`)
+
+**Scope:** `netlify/functions/assistant.mts`, `netlify/functions/_lib/*` (new `assistant-budget.ts`), `tests/unit/assistant.test.ts`, the amended ADR 0002, plus S5/S6/N1/N2 in `scripts/build.mjs`, `.gitignore`, `package.json`, `netlify.toml`.
+
+### Checks
+| Check | Result |
+|---|---|
+| `npx vitest run` | 24 files, 474 tests, all passed |
+| `npx tsc --noEmit -p .` | clean |
+| Token-shaped secret grep (excluding `knowledge/`) | no matches |
+| `npm audit --omit=dev` | 0 vulnerabilities |
+| `npm ls --omit=dev` | `@anthropic-ai/sdk@1.20.0`, `@netlify/blobs@11.1.13`, `zod@4.6.7`, same as the lockfile |
+
+### Points the coordinator asked me to confirm
+| Point | Confirmed? | Evidence |
+|---|---|---|
+| 403 for a non-JSON content type | **Yes.** The media type must be exactly `application/json` (a charset is allowed). This runs before the body is read. | `_lib/assistant-handler.ts:31-39,46-50`; `_lib/assistant-errors.ts:23`; tests at `assistant.test.ts:276,281,311` |
+| `Sec-Fetch-Site: none` or `same-site` is refused | **Yes.** Only `same-origin` passes. `cross-site`, `same-site` and `none` all get 403, and `cross-site` wins even when `Origin` matches. | `assistant-handler.ts:34-35`; tests `:286,292` |
+| A request with neither header is allowed | **Yes**, by design (curl or server-to-server). It's bounded by the IP rate limit and the spend stop, but see R1. | `assistant-handler.ts:38`; test `:306` |
+| `Origin` is refused when `URL` and `DEPLOY_PRIME_URL` are both unset | **Yes.** An empty allow-list fails closed. | `assistant.mts:69`, `assistant-handler.ts:37`; test `:295-298` |
+| A budget read failure fails closed | **Yes.** `checkSpendStop` throws, and the outer catch returns 503 `unavailable` with no quota use and no Claude call. A malformed `ASSISTANT_DAILY_BUDGET_USD` also fails closed. | `_lib/assistant-budget.ts:20-25,35-47`; `assistant-handler.ts:83-87,98-101`; test `:361` |
+| Cancelled calls aren't counted in the budget | **Confirmed as a fact, but it's a gap, not a safe property.** See R1. | `assistant-handler.ts:149-151,164-168` |
+
+S3 is fixed: `nosniff` and `charset=utf-8` are now on both the JSON and SSE header maps (`assistant-errors.ts:35-39`, `assistant-sse.ts:4-9`). S4 is fixed: a client cancel is never refunded, logs `client_closed` and sends no error event (`assistant-handler.ts:164-168,186-193`; test `:398`).
+
+### Other items that landed
+| Item | Status |
+|---|---|
+| S5: guides refuse raw HTML and non-https or scheme URLs | **Landed.** `scripts/build.mjs:113-127` fails the build on any `html` token, and on a link or image that isn't `https:` or scheme-less relative. It strips control and space characters before checking the scheme, and refuses `//` and `\`. A content test is in `tests/content/guide-security.test.ts`. |
+| S6: `.gitignore` | **Landed.** `*.key`, `*.p12` and `*.pfx` were added (`.gitignore:10-12`). |
+| N1: exact runtime pins and Node 22 | **Landed.** Exact versions in `package.json` and the lockfile, `engines.node` set to `>=22 <23`, and `NODE_VERSION = "22"` in `netlify.toml:11-13`. *Still unverified:* whether Netlify's build log shows `npm ci`. Check it on the first deploy. |
+| N2: `payment=()` | **Landed** (`netlify.toml:32`). |
+
+### New findings
+**R1 (should-fix): aborted calls bypass the daily budget.** Owner: **api-integration-expert**
+- Where: `_lib/assistant-handler.ts:149-151`. `recordSpend` runs only after `final()` resolves. The catch branch (`:163-181`) records nothing, whether the cause is a client cancel, the 50 s deadline or an SDK timeout.
+- Why it matters: a client that needs no browser (no headers, so the cross-site check allows it) can send a request and drop the connection after a few seconds. Anthropic still bills the input and thinking tokens, the quota is not refunded (S4), but the budget never moves. Use fresh UUIDs and the device quota doesn't matter either. **So the spend stop can be avoided entirely.** Only the per-IP rate limit and the Anthropic spend limit (P1) remain. ADR 0002 line 72 says a client cancel or a failure *is* counted, so the code doesn't match the ADR.
+- Fix:
+  - When `cancelledByClient` is set, or the abort came from the deadline or an SDK timeout (no HTTP status), call `recordSpend` with a **worst-case** estimate. Use input of about `ceil((SYSTEM_PROMPT.length + user.length) / 3)` tokens, output of `MAX_TOKENS`, and fallback prices. That's about $0.06, and over-counting a rare honest cancel is fine. Run it fire-and-forget, or before `return`, so it can't hold up anything.
+  - If you want a tighter estimate, use the partial usage the stream has already seen (`message_start` / `message_delta`), when it's there.
+  - Leave errors with an HTTP status (4xx/5xx before generation) uncounted.
+  - Tests: (a) a cancel before the first delta raises today's `usd` above 0; (b) a deadline abort does too; (c) 10 cancelled calls with fresh UUIDs reach a $0.50 budget and the next call gets 503 "resting".
+
+**R2 (should-fix): pin the SDK log level.** Owner: **api-integration-expert**
+- Where: `_lib/assistant-claude.ts:33-38`. With no `logLevel` set, the SDK reads the `ANTHROPIC_LOG` environment variable (`node_modules/@anthropic-ai/sdk/client.js:166-168`). At `debug` level it logs request details (`internal/utils/log.js:87-95`), which would include the question and profile. It masks the API key, but not the body.
+- Why it matters: one env var set while debugging would write founders' questions to Netlify function logs and make the "we don't save them" claim false.
+- Fix: pass `logLevel: "warn"` in the `new Anthropic({...})` options. The option overrides the env var. Add a test that `ANTHROPIC_LOG=debug` produces no log output containing the question.
+
+**R3 (note): a lost budget write isn't logged.** `recordSpend` returns silently when `addSpend` returns `null` (`assistant-handler.ts:199-201`), but ADR 0002 says "a lost write is logged". Add `deps.log({ ..., outcome: "budget_write_lost", alert: true })`. Owner: api-integration-expert.
+
+**R4 (note): fallback pricing is an assumption.** `PRICE_FALLBACK` ($5 / $25) assumes `fallbacks: "default"` routes to a model priced like Opus 4.8. I haven't verified which models "default" routes to. If it can route to a pricier model, raise the constant. Owner: api-integration-expert, checking the live docs.
+
+**R5 (note, routing only): the system prompt changed in `f281550`.** It now has the fee and deadline wording, the "I'm an AI" rule and the anti-deception rule. Listing `notes` are now stripped before the model sees them, which is good for both privacy and injection. Prompt changes need the **ai-quality-evaluator** gate re-run. That's not a security finding.
+
+### Privacy claim "We don't save them" (question, profile, device ID)
+| Where | Persists? | Basis |
+|---|---|---|
+| Our Blobs store | **No** question or profile. **A SHA-256 hash of the device ID** is stored as part of the monthly quota key, plus a daily dollar total with no identifier. | `_lib/assistant-quota.ts:27-29`, `_lib/assistant-budget.ts:27` |
+| Our function logs | **No.** `LogEntry` has no field for them, and this is tested (`assistant.test.ts:568`). | Code and test. *Holds only after R2 is fixed.* With `ANTHROPIC_LOG=debug`, the SDK would log the body. |
+| Netlify platform request logs | **Unverified.** My understanding is that Netlify function logs hold only what the function writes to stdout/stderr, plus a platform line per call (request ID, duration, memory). Netlify's traffic and log-drain records hold request metadata (method, path, status, IP, user agent), not POST bodies. **No note in `knowledge/` covers this**, so I haven't checked it against Netlify's docs. Separately, the rate limiter and the edge do process the **IP address** transiently. | Not sourced |
+| Anthropic | The question, the business profile and the listing **are sent to Anthropic** as a processor, and are kept under Anthropic's API data-retention terms. I haven't verified the retention period from a note in `knowledge/`. | ADR 0002; `docs/06` §1 |
+| The founder's device | Profile and device ID live in `localStorage` (ADR 1). The app does **not** save questions (`src/app/store.ts` keeps only profile, shortlist, device ID and the install-dismissed date). | Code |
+
+**Recommended wording for compliance-guardian:** "Fanm doesn't save your questions or your business details. To answer, we send your question, your business details and the listing to our AI provider, Anthropic. To count your 3 free questions, we keep a scrambled code for your device, not your name or email." **Don't** say the device ID isn't stored at all. Until netlify-engineer confirms the platform-log point against Netlify's docs, keep any claim about Netlify's logs out of the copy.
+
+### Re-review verdict: **PASS WITH FIXES**
+- S1, S3, S4, S5, S6, N1 and N2 are closed. S2 is mostly closed: the kill switch, fail-closed reads and alerts work, but **R1 lets aborted calls skip the budget**.
+- R1 and R2 are should-fixes and must land before public launch, because both protect a stated control: the spend stop and the privacy claim. Neither is a blocker while P1 (the Anthropic spend limit) is set and no one sets `ANTHROPIC_LOG`.
+- I'll re-review R1 and R2 (they touch `netlify/**`). QA can verify R3 from its test.

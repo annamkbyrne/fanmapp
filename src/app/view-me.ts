@@ -183,7 +183,7 @@ export const viewMe: View = (main, ctx) => {
           "li",
           { class: "card shortlist__item", "data-testid": "shortlist-item" },
           h("h3", { class: "card__title" }, link),
-          l ? h("p", { class: "meta" }, l.provider, " ", deadlineLines(l.deadline, today)) : h("p", { class: "meta" }, t("me.shortlist.missing")),
+          l ? h("p", { class: "meta" }, h("span", null, l.provider), deadlineLines(l.deadline, today)) : h("p", { class: "meta" }, t("me.shortlist.missing")),
           h("div", { class: "stage-row" }, h("label", { for: selId, class: "label" }, t("me.shortlist.stage.label", { name })), pill),
           h("div", { class: "row" }, up, down, h("button", { type: "button", class: "btn btn--text", "data-id": item.listingId, "data-role": "remove", onclick: () => remove(item.listingId) }, t("me.shortlist.remove", { name }))),
         ),

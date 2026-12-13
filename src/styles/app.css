@@ -37,6 +37,9 @@ h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0; }
 h1, h2, h3 { line-height: var(--leading-tight); font-weight: var(--weight-bold); }
 main :where(* + h2, * + p, * + ul, * + ol, * + dl, * + section, * + div, * + fieldset) { margin-block-start: var(--space-4); }
 
+main section > * + * { margin-block-start: var(--space-4); }
+.meta { display: grid; gap: var(--space-1); }
+
 a { color: var(--color-accent); text-underline-offset: 0.2em; }
 
 .icon { width: 1.5rem; height: 1.5rem; flex: none; }
@@ -296,10 +299,9 @@ progress::-moz-progress-bar { background: var(--color-accent); border-radius: va
 .guide__body table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--text-subhead); }
 .guide__body th, .guide__body td { border: 1px solid var(--color-border-strong); padding: var(--space-2); text-align: start; vertical-align: top; }
 .callout {
-  display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); align-items: start;
   padding: var(--space-4); border: 2px solid var(--color-accent); border-radius: var(--radius-md); background: var(--color-accent-soft);
 }
-.callout .icon { margin-block-start: var(--space-1); color: var(--color-accent); }
+.callout .icon { display: inline-block; vertical-align: text-bottom; margin-inline-end: var(--space-2); color: var(--color-accent); }
 .guide .disclaimer { margin-block-start: var(--space-6); }
 
 /* ---------- skeletons ---------- */

@@ -48,7 +48,7 @@ export function mountAssistant(root: HTMLElement, opts: { listing: Listing; prof
   const hintId = nextId("q-hint");
   const privacyId = nextId("q-privacy");
   const errId = nextId("q-err");
-  const aiNoteKey = firstKey("assistant.aiNote", "assistant.ai.note", "assistant.static", "assistant.aiHelper");
+  const aiNoteKey = firstKey("assistant.staticNote");
 
   const quotaLine = h("p", { class: "quota" }, t("assistant.quota.intro"));
   const textarea = h("textarea", { id: qId, class: "textarea", maxlength: "500", rows: "3", "aria-describedby": `${hintId} ${privacyId} ${errId}`, "data-testid": "assistant-input" });
