@@ -224,3 +224,39 @@ Owners: **writer** (guides, microcopy), **content-curator** (listings), **api-in
 
 ## Re-review
 When B1 to B3 are fixed, I'll re-check the diffs: `matcher.ts`, `tests/unit/matcher.test.ts`, and the changed keys in `microcopy.json`. Re-running the lint on all content files is also needed.
+
+## Re-review result (2026-12-13, commits 41c67c1, 760b0ef, 53e5385, 0674346)
+
+**Verdict: PASS WITH FIXES.** B1, B2 and B3 are closed. No blockers remain. The release can go ahead once the open items below are handled.
+
+**Lint:** I have no Bash, so I did not run `policy-lint.mts`. I re-read the changed content against its rules and grepped for the old strings. No new lint hits are expected, and the only remaining matches are the earlier false positives. Someone with Bash should still run it on every content file.
+
+**Closed**
+- **B1:** `matcher.ts` now says "No application fee listed", and `listing.fee.none` is "None listed. Ask the program." The tests assert the new text.
+- **B2:** `assistant.privacy` now lists every field sent (county, district, stage, for-profit, needs, years, employees) and names Anthropic. `privacy.savedOnPhone` is "Saved on this phone, not on our servers". `me.data.body` and `me.delete.body` match my wording.
+- **B3:** `matcher.ts` says "No deadline listed. Check the official page", `listing.deadline.rolling` is "No deadline listed", and the prompt carries the rolling-deadline rule.
+- **Also done:**
+  - AI wording in `assistant.title` and `assistant.disclaimer` (S3).
+  - `fit.explainer` and `me.help.fit.body` (S4).
+  - Empty-state and `learn.intro` claims (S8).
+  - Guides: FTC page path and the SBDC wording (S6, S7).
+  - Listings: no "Advice costs nothing" or "Free, private" text remains (S9).
+  - Prompt: the AI-helper rule and the fee rule (P1).
+  - The new install copy (`me.install.ios.step1` and `.note`) is fine.
+
+**One condition on B2:** "Fanm doesn't save your question or your business answers" is only true if security-expert confirms that no payload reaches Netlify platform logs. I haven't seen that confirmation. It must be in hand before release.
+
+**Open items**
+- **New copy, should-fix (writer).** `listing.fact.forProfit` is now "Who can apply" with values "For-profit businesses" and "For-profit businesses and nonprofits".
+  - `forProfitOnly: false` only means no for-profit rule was found. It does not show that nonprofits are welcome, and the heading suggests the full eligibility list when county and stage have their own rows.
+  - Replace the label with "Business type".
+  - Replace `.forProfitOnly` with "For-profit businesses only".
+  - Replace `.both` with "No for-profit rule listed".
+- **Still open:** S5 (scams guide "free to apply" wording for loans), if not already changed. I did not re-verify it in this pass. Also P1(a) "women founders" (it no longer matches, so likely done), the other S-items I did not recheck, and the lawyer escalations L1 to L3 and the project-lead decisions in the first review.
+
+**Wren's N14 question.** Yes, the privacy note's `aria-describedby` may move from the textarea to the Ask button, and S1 is still met if three things hold:
+- the note stays visible text;
+- it sits before the Ask button in reading order, so she reads it before she sends;
+- it is programmatically tied to the Ask button, the action that sends the data.
+
+I prefer the Ask button, since that is where the data is sent. Keeping it on the textarea as well is fine, but it makes the screen reader repeat a long note. Wren makes the final call on that trade-off.

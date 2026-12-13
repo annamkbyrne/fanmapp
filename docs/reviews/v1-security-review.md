@@ -181,3 +181,22 @@ S3 is fixed: `nosniff` and `charset=utf-8` are now on both the JSON and SSE head
 - S1, S3, S4, S5, S6, N1 and N2 are closed. S2 is mostly closed: the kill switch, fail-closed reads and alerts work, but **R1 lets aborted calls skip the budget**.
 - R1 and R2 are should-fixes and must land before public launch, because both protect a stated control: the spend stop and the privacy claim. Neither is a blocker while P1 (the Anthropic spend limit) is set and no one sets `ANTHROPIC_LOG`.
 - I'll re-review R1 and R2 (they touch `netlify/**`). QA can verify R3 from its test.
+
+---
+
+## Re-review 2 (2026-12-13, R1-R4 fixes)
+
+**Checks:** `npx vitest run` passes 481 of 481 tests, and `npx tsc --noEmit -p .` is clean. The coordinator reports e2e at 324 of 324 and `npm audit` at 0. I didn't re-run either.
+
+| Item | Status | Evidence |
+|---|---|---|
+| R1: aborted calls count toward the budget | **Closed.** A client cancel, and any error with no HTTP status (deadline, timeout, dropped connection), now records a worst-case estimate: input from the request size, output at `MAX_TOKENS`. When the stream has already reported partial usage, that is used instead. Errors that carry a status are not billed, and the quota refund rules are unchanged. | `_lib/assistant-budget.ts:72-81`, `_lib/assistant-handler.ts:124,165-169,186`, `_lib/assistant-claude.ts:57-62,82`; tests `assistant.test.ts:454,464` |
+| R2: SDK log level | **Closed.** `logLevel: "warn"` is set, which overrides `ANTHROPIC_LOG`. A test with `ANTHROPIC_LOG=debug` shows the question, the system prompt and the key never reach the console. | `_lib/assistant-claude.ts:39`; `assistant-claude.test.ts:84` |
+| R3: lost budget write | **Closed.** It logs `outcome: "budget_write_lost"` with `alert: true`. | `assistant-handler.ts:206-208`; test `:393` |
+| R4: fallback pricing | **Closed by over-counting.** `PRICE_FALLBACK` is set to the highest list price ($10 / $50) and the reason is written in the code. Lower it only after checking the live docs. | `_lib/assistant-budget.ts:9-14` |
+
+**Notes (no action needed for v1):**
+- The worst-case estimate uses Opus 5.5 prices, not the fallback rate. That's acceptable, because a fallback runs only after a refusal.
+- After a client disconnect, the budget write runs inside the stream's `start()`. I haven't verified that Netlify always lets it finish. Over-counting elsewhere and the Anthropic spend limit (P1) cover the gap.
+
+**Re-review 2 verdict: PASS.** Every security finding from this review is closed. Before launch the project lead still has to do P1 (Anthropic spend limit and alert, required) and P2 (key with Functions scope only), and keep `ANTHROPIC_LOG` unset. The Netlify platform-log point in the privacy claim is still unverified. Until netlify-engineer confirms it from Netlify's docs, compliance-guardian should keep it out of the copy.
