@@ -396,6 +396,28 @@ progress::-moz-progress-bar { background: var(--color-accent); border-radius: va
 }
 .guide .kicker { margin-block-end: var(--space-2); }
 
+/* ---------- This week (Home) and the Scorecard ---------- */
+.next-step { background: var(--fanm-cocoa); border-color: var(--fanm-cocoa); color: var(--fanm-paper); display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-5) var(--space-4); }
+.next-step .kicker { color: var(--fanm-paper); }
+.next-step__title { font-family: var(--font-display); font-size: var(--text-title2); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+.next-step a:not(.btn) { color: var(--fanm-paper); }
+.next-step .btn--primary { background: var(--fanm-paper); color: var(--fanm-ink); }
+.next-step .btn--secondary { background: transparent; color: var(--fanm-paper); border-color: var(--fanm-paper); }
+.next-step :focus-visible { outline-color: var(--fanm-paper); }
+.deadline-card { display: grid; gap: var(--space-2); border-inline-start: 4px solid var(--fanm-ochre); }
+.deadline-card a { color: var(--color-text); }
+.deadline-card__when { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-warning); font-weight: var(--weight-semibold); }
+.scorecard__question { font-size: var(--text-title2); }
+.scorecard-result { display: grid; gap: var(--space-2); padding-block: var(--space-4); border-block: 1px solid var(--color-rule); }
+.scorecard__score { display: flex; align-items: baseline; gap: var(--space-2); }
+.scorecard__number { font-family: var(--font-display); font-size: 4.5rem; line-height: 1; font-weight: var(--weight-semibold); }
+.scorecard__outof { font-family: var(--font-mono); font-size: var(--text-subhead); text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--color-text-secondary); }
+.stage-tag { justify-self: start; padding: var(--space-1) var(--space-3); background: var(--color-selected); color: var(--color-on-selected); font-weight: var(--weight-semibold); }
+.fix-list { padding: 0; list-style: none; counter-reset: fix; display: grid; gap: var(--space-3); }
+.fix { counter-increment: fix; display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--space-1) var(--space-3); padding-block: var(--space-3); border-block-end: 1px solid var(--color-border); }
+.fix::before { content: counter(fix, upper-roman); grid-row: span 2; font-family: var(--font-display); font-size: var(--text-title2); color: var(--color-accent); }
+.fix__text { font-weight: var(--weight-semibold); }
+
 /* ---------- toasts (glass floating cards, above the tab bar) ---------- */
 .toasts {
   position: fixed; z-index: var(--z-toast);

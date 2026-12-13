@@ -6,6 +6,7 @@ export type Route =
   | { name: "learn" }
   | { name: "guide"; slug: string }
   | { name: "me" }
+  | { name: "scorecard" }
   | { name: "onboarding" }
   | { name: "listing"; id: string }
   | { name: "unknown" };
@@ -31,6 +32,7 @@ export function parseHash(hash: string): Route {
     case "funding":
     case "me":
     case "onboarding":
+    case "scorecard":
       return second === undefined ? { name: first } : { name: "unknown" };
     case "learn":
       if (second === undefined) return { name: "learn" };
@@ -105,6 +107,7 @@ export function isTabRoute(r: Route): r is Extract<Route, { name: "home" | "fund
 export function tabFor(r: Route, prev: Route | null): "home" | "funding" | "learn" | "me" | null {
   if (isTabRoute(r)) return r.name;
   if (r.name === "guide") return "learn";
+  if (r.name === "scorecard") return prev?.name === "me" ? "me" : "home";
   if (r.name === "listing") return prev && isTabRoute(prev) && prev.name !== "learn" ? prev.name : "funding";
   return null;
 }

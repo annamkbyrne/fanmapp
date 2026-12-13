@@ -50,10 +50,12 @@ export const PROFILE_KEY = "fanm.profile.v1";
 export const SHORTLIST_KEY = "fanm.shortlist.v1";
 export const DEVICE_ID_KEY = "fanm.deviceId.v1";
 export const INSTALL_DISMISSED_AT_KEY = "fanm.installDismissedAt.v1";
+export const SCORECARD_KEY = "fanm.scorecard.v1";
 
 export const STORAGE_KEYS = {
   profile: PROFILE_KEY,
   shortlist: SHORTLIST_KEY,
   deviceId: DEVICE_ID_KEY,
   installDismissedAt: INSTALL_DISMISSED_AT_KEY,
+  scorecard: SCORECARD_KEY,
 } as const;

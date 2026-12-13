@@ -80,3 +80,14 @@ describe("nav history", () => {
     expect(tabFor({ name: "onboarding" }, null)).toBeNull();
   });
 });
+
+describe("scorecard route", () => {
+  it("parses, round-trips and belongs to Home unless opened from Me", async () => {
+    const { parseHash, routeHash, tabFor } = await import("../../src/app/router.ts");
+    expect(parseHash("#/scorecard")).toEqual({ name: "scorecard" });
+    expect(parseHash("#/scorecard/x")).toEqual({ name: "unknown" });
+    expect(routeHash({ name: "scorecard" })).toBe("#/scorecard");
+    expect(tabFor({ name: "scorecard" }, { name: "home" })).toBe("home");
+    expect(tabFor({ name: "scorecard" }, { name: "me" })).toBe("me");
+  });
+});

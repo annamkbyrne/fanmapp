@@ -65,7 +65,7 @@ test.describe("1. First visit and onboarding", () => {
 
     // Home shows matches for Miami-Dade, and the profile has no district because she skipped it.
     await expect(page).toHaveURL(/#\/home$/);
-    await expect(h1(page)).toHaveText("Home");
+    await expect(h1(page)).toHaveText("This week");
     await expect(h1(page)).toBeFocused();
     await expect(page.getByRole("heading", { level: 2, name: "Top matches for you" })).toBeVisible();
     const cards = page.getByTestId("match-card");
@@ -78,7 +78,7 @@ test.describe("1. First visit and onboarding", () => {
     // A reload keeps the profile: no onboarding, same matches.
     await page.reload();
     await expect(page).toHaveURL(/#\/home$/);
-    await expect(h1(page)).toHaveText("Home");
+    await expect(h1(page)).toHaveText("This week");
     await expect(cards.first()).toBeVisible();
     expect(JSON.parse((await stored(page, KEYS.profile)) ?? "null")).toEqual(profile);
     // And onboarding is never asked again.
@@ -519,7 +519,7 @@ test.describe("6. Resources (route #/learn)", () => {
     await seed(page, { profile: BROWARD_PROFILE });
     await mockListings(page);
     await page.goto("/#/home");
-    for (const [tab, title] of [["funding", "Funding"], ["learn", "Resources"], ["me", "Me"], ["home", "Home"]] as const) {
+    for (const [tab, title] of [["funding", "Funding"], ["learn", "Resources"], ["me", "Me"], ["home", "This week"]] as const) {
       await page.getByTestId(`tab-${tab}`).click();
       await expect(h1(page)).toHaveText(title);
       await expect(h1(page)).toBeFocused();
@@ -527,5 +527,66 @@ test.describe("6. Resources (route #/learn)", () => {
       await expect(page.getByTestId(`tab-${tab}`)).toHaveAttribute("aria-current", "page");
     }
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveCount(4);
+  });
+});
+
+test.describe("7. Funding-Ready Scorecard and This week", () => {
+  test("Home invites the Scorecard; answering 8 questions shows a score, stage and fixes, saved on the phone", async ({ page }) => {
+    await seed(page, { profile: BROWARD_PROFILE });
+    await page.goto("/#/home");
+    await expect(h1(page)).toHaveText("This week");
+    await expect(page.locator("main .kicker").first()).toHaveText(/^Week of /i);
+    await page.getByTestId("home-scorecard").click();
+    await expect(page).toHaveURL(/#\/scorecard$/);
+    await expect(h1(page)).toHaveText("Funding-Ready Scorecard");
+    await expect(page.getByTestId("tab-home")).toHaveAttribute("aria-current", "page");
+
+    // Continue without an answer shows an error and stays put.
+    await page.getByTestId("scorecard-next").click();
+    await expect(page.getByText("Pick one answer to go on.")).toBeVisible();
+    await expect(page.getByText("Question 1 of 8")).toBeVisible();
+
+    // Everything "yes" except the bank account, which is mixed.
+    for (let i = 0; i < 8; i++) {
+      await expect(page.getByText(`Question ${i + 1} of 8`)).toBeVisible();
+      const radios = page.getByRole("radio");
+      await (i === 3 ? radios.nth(1) : radios.first()).check();
+      await expect(page.getByRole("heading", { level: 2 }).first()).toBeFocused();
+      await page.getByTestId("scorecard-next").click();
+    }
+    await expect(page.locator(".scorecard__number")).toHaveText("93");
+    await expect(page.locator(".stage-tag")).toHaveText("Fanm Path stage III: Loan-ready");
+    await expect(page.locator(".fix")).toHaveCount(1);
+    await expect(page.locator(".fix a")).toHaveAttribute("href", "#/learn/separate-business-and-personal-money");
+    await expect(page.getByText(/not a credit score and not a promise of funding/)).toBeVisible();
+    const saved = JSON.parse((await stored(page, "fanm.scorecard.v1")) ?? "null");
+    expect(saved).toMatchObject({ answers: { bank: "partly", ein: "yes" } });
+
+    // Home now shows the next step from the Scorecard.
+    await page.getByTestId("tab-home").click();
+    await expect(page.locator(".next-step")).toContainText("Your score 93");
+    await expect(page.locator(".next-step")).toContainText("Open a business bank account");
+
+    // Retake starts again at question 1 with the old answers kept.
+    await page.getByTestId("home-scorecard").click();
+    await page.getByTestId("scorecard-retake").click();
+    await expect(page.getByText("Question 1 of 8")).toBeVisible();
+    await expect(page.getByRole("radio").first()).toBeChecked();
+  });
+
+  test("Delete my data also removes the Scorecard", async ({ page }) => {
+    await seed(page, { profile: BROWARD_PROFILE });
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem("sc")) {
+        sessionStorage.setItem("sc", "1");
+        const answers = { selling: "yes", registered: "yes", ein: "yes", bank: "yes", books: "yes", pricing: "yes", description: "yes", documents: "yes" };
+        localStorage.setItem("fanm.scorecard.v1", JSON.stringify({ answers, takenOn: "2026-12-01" }));
+      }
+    });
+    await page.goto("/#/me");
+    await expect(page.getByTestId("me-scorecard")).toHaveText("See my Scorecard");
+    await page.getByTestId("data-delete").click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete my data" }).click();
+    expect(await stored(page, "fanm.scorecard.v1")).toBeNull();
   });
 });

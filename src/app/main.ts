@@ -16,6 +16,7 @@ import { viewGuide, viewLearn } from "./view-learn.ts";
 import { viewListing } from "./view-listing.ts";
 import { viewMe } from "./view-me.ts";
 import { viewOnboarding } from "./view-onboarding.ts";
+import { viewScorecard } from "./view-scorecard.ts";
 
 
 function safeStorage(): Storage | null {
@@ -53,6 +54,7 @@ const VIEWS: Record<string, View> = {
   me: viewMe,
   onboarding: viewOnboarding,
   listing: viewListing,
+  scorecard: viewScorecard,
 };
 
 function setTitle(text: string): void {

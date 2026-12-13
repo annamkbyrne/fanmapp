@@ -15,13 +15,14 @@ const heading = (text: string) => async (page: Page) => {
 
 const ROUTES: Route[] = [
   { name: "onboarding: county", hash: "#/onboarding", profile: false, ready: heading("Where is your business?") },
-  { name: "home", hash: "#/home", profile: true, ready: async (p) => { await heading("Home")(p); await expect(p.getByTestId("match-card").first()).toBeVisible(); } },
+  { name: "home", hash: "#/home", profile: true, ready: async (p) => { await heading("This week")(p); await expect(p.getByTestId("match-card").first()).toBeVisible(); } },
   { name: "funding", hash: "#/funding", profile: true, ready: async (p) => { await heading("Funding")(p); await expect(p.getByTestId("match-card")).toHaveCount(4); } },
   { name: "listing", hash: `#/listing/${SAMPLE_IDS.closing}`, profile: true, ready: async (p) => { await heading("Sample Closing Grant (Sample)")(p); await expect(p.getByRole("heading", { level: 2, name: "The facts" })).toBeVisible(); await expect(p.getByTestId("assistant")).toBeVisible(); } },
   { name: "learn", hash: "#/learn", profile: true, ready: async (p) => { await heading("Resources")(p); await expect(p.getByRole("heading", { level: 2 }).first()).toBeVisible(); } },
   { name: "guide", hash: "#/learn/spot-funding-scams", profile: true, ready: async (p) => { await heading("How to spot a funding scam")(p); await expect(p.locator(".callout")).toBeVisible(); } },
   { name: "me", hash: "#/me", profile: true, ready: async (p) => { await heading("Me")(p); await expect(p.getByTestId("shortlist-item")).toHaveCount(3); } },
   { name: "me (no profile)", hash: "#/me", profile: false, ready: heading("Me") },
+  { name: "scorecard question", hash: "#/scorecard", profile: true, ready: async (p) => { await heading("Funding-Ready Scorecard")(p); await expect(p.getByRole("radio").first()).toBeVisible(); } },
 ];
 
 async function open(page: Page, r: Route) {

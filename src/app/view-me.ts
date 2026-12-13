@@ -1,4 +1,5 @@
 // Me: profile, shortlist (stage, Move up/down, Remove with Undo), install help, help, delete my data.
+import { WEBSITE_URL } from "./view-learn.ts";
 import { isoDateLocal } from "../shared/matcher.ts";
 import type { County, Listing, Need, Profile, ShortlistItem, ShortlistStage, Stage } from "../shared/types.ts";
 import { canPrompt as canPromptNow, isIOS, isIOSSafariBrowser, isStandalone, onInstallChange, prompt } from "../pwa/install.ts";
@@ -289,7 +290,12 @@ export const viewMe: View = (main, ctx) => {
     fitToggle.setAttribute("aria-expanded", String(open));
     fitBody.hidden = !open;
   });
-  helpSection.append(h("ul", { class: "plain-list" }, h("li", null, h("a", { class: "btn btn--text", href: `#/learn/${SCAM_GUIDE_SLUG}` }, t("me.help.scam"))), h("li", null, fitToggle, fitBody)));
+  helpSection.append(h("ul", { class: "plain-list" },
+    h("li", null, h("a", { class: "btn btn--text", href: "#/scorecard", "data-testid": "me-scorecard" }, store.readScorecard() ? t("me.help.scorecard.see") : t("me.help.scorecard.take"))),
+    h("li", null, h("a", { class: "btn btn--text", href: `#/learn/${SCAM_GUIDE_SLUG}` }, t("me.help.scam"))),
+    h("li", null, fitToggle, fitBody),
+    h("li", null, h("a", { class: "btn btn--text", href: WEBSITE_URL, target: "_blank", rel: "noopener noreferrer" }, t("me.help.website"), h("span", { class: "sr-only" }, ` ${t("common.opensNewTab")}`), icon("external"))),
+  ));
 
   // ================= your data =================
   const renderData = () => {

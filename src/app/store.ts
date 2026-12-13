@@ -1,6 +1,8 @@
 // Device-only data (ADR 1). All reads are validated, so corrupt or hand-edited JSON can never crash the app.
 // If storage throws (private mode, full, blocked), the value is kept in memory for this session.
-import { DEVICE_ID_KEY, INSTALL_DISMISSED_AT_KEY, PROFILE_KEY, SHORTLIST_KEY } from "../shared/types.ts";
+import { DEVICE_ID_KEY, INSTALL_DISMISSED_AT_KEY, PROFILE_KEY, SCORECARD_KEY, SHORTLIST_KEY } from "../shared/types.ts";
+import { parseScorecard } from "./scorecard.ts";
+import type { SavedScorecard } from "./scorecard.ts";
 import type { County, Need, Profile, ShortlistItem, Stage } from "../shared/types.ts";
 import { isStage } from "./shortlist.ts";
 
@@ -120,13 +122,24 @@ export function createStore(storage: KV | null, uuid: () => string) {
       write(DEVICE_ID_KEY, id);
       return id;
     },
+    readScorecard(): SavedScorecard | null {
+      return parseScorecard(read(SCORECARD_KEY));
+    },
+    writeScorecard(sc: SavedScorecard): boolean {
+      const clean = parseScorecard(sc);
+      if (!clean) return false;
+      const ok = write(SCORECARD_KEY, clean);
+      if (ok) emit();
+      return ok;
+    },
     hasAnyData(): boolean {
-      return this.readProfile() !== null || this.readShortlist().length > 0;
+      return this.readProfile() !== null || this.readShortlist().length > 0 || this.readScorecard() !== null;
     },
     /** "Delete my data on this phone". The device ID stays so the free monthly count can't be reset (OQ5). */
     clearMyData(): void {
       remove(PROFILE_KEY);
       remove(SHORTLIST_KEY);
+      remove(SCORECARD_KEY);
       remove(INSTALL_DISMISSED_AT_KEY);
       emit();
     },

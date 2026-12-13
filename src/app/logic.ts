@@ -122,3 +122,37 @@ export function deadlineBadgeCount(list: readonly ShortlistItem[], listings: rea
   }
   return n;
 }
+
+// ---- "This week" on Home ----
+/** Monday of the week that holds `today` (both YYYY-MM-DD). */
+export function weekStart(today: string): string {
+  const [y, m, d] = today.split("-").map(Number) as [number, number, number];
+  const date = new Date(Date.UTC(y, m - 1, d));
+  const back = (date.getUTCDay() + 6) % 7; // Mon=0 ... Sun=6
+  date.setUTCDate(date.getUTCDate() - back);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Week number since 2026-01-05 (a Monday), used to rotate the article of the week. Never negative. */
+export function weekIndex(today: string): number {
+  const ms = Date.parse(`${weekStart(today)}T00:00:00Z`) - Date.parse("2026-01-05T00:00:00Z");
+  return Math.max(0, Math.round(ms / (7 * 86_400_000)));
+}
+
+/** The saved or in-progress item with the soonest open dated deadline, if any. */
+export function closestDeadline(
+  items: readonly ShortlistItem[],
+  listings: readonly Listing[],
+  today: string,
+): { listing: Listing; days: number } | null {
+  let best: { listing: Listing; days: number } | null = null;
+  for (const it of items) {
+    if (it.stage !== "saved" && it.stage !== "applying") continue;
+    const l = listings.find((x) => x.id === it.listingId);
+    if (!l) continue;
+    const days = daysLeft(l.deadline, today);
+    if (days === null || days < 0) continue;
+    if (!best || days < best.days) best = { listing: l, days };
+  }
+  return best;
+}
