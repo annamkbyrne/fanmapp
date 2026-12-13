@@ -46,12 +46,12 @@
   {
     "id": "sba-microloan-florida-intermediaries",
     "name": "SBA microloan through a community lender",
-    "provider": "U.S. Small Business Administration, through approved community lenders",
+    "provider": "U.S. Small Business Administration, through participating community lenders",
     "kind": "microloan",
     "summary": "Small loans up to $50,000 to start or grow a for-profit business. You apply through a community lender, not the SBA. Lenders set terms.",
     "amount": {
       "max": 50000,
-      "text": "Up to $50,000 (SBA says the average is about $13,000)"
+      "text": "Loan of up to $50,000 (you repay it). SBA says the average is about $13,000"
     },
     "counties": ["miami-dade", "broward", "palm-beach"],
     "stages": ["started", "growing"],
@@ -73,7 +73,7 @@
     "kind": "loan",
     "summary": "Loans for for-profit businesses in Palm Beach County that have run 2 or more years. Often needs 10% of project costs from you.",
     "amount": {
-      "text": "Varies, check the official page"
+      "text": "Loan amount varies (you repay it). Check the official page"
     },
     "counties": ["palm-beach"],
     "stages": ["growing"],
@@ -98,7 +98,7 @@
     "amount": {
       "min": 3000,
       "max": 150000,
-      "text": "$3,000 to $150,000, depending on the loan type"
+      "text": "Loans of $3,000 to $150,000 (you repay them)"
     },
     "counties": ["broward"],
     "stages": ["started", "growing"],
@@ -163,7 +163,7 @@
     "name": "Goldman Sachs 10,000 Small Businesses at Miami Dade College",
     "provider": "Miami Dade College with Goldman Sachs",
     "kind": "program",
-    "summary": "A free business education class with networking and help reaching capital. For owners of businesses that have run about 2 years. New classes open on a schedule.",
+    "summary": "A free business class with networking and help reaching capital, for owners about 2 years in. The last deadline we saw was Oct. 7, 2026. Check MDC for the next class.",
     "amount": {
       "text": "No money awarded. Training, networking and access to capital help."
     },
@@ -190,7 +190,7 @@
     "amount": {
       "min": 1000,
       "max": 15000,
-      "text": "$1,000 to $15,000"
+      "text": "Loans of $1,000 to $15,000 (you repay them)"
     },
     "counties": ["miami-dade", "broward", "palm-beach"],
     "stages": ["started", "growing"],
@@ -201,7 +201,7 @@
     "lastCheckedAt": "2026-12-13",
     "verified": false,
     "needs": ["money", "people"],
-    "costText": "0% interest and no fees. You repay the loan.",
+    "costText": "0% interest and no fees, per search excerpts. You repay the loan. Not every loan request gets funded.",
     "reach": "national",
     "notes": "Search excerpts only; the official page could not be opened on 2026-12-13, so providerWords is omitted. Excerpts say 0% interest, no fees, repayment up to 36 months, and a loan is not guaranteed to fund. Staff should re-check amounts and terms."
   },
@@ -213,7 +213,7 @@
     "summary": "Long-term, fixed-rate loans to buy big fixed assets like buildings or equipment. You apply through a community lender called a CDC. You repay the loan.",
     "amount": {
       "max": 5500000,
-      "text": "Up to $5.5 million (SBA portion; check your project with a CDC)"
+      "text": "Loan of up to $5.5 million (you repay it). Check your project with a CDC"
     },
     "counties": ["miami-dade", "broward", "palm-beach"],
     "stages": ["growing"],
@@ -231,12 +231,12 @@
   {
     "id": "sba-7a-loan",
     "name": "SBA 7(a) Loan",
-    "provider": "U.S. Small Business Administration, through approved lenders",
+    "provider": "U.S. Small Business Administration, through participating lenders",
     "kind": "loan",
     "summary": "SBA-backed loans for working money, equipment, real estate or buying a business. You apply through a bank or lender. You repay the loan.",
     "amount": {
       "max": 5000000,
-      "text": "Up to $5 million (smaller express loans are capped at $500,000)"
+      "text": "Loan of up to $5 million (you repay it). Express loans: up to $500,000"
     },
     "counties": ["miami-dade", "broward", "palm-beach"],
     "stages": ["started", "growing"],

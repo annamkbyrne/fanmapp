@@ -30,7 +30,7 @@ test("lists every open program with type, cost, amount and checked date, and fil
   await expect(advice).toContainText("Free advising");
   await expect(advice).toContainText("Run by");
   await expect(advice).toContainText("Across Florida");
-  await expect(advice).toContainText("No application fee listed");
+  await expect(advice).toContainText("We didn't see an application fee");
   await expect(advice.getByTestId("program-site")).toHaveAttribute("target", "_blank");
   const more = advice.getByRole("button", { name: "Show the full text" });
   await more.click();

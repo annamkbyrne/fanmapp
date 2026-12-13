@@ -30,14 +30,14 @@ export function fundingSwitch(current: "funding" | "programs"): HTMLElement {
   return h("nav", { class: "switch", "aria-label": t("funding.switch.label") }, link("funding", "#/funding", "funding.switch.forYou"), link("programs", "#/funding/all", "funding.switch.all"));
 }
 
-/** Open listings that pass the filters, grants first, then by name. Pure, for tests. */
+/** Open listings that pass the filters: real before sample, grants first, then by name. Pure, for tests. */
 export function filterPrograms(listings: readonly Listing[], f: ProgramFilters, today: string): Listing[] {
   return listings
     .filter((l) => !isClosed(l.deadline, today))
     .filter((l) => f.stage === "all" || l.stages.includes(f.stage))
     .filter((l) => f.county === "all" || l.counties.includes(f.county))
     .filter((l) => f.kind === "all" || l.kind === f.kind)
-    .sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.name.localeCompare(b.name));
+    .sort((a, b) => Number(a.sample === true) - Number(b.sample === true) || KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.name.localeCompare(b.name));
 }
 
 /** "December 11, 2026". */
