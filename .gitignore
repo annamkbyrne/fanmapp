@@ -1,0 +1,8 @@
+node_modules/
+public/app/
+public/data/
+test-results/
+playwright-report/
+.netlify/
+.env*
+*.pem

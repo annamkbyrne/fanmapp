@@ -1,0 +1,153 @@
+// FANM build: bundle the app, validate listings, build guides, copy data.
+// Missing inputs warn and skip; invalid listings JSON fails the build.
+import { build } from "esbuild";
+import { marked } from "marked";
+import { existsSync } from "node:fs";
+import { mkdir, mkdtemp, readFile, readdir, writeFile, copyFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = process.env.FANM_BUILD_ROOT ? resolve(process.env.FANM_BUILD_ROOT) : resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const p = (...s) => join(root, ...s);
+const warn = (m) => console.warn(`[build] WARN: ${m}`);
+const log = (m) => console.log(`[build] ${m}`);
+
+async function bundleApp() {
+  await mkdir(p("public/app"), { recursive: true });
+  if (existsSync(p("src/app/main.ts"))) {
+    await build({
+      entryPoints: [p("src/app/main.ts")],
+      outfile: p("public/app/main.js"),
+      bundle: true, format: "esm", minify: true, sourcemap: true, target: "es2020",
+    });
+    log("bundled public/app/main.js");
+  } else warn("src/app/main.ts not found; skipping JS bundle");
+  if (existsSync(p("src/styles/app.css"))) {
+    await build({
+      entryPoints: [p("src/styles/app.css")],
+      outfile: p("public/app/app.css"),
+      bundle: true, minify: true, sourcemap: true,
+    });
+    log("bundled public/app/app.css");
+  } else warn("src/styles/app.css not found; skipping CSS bundle");
+}
+
+// Bundle the schema to a temp file so it works on any Node version and resolves zod.
+async function loadSchemaModule() {
+  const src = p("src/shared/listing-schema.ts");
+  if (!existsSync(src)) return null;
+  const dir = await mkdtemp(join(tmpdir(), "fanm-schema-"));
+  const out = join(dir, "schema.mjs");
+  try {
+    await build({
+      entryPoints: [src], outfile: out, bundle: true, format: "esm",
+      platform: "node", target: "node20", logLevel: "silent",
+      absWorkingDir: root, // resolves node_modules from the repo
+    });
+    return await import(pathToFileURL(out).href);
+  } finally {
+    // module is loaded into memory; safe to remove
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+function runValidator(mod, data) {
+  // Accepts any of the exports the content-curator may provide.
+  const fnNames = ["validateListings", "parseListings", "validateListing"];
+  for (const n of fnNames) {
+    if (typeof mod[n] === "function") {
+      const items = n === "validateListing" ? data : data;
+      const res = n === "validateListing" ? items.map((x) => mod[n](x)) : mod[n](items);
+      return normalize(res);
+    }
+  }
+  for (const n of ["listingsSchema", "ListingsSchema", "listingSchema", "ListingSchema"]) {
+    const s = mod[n];
+    if (s && typeof s.safeParse === "function") {
+      const target = n.toLowerCase().startsWith("listings") ? data : null;
+      if (target) return normalize(s.safeParse(target));
+      const errs = [];
+      data.forEach((x, i) => {
+        const r = s.safeParse(x);
+        if (!r.success) errs.push(`[${i}] ${r.error.issues.map((z) => `${z.path.join(".")}: ${z.message}`).join("; ")}`);
+      });
+      return errs;
+    }
+  }
+  return undefined;
+}
+function normalize(res) {
+  if (Array.isArray(res)) {
+    if (res.length === 0) return [];
+    // array of per-item results or error strings
+    return res.flatMap((r) => (typeof r === "string" ? [r] : r && r.success === false ? [String(r.error?.message ?? "invalid")] : r && Array.isArray(r.errors) ? r.errors : []));
+  }
+  if (res && typeof res === "object") {
+    if (res.success === false) return [res.error?.issues ? res.error.issues.map((z) => `${z.path.join(".")}: ${z.message}`).join("; ") : String(res.error?.message ?? "invalid")];
+    if (res.ok === false || res.valid === false) return (res.errors ?? ["invalid"]).map(String);
+    return [];
+  }
+  return [];
+}
+
+async function listings() {
+  const srcPath = p("content/listings/listings.json");
+  if (!existsSync(srcPath)) return warn("content/listings/listings.json not found; skipping listings");
+  const raw = await readFile(srcPath, "utf8");
+  let data;
+  try { data = JSON.parse(raw); } catch (e) { throw new Error(`listings.json is not valid JSON: ${e.message}`); }
+  if (!Array.isArray(data)) throw new Error("listings.json must be a JSON array");
+  const mod = await loadSchemaModule();
+  if (!mod) warn("src/shared/listing-schema.ts not found; listings checked as an array only");
+  else {
+    const errors = runValidator(mod, data);
+    if (errors === undefined) throw new Error("listing-schema.ts exports no recognized validator (validateListings, parseListings, validateListing, listingsSchema, listingSchema)");
+    if (errors.length) throw new Error(`listings.json failed validation:\n  ${errors.join("\n  ")}`);
+  }
+  await mkdir(p("public/data"), { recursive: true });
+  await copyFile(srcPath, p("public/data/listings.json"));
+  log(`validated and copied ${data.length} listings`);
+}
+
+async function guides() {
+  const dir = p("content/guides");
+  if (!existsSync(dir)) return warn("content/guides not found; skipping guides");
+  const files = (await readdir(dir)).filter((f) => f.endsWith(".md")).sort();
+  const out = [];
+  for (const f of files) {
+    const lines = (await readFile(join(dir, f), "utf8")).replace(/\r\n/g, "\n").split("\n");
+    const first = lines.findIndex((l) => l.startsWith("# "));
+    if (first < 0) throw new Error(`${f}: missing "# Title" line`);
+    const title = lines[first].slice(2).trim();
+    let i = first + 1;
+    while (i < lines.length && lines[i].trim() === "") i++;
+    const m = /^_(.+)_$/.exec((lines[i] ?? "").trim());
+    let summary = "";
+    if (m) { summary = m[1].trim(); i++; } else warn(`${f}: no _summary_ line after the title`);
+    out.push({ slug: f.replace(/\.md$/, ""), title, summary, html: await marked.parse(lines.slice(i).join("\n").trim()) });
+  }
+  out.sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
+  await mkdir(p("public/data"), { recursive: true });
+  await writeFile(p("public/data/guides.json"), JSON.stringify(out));
+  log(`built ${out.length} guides`);
+}
+
+async function microcopy() {
+  const src = p("content/microcopy.json");
+  if (!existsSync(src)) return warn("content/microcopy.json not found; skipping");
+  JSON.parse(await readFile(src, "utf8"));
+  await mkdir(p("public/data"), { recursive: true });
+  await copyFile(src, p("public/data/microcopy.json"));
+  log("copied microcopy.json");
+}
+
+try {
+  await bundleApp();
+  await listings();
+  await guides();
+  await microcopy();
+} catch (e) {
+  console.error(`[build] FAILED: ${e.message}`);
+  process.exit(1);
+}

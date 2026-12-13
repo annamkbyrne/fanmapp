@@ -1,0 +1,67 @@
+# The FANM Collective: Netlify configuration.
+#
+# SECRETS: none live in this file. Variables set here are NOT visible to Functions
+# and this file is committed. ANTHROPIC_API_KEY is set in the Netlify UI (or CLI)
+# with the Functions scope; redeploy after changing it.
+
+[build]
+  command = "npm run build"
+  publish = "public"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# API ROUTING DECISION: each function declares its own public path with
+# `export const config = { path: "/api/<name>" }` (for example "/api/assistant").
+# There is NO /api/* redirect in this file, so there is one source of truth per route.
+
+# Security headers. Netlify applies these to static files only; every Function
+# must set its own Cache-Control and Content-Type.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self'"
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "public, max-age=3600"
+
+# Always revalidate the service worker and the HTML shell.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Bundles are not content-hashed (public/app/main.js, app.css), so keep the cache
+# short and revalidating. If filenames become hashed, add an immutable rule for them.
+[[headers]]
+  for = "/app/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "public, max-age=300"
+
+[[headers]]
+  for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
