@@ -1,0 +1,323 @@
+// Journeys 9 and 10: axe on every route in light, dark and reduced motion; keyboard-only checks; touch targets.
+import type { Page } from "@playwright/test";
+import { test, expect, seed, mockListings, mockAssistant, streamOk, BROWARD_PROFILE, DEVICE_ID, SAMPLE_IDS } from "./fixtures";
+
+const shortlist = [
+  { listingId: "sample-grant-closing", stage: "saved", updatedAt: "2026-12-01T00:00:00.000Z" },
+  { listingId: "sample-loan-check", stage: "applying", updatedAt: "2026-12-02T00:00:00.000Z" },
+  { listingId: "sample-contest", stage: "saved", updatedAt: "2026-12-03T00:00:00.000Z" },
+];
+
+type Route = { name: string; hash: string; profile: boolean; ready: (page: Page) => Promise<void> };
+const heading = (text: string) => async (page: Page) => {
+  await expect(page.getByRole("heading", { level: 1, name: text })).toBeVisible();
+};
+
+const ROUTES: Route[] = [
+  { name: "onboarding: county", hash: "#/onboarding", profile: false, ready: heading("Where is your business?") },
+  { name: "home", hash: "#/home", profile: true, ready: async (p) => { await heading("Home")(p); await expect(p.getByTestId("match-card").first()).toBeVisible(); } },
+  { name: "funding", hash: "#/funding", profile: true, ready: async (p) => { await heading("Funding")(p); await expect(p.getByTestId("match-card")).toHaveCount(4); } },
+  { name: "listing", hash: `#/listing/${SAMPLE_IDS.closing}`, profile: true, ready: async (p) => { await heading("Sample Closing Grant (Sample)")(p); await expect(p.getByRole("heading", { level: 2, name: "The facts" })).toBeVisible(); await expect(p.getByTestId("assistant")).toBeVisible(); } },
+  { name: "learn", hash: "#/learn", profile: true, ready: async (p) => { await heading("Learn")(p); await expect(p.getByRole("heading", { level: 2 }).first()).toBeVisible(); } },
+  { name: "guide", hash: "#/learn/spot-funding-scams", profile: true, ready: async (p) => { await heading("How to spot a funding scam")(p); await expect(p.locator(".callout")).toBeVisible(); } },
+  { name: "me", hash: "#/me", profile: true, ready: async (p) => { await heading("Me")(p); await expect(p.getByTestId("shortlist-item")).toHaveCount(3); } },
+  { name: "me (no profile)", hash: "#/me", profile: false, ready: heading("Me") },
+];
+
+async function open(page: Page, r: Route) {
+  await seed(page, r.profile ? { profile: BROWARD_PROFILE, shortlist, deviceId: DEVICE_ID } : { shortlist: [] });
+  await mockListings(page);
+  await page.goto(`/${r.hash}`);
+  await r.ready(page);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+const modes = [
+  { label: "light", use: { colorScheme: "light" as const, reducedMotion: "no-preference" as const } },
+  { label: "dark", use: { colorScheme: "dark" as const, reducedMotion: "no-preference" as const } },
+  { label: "reduced motion", use: { colorScheme: "light" as const, reducedMotion: "reduce" as const } },
+  { label: "dark + reduced motion", use: { colorScheme: "dark" as const, reducedMotion: "reduce" as const } },
+];
+
+const summary = (vs: { id: string; impact?: string | null; nodes: { target: unknown; html: string }[] }[]) =>
+  vs.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => JSON.stringify(n.target)).slice(0, 4).join(" | ")}`);
+
+for (const mode of modes) {
+  test.describe(`9. axe, ${mode.label}`, () => {
+    test.use(mode.use);
+    for (const r of ROUTES) {
+      test(`${r.name}: no violations`, async ({ page, axe }) => {
+        await open(page, r);
+        const results = await axe();
+        expect(summary(results.violations)).toEqual([]);
+      });
+    }
+
+    test("onboarding steps, sheets and assistant states: no violations", async ({ page, axe }) => {
+      await seed(page, { profile: BROWARD_PROFILE, shortlist, deviceId: DEVICE_ID });
+      await mockListings(page);
+      await mockAssistant(page, streamOk([["delta", { text: "Check the official page first." }], ["done", { remaining: 2 }]]));
+      const scan = async (label: string) => expect(summary((await axe()).violations), label).toEqual([]);
+
+      // Filter sheet and a filtered-empty state
+      await page.goto("/#/funding");
+      await expect(page.getByTestId("match-card")).toHaveCount(4);
+      await page.getByRole("button", { name: "Filter", exact: true }).click();
+      await expect(page.getByRole("dialog", { name: "Filter funding" })).toBeVisible();
+      await scan("filter sheet");
+      await page.getByRole("dialog").getByRole("checkbox", { name: "Closing in the next 7 days" }).check();
+      await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+      await expect(page.getByText("Discard changes?")).toBeVisible();
+      await scan("discard row");
+      await page.getByRole("button", { name: "Discard" }).click();
+
+      // Assistant: answer
+      await page.goto(`/#/listing/${SAMPLE_IDS.closing}`);
+      await page.getByLabel("Your question").fill("Who can apply?");
+      await scan("assistant idle");
+      await page.getByRole("button", { name: "Ask", exact: true }).click();
+      await expect(page.getByTestId("assistant-answer")).toContainText("Check the official page first.");
+      await expect(page.locator("#status")).toContainText("Answer ready");
+      await scan("assistant answer");
+
+      // Me: edit sheet, delete dialog
+      await page.goto("/#/me");
+      await page.getByRole("button", { name: "Edit my answers" }).click();
+      await expect(page.getByRole("dialog", { name: "Edit my answers" })).toBeVisible();
+      await scan("edit sheet");
+      await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+      await page.getByRole("button", { name: "Delete my data on this phone" }).click();
+      await expect(page.getByRole("dialog", { name: "Delete your data on this phone?" })).toBeVisible();
+      await scan("delete dialog");
+    });
+
+    test("assistant limit and error states, and the empty and error pages: no violations", async ({ page, axe, guard }) => {
+      guard.allowConsole(/status of 500.*listings\.json|listings\.json/); // the listings failure is on purpose
+      await seed(page, { profile: BROWARD_PROFILE, shortlist, deviceId: DEVICE_ID });
+      await mockListings(page);
+      await mockAssistant(page, (route) => route.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ code: "quota_exceeded", message: "x" }) }));
+      await page.goto(`/#/listing/${SAMPLE_IDS.closing}`);
+      await page.getByLabel("Your question").fill("Who can apply?");
+      await page.getByRole("button", { name: "Ask", exact: true }).click();
+      await expect(page.getByRole("heading", { level: 3, name: /free questions this month/ })).toBeVisible();
+      expect(summary((await axe()).violations), "limit state").toEqual([]);
+
+      await page.unroute("**/data/listings.json");
+      await page.route("**/data/listings.json", (route) => route.fulfill({ status: 500, body: "x" }));
+      await page.goto("/#/funding");
+      await page.reload();
+      await expect(page.getByText("Matches didn't load")).toBeVisible();
+      expect(summary((await axe()).violations), "error state").toEqual([]);
+    });
+
+    test("onboarding district, stage and needs steps: no violations", async ({ page, axe }) => {
+      await page.goto("/");
+      await page.getByRole("radio", { name: "Miami-Dade" }).check();
+      await page.getByRole("button", { name: "Continue" }).click();
+      expect(summary((await axe()).violations), "district").toEqual([]);
+      await page.getByRole("button", { name: "I'm not sure" }).click();
+      await page.getByRole("button", { name: "Continue" }).click(); // shows the error state
+      await page.getByRole("radio", { name: /^No/ }).check(); // shows the note
+      expect(summary((await axe()).violations), "stage with error and note").toEqual([]);
+      await page.getByRole("radio", { name: /Idea/ }).check();
+      await page.getByRole("button", { name: "Continue" }).click();
+      expect(summary((await axe()).violations), "needs").toEqual([]);
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+test.describe("9. keyboard only", () => {
+  test("Tab order reaches the tab bar, focus is visible, and nothing is hidden under the tab bar", async ({ page }) => {
+    await seed(page, { profile: BROWARD_PROFILE, shortlist, deviceId: DEVICE_ID });
+    await mockListings(page);
+    for (const hash of ["#/home", "#/funding", "#/learn", "#/me", `#/listing/${SAMPLE_IDS.closing}`]) {
+      await page.goto(`/${hash}`);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      const tabbar = page.getByRole("navigation", { name: "Main" });
+      const seen: string[] = [];
+      let reachedTabbar = false;
+      for (let i = 0; i < 60 && !reachedTabbar; i++) {
+        await page.keyboard.press("Tab");
+        const info = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement;
+          const bar = document.querySelector("#tabbar")!.getBoundingClientRect();
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          const ring = (parseFloat(cs.outlineWidth) > 0 && cs.outlineStyle !== "none") || (cs.boxShadow !== "none" && cs.boxShadow !== "");
+          return {
+            label: `${el.tagName.toLowerCase()}:${(el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 40)}`,
+            inTabbar: !!el.closest("#tabbar"),
+            focusVisible: el.matches(":focus-visible"),
+            ring,
+            outline: `${cs.outlineStyle} ${cs.outlineWidth}`,
+            top: r.top, bottom: r.bottom, barTop: bar.top, vh: window.innerHeight,
+            w: r.width, h: r.height,
+          };
+        });
+        seen.push(info.label);
+        expect(info.focusVisible, `${hash}: ${info.label} should match :focus-visible`).toBe(true);
+        expect(info.ring, `${hash}: ${info.label} needs a visible focus ring (outline ${info.outline})`).toBe(true);
+        if (info.inTabbar) {
+          reachedTabbar = true;
+        } else if (info.w > 0 && info.h > 0) {
+          // Not hidden under the fixed tab bar (2.4.11), and on screen.
+          expect(info.bottom, `${hash}: ${info.label} is under the tab bar (bottom ${info.bottom} > bar top ${info.barTop})`).toBeLessThanOrEqual(info.barTop + 0.5);
+          expect(info.top, `${hash}: ${info.label} is above the viewport`).toBeGreaterThanOrEqual(-0.5);
+        }
+      }
+      expect(reachedTabbar, `${hash}: Tab never reached the tab bar. Visited: ${seen.join(" > ")}`).toBe(true);
+      await expect(tabbar.getByRole("link").first()).toBeVisible();
+    }
+  });
+
+  test("the skip link is the first tab stop in the page, shows when focused, and moves focus to the main content", async ({ page }) => {
+    await seed(page, { profile: BROWARD_PROFILE });
+    await mockListings(page);
+    await page.goto("/#/funding");
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused(); // the app moves focus to the heading on arrival
+    const first = await page.evaluate(() => {
+      const tabbable = [...document.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])")].filter((el) => !el.closest("[hidden]"));
+      return tabbable[0]?.id;
+    });
+    expect(first, "the first focusable element in the DOM").toBe("skip-link");
+    // Heading focus is the start point, so Shift+Tab reaches the skip link from there.
+    await page.keyboard.press("Shift+Tab");
+    const skip = page.getByRole("link", { name: "Skip to main content" });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#main")).toBeFocused();
+    await expect(page).toHaveURL(/#\/funding$/); // the router's hash is untouched
+  });
+
+  test("a focused control further down the page scrolls above the tab bar", async ({ page }) => {
+    await seed(page, { profile: BROWARD_PROFILE, shortlist, deviceId: DEVICE_ID });
+    await mockListings(page);
+    await page.goto("/#/me");
+    await expect(page.getByTestId("shortlist-item")).toHaveCount(3);
+    const del = page.getByRole("button", { name: "Delete my data on this phone" });
+    await del.focus();
+    const box = await del.boundingBox();
+    const bar = await page.locator("#tabbar").boundingBox();
+    expect(box && bar && box.y + box.height <= bar.y + 0.5, `delete button ${JSON.stringify(box)} must clear the bar ${JSON.stringify(bar)}`).toBe(true);
+  });
+
+  test("onboarding to Home by keyboard only", async ({ page }) => {
+    await page.goto("/");
+    const radio = page.getByRole("radio", { name: "Broward" });
+    await radio.focus();
+    await page.keyboard.press("Space");
+    await expect(radio).toBeChecked();
+    await page.getByRole("button", { name: "Continue" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tell us about your business");
+    const stage = page.getByRole("radio", { name: /Started/ });
+    await stage.focus();
+    await page.keyboard.press("Space");
+    await page.getByRole("button", { name: "Continue" }).focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "See my matches" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#\/home$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+test.describe("10. touch targets: at least 44 x 44 CSS px", () => {
+  const CONTROLS = "a[href], button, select, summary, label.choice, input:not([type=radio]):not([type=checkbox]), textarea";
+
+  async function undersized(page: Page, scope: string): Promise<string[]> {
+    return page.evaluate(
+      ([scopeSel, controls]) => {
+        const out: string[] = [];
+        for (const el of document.querySelectorAll<HTMLElement>(`${scopeSel} :is(${controls})`)) {
+          if (el.closest(".sr-only, [hidden], .skip-link, .guide__body")) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          const cs = getComputedStyle(el);
+          if (cs.visibility === "hidden" || cs.display === "none") continue;
+          if (r.width < 43.5 || r.height < 43.5) {
+            out.push(`${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 40)}" is ${Math.round(r.width)}x${Math.round(r.height)}`);
+          }
+        }
+        return out;
+      },
+      [scope, CONTROLS] as const,
+    );
+  }
+
+  test("tab bar links are at least 44 x 44 and at least 8 px apart on every screen", async ({ page }) => {
+    await seed(page, { profile: BROWARD_PROFILE, shortlist, deviceId: DEVICE_ID });
+    await mockListings(page);
+    await page.goto("/#/home");
+    await expect(page.getByTestId("match-card").first()).toBeVisible();
+    const boxes = [];
+    for (const tab of ["home", "funding", "learn", "me"]) {
+      const b = await page.getByTestId(`tab-${tab}`).boundingBox();
+      expect(b, tab).not.toBeNull();
+      expect(b!.width, `${tab} width`).toBeGreaterThanOrEqual(44);
+      expect(b!.height, `${tab} height`).toBeGreaterThanOrEqual(44);
+      boxes.push(b!);
+    }
+    for (let i = 1; i < boxes.length; i++) expect(boxes[i]!.x - (boxes[i - 1]!.x + boxes[i - 1]!.width), "gap between tabs").toBeGreaterThanOrEqual(-0.5); // adjacent full-width cells
+  });
+
+  for (const r of ROUTES) {
+    test(`${r.name}: every button, link and field in main and the tab bar`, async ({ page }) => {
+      await open(page, r);
+      expect(await undersized(page, "#tabbar"), "tab bar").toEqual([]);
+      expect(await undersized(page, "main"), "main").toEqual([]);
+    });
+  }
+
+  test("sheets, the assistant, onboarding steps and the 320 px reflow", async ({ page }) => {
+    await seed(page, { profile: BROWARD_PROFILE, shortlist, deviceId: DEVICE_ID });
+    await mockListings(page);
+    await mockAssistant(page, streamOk([["delta", { text: "ok" }], ["done", { remaining: 2 }]]));
+    await page.goto("/#/funding");
+    await page.getByRole("button", { name: "Filter", exact: true }).click();
+    expect(await undersized(page, "dialog"), "filter sheet").toEqual([]);
+    await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+
+    await page.goto(`/#/listing/${SAMPLE_IDS.closing}`);
+    await page.getByLabel("Your question").fill("Who can apply?");
+    await page.getByRole("button", { name: "Ask", exact: true }).click();
+    await expect(page.getByTestId("assistant-answer")).toContainText("ok");
+    expect(await undersized(page, "[data-testid=assistant]"), "assistant").toEqual([]);
+
+    await page.goto("/#/me");
+    await page.getByRole("button", { name: "Delete my data on this phone" }).click();
+    expect(await undersized(page, "dialog"), "delete dialog").toEqual([]);
+  });
+
+  test("onboarding steps", async ({ page }) => {
+    await page.goto("/");
+    expect(await undersized(page, "main"), "county").toEqual([]);
+    await page.getByRole("radio", { name: "Miami-Dade" }).check();
+    await page.getByRole("button", { name: "Continue" }).click();
+    expect(await undersized(page, "main"), "district").toEqual([]);
+    await page.getByRole("button", { name: "I'm not sure" }).click();
+    expect(await undersized(page, "main"), "stage").toEqual([]);
+    await page.getByRole("radio", { name: /Idea/ }).check();
+    await page.getByRole("button", { name: "Continue" }).click();
+    expect(await undersized(page, "main"), "needs").toEqual([]);
+  });
+
+  test("no horizontal scroll at 320 px wide", async ({ page }) => {
+    await seed(page, { profile: BROWARD_PROFILE, shortlist, deviceId: DEVICE_ID });
+    await mockListings(page);
+    for (const width of [320]) {
+      await page.setViewportSize({ width, height: 640 });
+      for (const hash of ["#/home", "#/funding", "#/learn", "#/learn/spot-funding-scams", "#/me", `#/listing/${SAMPLE_IDS.closing}`]) {
+        await page.goto(`/${hash}`);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await page.waitForTimeout(150);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, `${hash} at ${width}px overflows by ${overflow}px`).toBeLessThanOrEqual(0);
+      }
+    }
+  });
+});

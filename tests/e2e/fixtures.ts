@@ -2,6 +2,7 @@
 // Nothing here calls real Claude or GitHub. /api/assistant is always mocked with page.route().
 import { test as base, expect } from "@playwright/test";
 import type { Page, Route } from "@playwright/test";
+import type { AxeResults } from "axe-core";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 
@@ -31,7 +32,7 @@ export const DEVICE_ID = "3f2b8c1e-7a4d-4e6f-9b1a-0c5d2e8f7a61";
 
 // ---- the guard: zero CSP violations and zero console errors in every test ----
 type Guard = { allowConsole: (re: RegExp) => void; cspViolations: () => Promise<string[]>; consoleErrors: () => string[] };
-type Fixtures = { guard: Guard; makeAxeBuilder: () => AxeBuilder };
+type Fixtures = { guard: Guard; axe: () => Promise<AxeResults> };
 
 // Browsers log a "Failed to load resource" console error for any 4xx or 5xx, including the error
 // responses we mock on purpose. Those are expected for /api/assistant only. Everything else counts.
@@ -54,7 +55,7 @@ export const test = base.extend<Fixtures>({
         const text = msg.text();
         const url = msg.location().url;
         if (EXPECTED_API_NOISE.test(text) && url.includes("/api/assistant")) return;
-        if (allow.some((re) => re.test(text))) return;
+        if (allow.some((re) => re.test(`${text} (${url})`))) return;
         errors.push(`${text} (${url})`);
       });
       page.on("pageerror", (err) => errors.push(`pageerror: ${err.message}`));
@@ -71,8 +72,14 @@ export const test = base.extend<Fixtures>({
     },
     { auto: true },
   ],
-  makeAxeBuilder: async ({ page }, use) => {
-    await use(() => new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]));
+  // axe with FANM's tags. It waits for CSS animations to finish first, because a half-faded view
+  // gives axe wrong colours (a false color-contrast report), not a real problem.
+  axe: async ({ page }, use) => {
+    await use(async () => {
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      return new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    });
   },
 });
 
