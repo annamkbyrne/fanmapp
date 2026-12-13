@@ -13,6 +13,7 @@ import { buildTabbar, updateTabbar } from "./tabbar.ts";
 import { buildTopbar, updateTopbar } from "./topbar.ts";
 import { viewFunding, resetFundingFilters } from "./view-funding.ts";
 import { viewPrograms, resetProgramFilters } from "./view-programs.ts";
+import { viewMentor, viewMentors, viewPod, viewPods, viewVillage, resetVillageFilters } from "./view-village.ts";
 import { viewHome } from "./view-home.ts";
 import { viewGuide, viewLearn } from "./view-learn.ts";
 import { viewListing } from "./view-listing.ts";
@@ -56,6 +57,11 @@ const VIEWS: Record<string, View> = {
   home: viewHome,
   funding: viewFunding,
   programs: viewPrograms,
+  village: viewVillage,
+  mentors: viewMentors,
+  mentor: viewMentor,
+  pods: viewPods,
+  pod: viewPod,
   learn: viewLearn,
   guide: viewGuide,
   me: viewMe,
@@ -157,6 +163,7 @@ function route_(): void {
   forgetBanners();
   if (resolved.name !== "funding" && resolved.name !== "listing") resetFundingFilters();
   if (resolved.name !== "programs" && resolved.name !== "listing") resetProgramFilters();
+  if (!["village", "mentors", "mentor", "pods", "pod"].includes(resolved.name)) resetVillageFilters();
 
   currentHash = canonical;
   currentRoute = resolved;

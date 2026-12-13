@@ -9,7 +9,7 @@ type Item = { key: string; href: string; external?: boolean; soon?: boolean };
 export const MENU_ITEMS: readonly Item[] = [
   { key: "menu.scorecard", href: "#/scorecard" },
   { key: "menu.learn", href: "#/learn" },
-  { key: "menu.hub", href: "", soon: true },
+  { key: "menu.village", href: "#/village" },
   { key: "menu.how", href: `${WEBSITE}#how`, external: true },
   { key: "menu.pricing", href: "#/plan" },
   { key: "menu.faq", href: `${WEBSITE}#faq`, external: true },

@@ -1,6 +1,8 @@
 // Device-only data (ADR 1). All reads are validated, so corrupt or hand-edited JSON can never crash the app.
 // If storage throws (private mode, full, blocked), the value is kept in memory for this session.
-import { DEVICE_ID_KEY, INSTALL_DISMISSED_AT_KEY, PROFILE_KEY, SCORECARD_KEY, SHORTLIST_KEY } from "../shared/types.ts";
+import { DEVICE_ID_KEY, INSTALL_DISMISSED_AT_KEY, PROFILE_KEY, SCORECARD_KEY, SHORTLIST_KEY, VILLAGE_KEY } from "../shared/types.ts";
+import { parseVillage } from "./village.ts";
+import type { VillageState } from "./village.ts";
 import { parseScorecard } from "./scorecard.ts";
 import type { SavedScorecard } from "./scorecard.ts";
 import type { County, Need, Profile, ShortlistItem, Stage } from "../shared/types.ts";
@@ -132,14 +134,23 @@ export function createStore(storage: KV | null, uuid: () => string) {
       if (ok) emit();
       return ok;
     },
+    readVillage(): VillageState {
+      return parseVillage(read(VILLAGE_KEY));
+    },
+    writeVillage(v: VillageState): boolean {
+      const ok = write(VILLAGE_KEY, parseVillage(v));
+      emit();
+      return ok;
+    },
     hasAnyData(): boolean {
-      return this.readProfile() !== null || this.readShortlist().length > 0 || this.readScorecard() !== null;
+      return this.readProfile() !== null || this.readShortlist().length > 0 || this.readScorecard() !== null || this.readVillage().intros.length > 0 || this.readVillage().pods.length > 0;
     },
     /** "Delete my data on this phone". The device ID stays so the free monthly count can't be reset (OQ5). */
     clearMyData(): void {
       remove(PROFILE_KEY);
       remove(SHORTLIST_KEY);
       remove(SCORECARD_KEY);
+      remove(VILLAGE_KEY);
       remove(INSTALL_DISMISSED_AT_KEY);
       emit();
     },

@@ -47,7 +47,7 @@ describe("storage keys", () => {
     expect(DEVICE_ID_KEY).toBe("fanm.deviceId.v1");
     expect(INSTALL_DISMISSED_AT_KEY).toBe("fanm.installDismissedAt.v1");
     expect(Object.values(STORAGE_KEYS).sort()).toEqual(
-      ["fanm.deviceId.v1", "fanm.installDismissedAt.v1", "fanm.profile.v1", "fanm.scorecard.v1", "fanm.shortlist.v1"],
+      ["fanm.deviceId.v1", "fanm.installDismissedAt.v1", "fanm.profile.v1", "fanm.scorecard.v1", "fanm.shortlist.v1", "fanm.village.v1"],
     );
   });
 });

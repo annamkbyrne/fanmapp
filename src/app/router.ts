@@ -4,6 +4,11 @@ export type Route =
   | { name: "home" }
   | { name: "funding" }
   | { name: "programs" }
+  | { name: "village" }
+  | { name: "mentors" }
+  | { name: "mentor"; id: string }
+  | { name: "pods" }
+  | { name: "pod"; id: string }
   | { name: "learn" }
   | { name: "guide"; slug: string }
   | { name: "me" }
@@ -48,6 +53,13 @@ export function parseHash(hash: string): Route {
       return arg ? { name: "guide", slug: arg } : { name: "unknown" };
     case "listing":
       return arg ? { name: "listing", id: arg } : { name: "unknown" };
+    case "village":
+      if (second === undefined) return { name: "village" };
+      return second === "mentors" ? { name: "mentors" } : second === "pods" ? { name: "pods" } : { name: "unknown" };
+    case "mentor":
+      return arg ? { name: "mentor", id: arg } : { name: "unknown" };
+    case "pod":
+      return arg ? { name: "pod", id: arg } : { name: "unknown" };
     case "agents":
       if (second === undefined) return { name: "agents" };
       return arg ? { name: "agent", id: arg } : { name: "unknown" };
@@ -66,6 +78,14 @@ export function routeHash(r: Route): string {
       return `#/agents/${encodeURIComponent(r.id)}`;
     case "programs":
       return "#/funding/all";
+    case "mentors":
+      return "#/village/mentors";
+    case "pods":
+      return "#/village/pods";
+    case "mentor":
+      return `#/mentor/${encodeURIComponent(r.id)}`;
+    case "pod":
+      return `#/pod/${encodeURIComponent(r.id)}`;
     case "unknown":
       return "#/home";
     default:
@@ -114,6 +134,12 @@ export function backLabelKey(prev: Route | null, fallback: string): string {
       return "nav.back.funding";
     case "programs":
       return "nav.back.programs";
+    case "village":
+      return "nav.back.village";
+    case "mentors":
+      return "nav.back.mentors";
+    case "pods":
+      return "nav.back.pods";
     case "me":
       return "nav.back.me";
     case "learn":

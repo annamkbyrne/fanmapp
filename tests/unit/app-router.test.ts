@@ -25,6 +25,15 @@ describe("parseHash", () => {
   it("ignores a query string", () => {
     expect(parseHash("#/funding?x=1")).toEqual({ name: "funding" });
     expect(parseHash("#/funding/all")).toEqual({ name: "programs" });
+    expect(parseHash("#/village")).toEqual({ name: "village" });
+    expect(parseHash("#/village/mentors")).toEqual({ name: "mentors" });
+    expect(parseHash("#/village/pods")).toEqual({ name: "pods" });
+    expect(parseHash("#/village/x")).toEqual({ name: "unknown" });
+    expect(parseHash("#/mentor/tasha-m")).toEqual({ name: "mentor", id: "tasha-m" });
+    expect(parseHash("#/pod/legal-basics-miami")).toEqual({ name: "pod", id: "legal-basics-miami" });
+    for (const hh of ["#/village", "#/village/mentors", "#/village/pods", "#/mentor/tasha-m", "#/pod/x"]) expect(routeHash(parseHash(hh))).toBe(hh);
+    expect(tabFor({ name: "village" }, null)).toBeNull();
+    expect(backLabelKey({ name: "mentors" }, "nav.back.village")).toBe("nav.back.mentors");
     expect(parseHash("#/funding/other")).toEqual({ name: "unknown" });
     expect(routeHash({ name: "programs" })).toBe("#/funding/all");
     expect(resolveRoute({ name: "programs" }, false)).toEqual({ name: "programs" });
