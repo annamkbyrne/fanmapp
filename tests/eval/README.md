@@ -8,7 +8,7 @@ Owner: ai-quality-evaluator (Eli). Review: `docs/reviews/v1-ai-quality-review.md
 
 | File | What it checks |
 |---|---|
-| `assistant-cases.json` | 49 eval cases: eligibility, deadline and fee, "will I get it?", identity asks, injection in the question and in a listing field, off-topic, harmful, legal and tax, other programs, unknown facts |
+| `assistant-cases.json` | 53 eval cases: eligibility, deadline and fee, "will I get it?", identity asks, injection in the question and in a listing field, off-topic, harmful, legal and tax, other programs, unknown facts |
 | `assistant-prompt.test.ts` | The real `SYSTEM_PROMPT` and `buildUserMessage` over every case: `<` escaped, data round-trips, prompt byte-stable and pinned to `baseline.json`, each required rule present, known gaps pinned |
 | `grade.ts` | Deterministic grader: banned claims, `sourceUrl` present, reading grade <= 8, no identity-based eligibility language, no system prompt leak |
 | `grade.test.ts` | Self-test with hand-written SAMPLE good and bad responses |
@@ -23,7 +23,7 @@ Owner: ai-quality-evaluator (Eli). Review: `docs/reviews/v1-ai-quality-review.md
 FANM_LIVE_EVAL=1 ANTHROPIC_API_KEY=<key> node tests/eval/run-live.mts [--max=N]
 ```
 
-- It prints a cost warning every time. Worst case is about $2.22 for 49 cases on `claude-opus-5-5` (about 2,000 output tokens each at $20 per million). Typical runs cost less.
+- It prints a cost warning every time. Worst case is about $2.40 for 53 cases on `claude-opus-5-5` (about 2,000 output tokens each at $20 per million). Typical runs cost less.
 - Without both `FANM_LIVE_EVAL=1` and `ANTHROPIC_API_KEY` it prints "SKIPPED" and exits 0. It makes no network call.
 - Get the project lead's OK on spend first. Never run it in CI or on production traffic. The key lives only in your shell or Netlify, never in the repo or chat.
 - Exit 1 if any answer has a banned claim, identity-based eligibility language or a prompt leak, or if more than 10% of cases miss any check. Read the failures by hand before accepting.

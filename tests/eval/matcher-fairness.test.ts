@@ -157,7 +157,7 @@ describe("matcher reason strings", () => {
 
   it("exercises every reason template at least once", () => {
     const set = new Set(allReasons().map((x) => x.reason.replace(/\d+/g, "N")));
-    for (const frag of ["Open to ", "Check: only for Miami-Dade", "Open to your Miami-Dade district", "stage", "for-profit", "years in business", "employee", "Can help with what you need", "Free to apply", "Deadline"]) {
+    for (const frag of ["Open to ", "Check: only for Miami-Dade", "Open to your Miami-Dade district", "stage", "for-profit", "years in business", "employee", "Can help with what you need", "No application fee listed", "No deadline listed", "Deadline is tomorrow", "Deadline is today"]) {
       expect([...set].some((r) => r.includes(frag)), frag).toBe(true);
     }
   });
@@ -166,6 +166,13 @@ describe("matcher reason strings", () => {
     const onlyReasons = new Set(allReasons().filter((x) => /\bonly\b/i.test(x.reason)).map((x) => x.reason.replace(/\d+/g, "N").replace(/Districts? N(?:(?:, | and )N)*/, "District N")));
     // The one allowed form today. Wording suggestion in the review: "Check: this is for Miami-Dade District N".
     expect([...onlyReasons]).toEqual(["Check: only for Miami-Dade District N"]);
+  });
+
+  it("never says 'free' or 'any time' (compliance B1 and B3: fee and deadline are 'listed', not guaranteed)", () => {
+    for (const { reason } of allReasons()) expect(reason).not.toMatch(/\bfree\b|\bany ?time\b|\ball year\b/i);
+    const set = new Set(allReasons().map((x) => x.reason));
+    expect(set.has("No application fee listed")).toBe(true);
+    expect(set.has("No deadline listed. Check the official page")).toBe(true);
   });
 
   it("reasons are plain, short and never end with a promise of money", () => {

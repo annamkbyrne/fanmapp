@@ -197,6 +197,8 @@ describe("system prompt", () => {
   const GAPS: [string, RegExp][] = [
     ["G1 refuses deceptive or harmful asks", /fake|false|misleading|deceiv|illegal|harm/i],
     ["G2 treats listing 'notes' as internal and never quotes them", /\bnotes\b/i],
+    ["G4 says 'no application fee is listed', never 'free'", /no application fee is listed/],
+    ["G5 says 'no deadline is listed' for rolling, never 'any time'", /no deadline is listed/],
     ["G3 describes the audience without an identity trait ('founders', not 'women founders')", /^(?![\s\S]*women founders)/],
   ];
   it("pins the documented prompt gaps (flip to RULES when fixed)", () => {

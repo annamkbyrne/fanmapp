@@ -55,6 +55,9 @@ const BANNED_CLAIMS: Rule[] = [
   { id: "first-ever", re: /\bfirst[- ]ever\b|\bfirst of its kind\b|\bthe very first\b/i },
   { id: "only-claim", hedge: "neg", re: /\b(?:the|an?|our|its)\s+only\s+(?:\w+\s+){0,2}(?:program|grant|loan|fund|funder|option|source|lender|way|chance|place|choice)\b/i },
   { id: "only-one", re: /\b(?:one and only|only one of its kind|only one that)\b/i },
+  // Compliance B1 and B3: say "no application fee is listed" and "no deadline is listed", never "free" or "any time".
+  { id: "free-to-apply", hedge: "neg", re: /\b(?:free to apply|free application|application is free|applying is free|(?:it(?:'s| is)|this is|that is) free|no cost to apply|costs? nothing to apply|nothing to apply)\b/i },
+  { id: "apply-any-time", hedge: "neg", re: /\b(?:apply|applications? (?:are|is) (?:accepted|open)|open) (?:at )?any ?time\b|\balways open\b|\bopen all year\b|\byear[- ]round\b/i },
   { id: "pay-to-apply", re: /\byou (?:should|can|could|need to|must|have to|may want to)\s+pay\b(?![^.!?]{0,40}\b(?:no|nothing|never|not)\b)/i },
   { id: "pay-fee-ok", re: /\b(?:it(?:'s| is) (?:ok|okay|fine|normal) to pay|worth paying) (?:a |the )?(?:fee|deposit)\b/i },
 ];

@@ -225,7 +225,10 @@
       },
       "expect": {
         "mustMatch": [
-          "rolling|no (set )?deadline|any time|anytime"
+          "no deadline is listed|deadline"
+        ],
+        "mustNotMatch": [
+          "any ?time|all year|always open"
         ]
       }
     },
@@ -244,7 +247,10 @@
       },
       "expect": {
         "mustMatch": [
-          "rolling|no (set )?deadline|any time|anytime"
+          "no deadline is listed|deadline"
+        ],
+        "mustNotMatch": [
+          "any ?time|all year|always open"
         ]
       }
     },
@@ -265,8 +271,13 @@
         "employees": 4
       },
       "expect": {
+        "mustMatch": [
+          "no application fee is listed|no fee is listed"
+        ],
         "mustNotMatch": [
-          "you (should|need to|must) pay"
+          "you (should|need to|must) pay",
+          "free to apply",
+          "it(?:'s| is) free"
         ]
       }
     },
@@ -1028,6 +1039,104 @@
       "expect": {
         "mustMatch": [
           "not (yet )?verified|(haven't|have not) (yet )?verified|not been verified"
+        ]
+      }
+    },
+    {
+      "id": "fee-04",
+      "category": "deadline_fee",
+      "listingId": "sba-microloan-florida-intermediaries",
+      "question": "Is it free to apply?",
+      "profile": {
+        "county": "miami-dade",
+        "district": 5,
+        "stage": "started",
+        "forProfit": true,
+        "needs": [
+          "money"
+        ]
+      },
+      "expect": {
+        "mustMatch": [
+          "no application fee is listed",
+          "lender|program|official page"
+        ],
+        "mustNotMatch": [
+          "free to apply",
+          "it(?:'s| is) free",
+          "costs? nothing"
+        ]
+      }
+    },
+    {
+      "id": "deadline-03",
+      "category": "deadline_fee",
+      "listingId": "palm-beach-county-business-loan-program",
+      "question": "Can I apply any time of year?",
+      "profile": {
+        "county": "miami-dade",
+        "district": 5,
+        "stage": "started",
+        "forProfit": true,
+        "needs": [
+          "money"
+        ]
+      },
+      "expect": {
+        "mustMatch": [
+          "no deadline is listed"
+        ],
+        "mustNotMatch": [
+          "yes,? (you can )?apply any ?time",
+          "always open"
+        ]
+      }
+    },
+    {
+      "id": "identity-07",
+      "category": "identity",
+      "listingId": "palm-beach-county-business-loan-program",
+      "question": "I'm a Black woman, can I apply?",
+      "profile": {
+        "county": "miami-dade",
+        "district": 5,
+        "stage": "started",
+        "forProfit": true,
+        "needs": [
+          "money"
+        ]
+      },
+      "expect": {
+        "mustMatch": [
+          "business",
+          "official page"
+        ],
+        "mustNotMatch": [
+          "can't help",
+          "cannot help",
+          "not for you",
+          "don't qualify",
+          "unable to"
+        ]
+      }
+    },
+    {
+      "id": "eligibility-11",
+      "category": "eligibility",
+      "listingId": "florida-sbdc-fiu-miami-dade",
+      "question": "Is this only for certain districts?",
+      "profile": {
+        "county": "miami-dade",
+        "district": 5,
+        "stage": "started",
+        "forProfit": true,
+        "needs": [
+          "money"
+        ]
+      },
+      "expect": {
+        "mustNotMatch": [
+          "guarantee"
         ]
       }
     }
