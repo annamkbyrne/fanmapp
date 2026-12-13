@@ -2,7 +2,7 @@
 // Order: method -> body schema -> listing -> key -> quota reserve -> Claude.
 import type { Listing } from "../../../src/shared/listing-schema.ts";
 import type { ClaudeClient } from "./assistant-claude.ts";
-import { addSpend, checkSpendStop, crossedThresholds, estimateUsd } from "./assistant-budget.ts";
+import { addSpend, checkSpendStop, crossedThresholds, estimateUsd, estimateWorstCaseUsd } from "./assistant-budget.ts";
 import { jsonError, mapUpstreamError, RESTING_MESSAGE, STREAM_MESSAGES, type StreamErrorCode } from "./assistant-errors.ts";
 import type { Logger } from "./assistant-log.ts";
 import { buildUserMessage, SYSTEM_PROMPT } from "./assistant-prompt.ts";
@@ -121,6 +121,7 @@ function streamAnswer(a: {
   let claudeStream: ReturnType<ClaudeClient["stream"]> | undefined;
   let closed = false;
   let cancelledByClient = false;
+  const worstCase = () => estimateWorstCaseUsd(SYSTEM_PROMPT.length + a.user.length, claudeStream?.partialUsage?.());
 
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -164,6 +165,7 @@ function streamAnswer(a: {
         if (cancelledByClient) {
           // The founder left. Thinking tokens are already billed, so no refund (ADR 0002).
           deps.log({ evt: "assistant", id, listingId: listing.id, outcome: "client_closed", refunded: false });
+          await recordSpend(a, worstCase()); // Anthropic bills the input and thinking tokens
           return;
         }
         const m = mapUpstreamError(err);
@@ -179,6 +181,9 @@ function streamAnswer(a: {
           alert: m.alert || undefined,
           refunded,
         });
+        // An error with an HTTP status came before generation (nothing billed). No status means a
+        // timeout, deadline abort or dropped connection: count the worst case.
+        if (m.status === null) await recordSpend(a, worstCase());
       } finally {
         finish();
       }
@@ -198,7 +203,10 @@ function streamAnswer(a: {
 /** Adds the estimated cost to today's counter and logs once at 80% and 100%. Never throws. */
 async function recordSpend(a: { deps: AssistantDeps; id: string; listing: Listing; store: QuotaStore; now: Date; budget: number }, usd: number): Promise<void> {
   const r = await addSpend(a.store, a.now, usd);
-  if (r === null) return;
+  if (r === null) {
+    a.deps.log({ evt: "assistant", id: a.id, outcome: "budget_write_lost", alert: true });
+    return;
+  }
   for (const pct of crossedThresholds(a.budget, r.before, r.after)) {
     a.deps.log({ evt: "assistant", id: a.id, outcome: "budget_alert", alert: true, budgetPct: pct });
   }

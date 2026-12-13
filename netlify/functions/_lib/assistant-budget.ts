@@ -1,12 +1,17 @@
 // App-level spend stop (ADR 0002, "Spend stop"): kill switch + daily USD budget in the
 // assistant-quota store, key `budget/<yyyy-mm-dd>` (UTC), value { usd }.
-import type { FinalInfo } from "./assistant-claude.ts";
+import { MAX_TOKENS, type FinalInfo } from "./assistant-claude.ts";
 import type { QuotaStore } from "./assistant-quota.ts";
 
 // USD per million tokens. List prices checked 2026-12-13 (claude-opus-5-5, and the higher
 // fallback rates so we over-count rather than under-count). Update if prices change.
 export const PRICE_OPUS_5_5 = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 };
-export const PRICE_FALLBACK = { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 };
+// R4: the SDK types only say "default" is the requested model's "server-defined default fallback
+// configuration" (node_modules/@anthropic-ai/sdk resources/beta/messages/messages.d.ts, BetaFallbacksParam),
+// and nothing in knowledge/ lists the models. UNVERIFIED, so this is deliberately the highest list price in
+// the claude-api skill's model table (Fable 5 / 5.1 and Mythos 5.1 at $10 / $50), with cache read at 0.1x
+// and cache write at 1.25x of input. Over-counting is safe; lower it only after checking the live docs.
+export const PRICE_FALLBACK = { input: 10, output: 50, cacheRead: 1, cacheWrite: 12.5 };
 export const DEFAULT_DAILY_BUDGET_USD = 20;
 const MAX_ATTEMPTS = 3;
 
@@ -63,6 +68,17 @@ export async function addSpend(store: QuotaStore, now: Date, usd: number): Promi
     // best effort
   }
   return null;
+}
+
+/**
+ * R1: worst-case cost of a call that was cancelled, timed out or aborted. Anthropic still bills those.
+ * Input comes from the request (about 3 characters per token) unless the stream already reported it;
+ * output is the full max_tokens unless the stream reported it. Opus 5.5 list prices.
+ */
+export function estimateWorstCaseUsd(requestChars: number, partial?: { inputTokens?: number; outputTokens?: number } | null): number {
+  const input = partial?.inputTokens ?? Math.ceil(requestChars / 3);
+  const output = partial?.outputTokens ?? MAX_TOKENS;
+  return (input * PRICE_OPUS_5_5.input + output * PRICE_OPUS_5_5.output) / 1_000_000;
 }
 
 /** Which alert thresholds (80, 100) did this increment cross? */

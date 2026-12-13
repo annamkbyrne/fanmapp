@@ -80,6 +80,29 @@ describe("real SDK with a fake fetch", () => {
   });
 });
 
+describe("SDK log level (R2)", () => {
+  test("ANTHROPIC_LOG=debug never writes the question or system prompt to the logs", async () => {
+    const saved = process.env["ANTHROPIC_LOG"];
+    process.env["ANTHROPIC_LOG"] = "debug";
+    const out: string[] = [];
+    const orig = { log: console.log, info: console.info, debug: console.debug, warn: console.warn, error: console.error };
+    for (const k of Object.keys(orig) as (keyof typeof orig)[]) console[k] = (...a: unknown[]) => void out.push(a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" "));
+    try {
+      const fake = (async () => streamResponse("end_turn", ["ok"])) as unknown as typeof fetch;
+      const client = createClaudeClient({ apiKey: "sk-ant-test-not-real", fetch: fake });
+      await collect(client.stream({ system: "SYSTEM-MARKER-XYZ", user: "my zebra-striped secret question" }, new AbortController().signal));
+    } finally {
+      Object.assign(console, orig);
+      if (saved === undefined) delete process.env["ANTHROPIC_LOG"];
+      else process.env["ANTHROPIC_LOG"] = saved;
+    }
+    const all = out.join("\n");
+    expect(all).not.toContain("zebra");
+    expect(all).not.toContain("SYSTEM-MARKER");
+    expect(all).not.toContain("sk-ant-test-not-real");
+  });
+});
+
 describe("mapUpstreamError", () => {
   test.each([
     [429, "busy", false],

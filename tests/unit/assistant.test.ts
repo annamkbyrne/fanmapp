@@ -375,7 +375,7 @@ describe("spend stop", () => {
     const { estimateUsd } = await import("../../netlify/functions/_lib/assistant-budget.ts");
     const usage = { inputTokens: 1000, outputTokens: 1000, cacheReadTokens: 1000, cacheWriteTokens: 1000 };
     expect(estimateUsd({ usage, fallbackUsed: false })).toBeCloseTo((4 + 20 + 0.2 + 5) / 1000, 10);
-    expect(estimateUsd({ usage, fallbackUsed: true })).toBeCloseTo((5 + 25 + 0.5 + 6.25) / 1000, 10);
+    expect(estimateUsd({ usage, fallbackUsed: true })).toBeCloseTo((10 + 50 + 1 + 12.5) / 1000, 10);
   });
   test("alerts once at 80% and once at 100%", async () => {
     env.dailyBudgetUsd = "0.001"; // one call costs 0.0008 (80%); two cost 0.0016
@@ -386,10 +386,11 @@ describe("spend stop", () => {
     expect(logs.filter((l) => l.alert && l.budgetPct === 100)).toHaveLength(1);
     expect(logs.filter((l) => l.budgetPct === 80)).toHaveLength(1);
   });
-  test("a lost budget write never breaks the answer", async () => {
+  test("a lost budget write never breaks the answer, and is logged with an alert", async () => {
     store.createUsd = async () => false;
     const res = await handleAssistant(post(goodBody()), deps());
     expect((await readSse(res)).at(-1)!.event).toBe("done");
+    expect(logs.filter((l) => l.outcome === "budget_write_lost" && l.alert === true)).toHaveLength(1);
   });
 });
 
@@ -418,6 +419,100 @@ describe("client cancel", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(store.count(await keyNow())).toBe(1); // still counted
     expect(logs.at(-1)).toMatchObject({ outcome: "client_closed", refunded: false });
+  });
+});
+
+// ---- aborted calls still count against the budget (R1) -----------------------
+describe("aborted calls are billed to the budget", () => {
+  const day = () => `budget/${nowValue.toISOString().slice(0, 10)}`;
+  /** A call that hangs until aborted, then fails like the SDK does. */
+  function hangingClaude(partial?: { inputTokens?: number; outputTokens?: number }): AssistantDeps["createClaude"] {
+    return () => {
+      let release!: () => void;
+      const gate = new Promise<void>((r) => (release = r));
+      return {
+        stream: () => ({
+          text: (async function* () {
+            await gate;
+            throw new Error("aborted");
+            yield "";
+          })(),
+          final: async () => okInfo(),
+          abort: () => release(),
+          partialUsage: () => partial ?? {},
+        }),
+      };
+    };
+  }
+  async function cancelledCall(deviceId: string, createClaude = hangingClaude()) {
+    const res = await handleAssistant(post({ ...goodBody(), deviceId }), { ...deps(), createClaude });
+    await res.body!.getReader().cancel();
+    await new Promise((r) => setTimeout(r, 10));
+  }
+  const uuid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
+
+  test("a cancel before the first delta adds a worst-case estimate (about $0.05, from constants)", async () => {
+    await cancelledCall(DEVICE);
+    const { estimateWorstCaseUsd } = await import("../../netlify/functions/_lib/assistant-budget.ts");
+    const usd = store.usd.get(day())!.usd;
+    expect(usd).toBeGreaterThan(2048 * 20 / 1e6); // at least the full max_tokens of output
+    expect(usd).toBeLessThan(0.08);
+    expect(estimateWorstCaseUsd(0)).toBeCloseTo((2048 * 20) / 1e6, 10);
+    expect(logs.at(-1)).toMatchObject({ outcome: "client_closed", refunded: false });
+  });
+
+  test("partial usage, when the stream reported it, replaces the estimate", async () => {
+    await cancelledCall(DEVICE, hangingClaude({ inputTokens: 1000, outputTokens: 50 }));
+    expect(store.usd.get(day())!.usd).toBeCloseTo((1000 * 4 + 50 * 20) / 1e6, 10);
+  });
+
+  test("an error with no HTTP status (timeout, deadline, dropped connection) is counted; the quota is refunded", async () => {
+    script = { chunks: ["x"], error: new Error("timed out"), failBefore: 0 };
+    await (await handleAssistant(post(goodBody()), deps())).text();
+    expect(store.usd.get(day())!.usd).toBeGreaterThan(0.04);
+    expect(store.count(await keyNow())).toBe(0);
+  });
+
+  test("an error with an HTTP status (nothing was generated) is not counted", async () => {
+    script = { chunks: ["x"], error: upstreamError(529), failBefore: 0 };
+    await (await handleAssistant(post(goodBody()), deps())).text();
+    expect(store.usd.get(day())).toBeUndefined();
+  });
+
+  test("the 50 s deadline abort is counted", async () => {
+    const { vi } = await import("vitest");
+    vi.useFakeTimers();
+    try {
+      const d: AssistantDeps = {
+        ...deps(),
+        createClaude: () => ({
+          stream: (_input, signal) => ({
+            text: (async function* () {
+              await new Promise((_r, rej) => signal.addEventListener("abort", () => rej(new Error("aborted"))));
+              yield "";
+            })(),
+            final: async () => okInfo(),
+            abort() {},
+          }),
+        }),
+      };
+      const res = await handleAssistant(post(goodBody()), d);
+      const text = res.text();
+      await vi.advanceTimersByTimeAsync(51_000);
+      expect(await text).toContain('"code":"unavailable"');
+      expect(store.usd.get(day())!.usd).toBeGreaterThan(0.04);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("repeated cancelled calls with fresh device IDs trip the budget", async () => {
+    env.dailyBudgetUsd = "0.4";
+    for (let i = 1; i <= 10; i++) await cancelledCall(uuid(i));
+    const res = await handleAssistant(post({ ...goodBody(), deviceId: uuid(99) }), deps());
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ code: "unavailable", message: "The assistant is resting for today. Try again tomorrow." });
+    expect(logs.some((l) => l.budgetPct === 100 && l.alert)).toBe(true);
   });
 });
 

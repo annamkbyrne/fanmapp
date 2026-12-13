@@ -23,6 +23,8 @@ export interface ClaudeStream {
   /** Call after `text` is exhausted. */
   final(): Promise<FinalInfo>;
   abort(): void;
+  /** Token counts the stream has reported so far (for an aborted call). Fields are absent if not seen. */
+  partialUsage?(): { inputTokens?: number; outputTokens?: number };
 }
 
 export interface ClaudeClient {
@@ -34,6 +36,7 @@ export function createClaudeClient(opts: { apiKey: string; fetch?: typeof fetch 
     apiKey: opts.apiKey,
     fetch: opts.fetch,
     timeout: REQUEST_TIMEOUT_MS,
+    logLevel: "warn", // overrides ANTHROPIC_LOG: debug logging would write founders' questions to the logs
     maxRetries: 1,
   });
   return {
@@ -51,8 +54,11 @@ export function createClaudeClient(opts: { apiKey: string; fetch?: typeof fetch 
         },
         { signal },
       );
+      const partial: { inputTokens?: number; outputTokens?: number } = {};
       async function* text(): AsyncGenerator<string> {
         for await (const ev of s) {
+          if (ev.type === "message_start") partial.inputTokens = ev.message.usage.input_tokens;
+          if (ev.type === "message_delta" && typeof ev.usage.output_tokens === "number") partial.outputTokens = ev.usage.output_tokens;
           if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") yield ev.delta.text;
         }
       }
@@ -73,6 +79,7 @@ export function createClaudeClient(opts: { apiKey: string; fetch?: typeof fetch 
           };
         },
         abort: () => s.abort(),
+        partialUsage: () => ({ ...partial }),
       };
     },
   };
