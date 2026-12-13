@@ -44,6 +44,12 @@ These follow ADR 2.
   - It fails closed, and alerts fire at 80% and 100%.
   - A cancelled or timed-out call is counted at a worst-case estimate.
 - **Kill switch:** `ASSISTANT_DISABLED=1`.
+- **Demo mode (for the class demo):**
+  - When there is no `ANTHROPIC_API_KEY`, or when `ASSISTANT_DEMO=1`, the helper streams scripted SAMPLE answers built from the listing's facts.
+  - Each answer starts with "Sample answer. Demo mode, not AI."
+  - Demo mode makes no Claude call and uses no quota, Blobs or spend.
+  - The kill switch and the request checks still apply.
+  - Set `ASSISTANT_DEMO=0` to turn it off. With no key, the helper then shows "not configured".
 - **Logging:** the SDK log level is pinned to `warn`, and a test proves the question, prompt and key never reach the logs. A lost budget write logs an `alert`.
 - **Prompt rules:**
   - Business criteria only.
@@ -84,7 +90,7 @@ The test pages also use clearly labeled sample listings.
 
 | Suite | Result |
 |---|---|
-| Unit, content, config and eval (`npx vitest run`) | **538 / 538** in 25 files |
+| Unit, content, config and eval (`npx vitest run`) | **544 / 544** in 25 files |
 | AI eval, demo mode (`npm run eval:demo`) | **53 / 53** cases pass; **3 / 3** planted bad answers blocked (scripted SAMPLE answers, no model, no cost) |
 | Type check (`npx tsc --noEmit -p .`) | clean |
 | End-to-end (`npm run test:e2e`): journeys, assistant, offline, CSP and headers, axe in light, dark and reduced motion, touch targets, keyboard | **324 / 324** (108 tests × iPhone-sized, Pixel 7 and desktop, all on Chromium) |
@@ -121,11 +127,14 @@ No test calls the real Claude API. No test was skipped or weakened to get green.
 
 ## How to deploy
 
+**For the class demo:** do step 1 only. With no API key set, the AI helper runs in demo mode on its own, so it needs no key and costs nothing.
+
 1. Connect the repo to a Netlify site. The build command is `npm run build`, the publish directory is `public`, and Node 22 is set in `netlify.toml`.
 2. In Netlify, set these environment variables with the **Functions** scope only:
    - `ANTHROPIC_API_KEY` (required). Leave `ANTHROPIC_LOG` unset.
    - `ASSISTANT_DAILY_BUDGET_USD` (optional, default `20`).
    - `ASSISTANT_DISABLED` (optional; `1` turns the assistant off).
+   - `ASSISTANT_DEMO` (optional): `1` forces demo mode, and `0` turns it off. **Set it to `0` for a real launch.**
 3. In the Claude Console, set a monthly **spend limit and alert** on a dedicated FANM workspace. This is required before launch.
 4. Deploy a Deploy Preview and run the smoke tests in section 5 of the release checklist.
 5. Do the real-device steps in sections 1–4 of the checklist, then promote to production.

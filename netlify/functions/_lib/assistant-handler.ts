@@ -2,11 +2,12 @@
 // Order: method -> body schema -> listing -> key -> quota reserve -> Claude.
 import type { Listing } from "../../../src/shared/listing-schema.ts";
 import type { ClaudeClient } from "./assistant-claude.ts";
-import { addSpend, checkSpendStop, crossedThresholds, estimateUsd, estimateWorstCaseUsd } from "./assistant-budget.ts";
+import { addSpend, checkSpendStop, crossedThresholds, estimateUsd, estimateWorstCaseUsd, isDisabled } from "./assistant-budget.ts";
+import { demoAppAnswer } from "./assistant-demo.ts";
 import { jsonError, mapUpstreamError, RESTING_MESSAGE, STREAM_MESSAGES, type StreamErrorCode } from "./assistant-errors.ts";
 import type { Logger } from "./assistant-log.ts";
 import { buildUserMessage, SYSTEM_PROMPT } from "./assistant-prompt.ts";
-import { quotaKey, refundQuota, reserveQuota, type QuotaStore } from "./assistant-quota.ts";
+import { MONTHLY_LIMIT, quotaKey, refundQuota, reserveQuota, type QuotaStore } from "./assistant-quota.ts";
 import { AssistantRequestSchema } from "./assistant-schema.ts";
 import { encodeSse, SSE_HEADERS, type SseEvent } from "./assistant-sse.ts";
 
@@ -17,12 +18,20 @@ export type AssistantDeps = {
   listings: readonly Listing[];
   getApiKey: () => string | undefined;
   /** Non-secret settings. `allowedOrigins` = URL and DEPLOY_PRIME_URL when set. */
-  getEnv: () => { disabled: string | undefined; dailyBudgetUsd: string | undefined; allowedOrigins: string[] };
+  getEnv: () => {
+    disabled: string | undefined;
+    dailyBudgetUsd: string | undefined;
+    allowedOrigins: string[];
+    /** ASSISTANT_DEMO: "1"/"true" forces demo mode, "0"/"false" turns it off. Unset: demo mode when there is no API key. */
+    demo?: string | undefined;
+  };
   getQuotaStore: () => QuotaStore;
   createClaude: (apiKey: string) => ClaudeClient;
   now: () => Date;
   log: Logger;
   requestId: () => string;
+  /** Pause between demo chunks. Tests pass 0. */
+  demoDelayMs?: number;
 };
 
 const norm = (o: string) => o.trim().replace(/\/+$/, "").toLowerCase();
@@ -36,6 +45,39 @@ function passesCrossSiteChecks(req: Request, allowedOrigins: string[]): boolean 
   const origin = req.headers.get("origin");
   if (origin !== null) return allowedOrigins.map(norm).includes(norm(origin));
   return true; // curl, server-to-server: bounded by the rate limit and the spend stop
+}
+
+/** Demo mode (class demo): scripted, labeled SAMPLE answers instead of Claude. No key, quota, Blobs or spend. */
+export function isDemoMode(demo: string | undefined, hasKey: boolean): boolean {
+  const t = (demo ?? "").trim().toLowerCase();
+  if (t === "1" || t === "true") return true;
+  if (t === "0" || t === "false") return false;
+  return !hasKey;
+}
+
+export const DEMO_CHUNK_DELAY_MS = 25;
+
+/** Streams a scripted answer a few words at a time, so the demo looks like the real stream. */
+function streamDemo(text: string, signal: AbortSignal, delayMs: number): Response {
+  const enc = new TextEncoder();
+  const chunks = text.match(/\S+\s*/g) ?? [text];
+  let cancelled = false;
+  const body = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      for (let i = 0; i < chunks.length; i += 3) {
+        if (cancelled || signal.aborted) return;
+        controller.enqueue(enc.encode(encodeSse({ event: "delta", data: { text: chunks.slice(i, i + 3).join("") } })));
+        if (delayMs > 0) await new Promise((r) => setTimeout(r, delayMs));
+      }
+      if (cancelled || signal.aborted) return;
+      controller.enqueue(enc.encode(encodeSse({ event: "done", data: { remaining: MONTHLY_LIMIT } })));
+      controller.close();
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+  return new Response(body, { status: 200, headers: SSE_HEADERS });
 }
 
 export async function handleAssistant(req: Request, deps: AssistantDeps): Promise<Response> {
@@ -72,6 +114,14 @@ export async function handleAssistant(req: Request, deps: AssistantDeps): Promis
     }
 
     const apiKey = deps.getApiKey();
+    if (isDemoMode(env.demo, !!apiKey)) {
+      if (isDisabled(env.disabled)) {
+        deps.log({ evt: "assistant", id, listingId: listing.id, outcome: "stopped_disabled" });
+        return jsonError("unavailable", {}, RESTING_MESSAGE);
+      }
+      deps.log({ evt: "assistant", id, listingId: listing.id, outcome: "demo" });
+      return streamDemo(demoAppAnswer(question, listing, listing.sourceUrl), req.signal, deps.demoDelayMs ?? DEMO_CHUNK_DELAY_MS);
+    }
     if (!apiKey) {
       deps.log({ evt: "assistant", id, listingId: listing.id, outcome: "not_configured", alert: true });
       return jsonError("not_configured");

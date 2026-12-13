@@ -66,6 +66,7 @@ export default async (req: Request): Promise<Response> =>
     getEnv: () => ({
       disabled: process.env["ASSISTANT_DISABLED"],
       dailyBudgetUsd: process.env["ASSISTANT_DAILY_BUDGET_USD"],
+      demo: process.env["ASSISTANT_DEMO"],
       allowedOrigins: [process.env["URL"], process.env["DEPLOY_PRIME_URL"]].filter((v): v is string => !!v),
     }),
     getQuotaStore: blobQuotaStore,
