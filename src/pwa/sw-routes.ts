@@ -45,7 +45,8 @@ export function isShellAsset(path: string): boolean {
     path === "/index.html" ||
     path === "/manifest.webmanifest" ||
     path.startsWith("/app/") ||
-    path.startsWith("/icons/")
+    path.startsWith("/icons/") ||
+    path.startsWith("/fonts/")
   );
 }
 

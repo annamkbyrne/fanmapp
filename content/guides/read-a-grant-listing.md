@@ -1,3 +1,6 @@
+---
+topic: funding
+---
 # How to read a grant listing
 
 _A grant listing is short, but every line matters. Here is how to check if you qualify._

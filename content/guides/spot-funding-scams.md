@@ -1,3 +1,6 @@
+---
+topic: funding
+---
 # How to spot a funding scam
 
 _A real grant never costs money to apply for. If someone asks you to pay to get funding, walk away._

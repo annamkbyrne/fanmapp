@@ -10,12 +10,18 @@ export function readText(rel: string): string {
 export function readJson<T = unknown>(rel: string): T {
   return JSON.parse(readText(rel)) as T;
 }
-export function guides(): { file: string; text: string }[] {
+/** Guides with the optional `---\ntopic: x\n---` front matter split off; `text` starts at the "# Title" line. */
+export function guides(): { file: string; text: string; topic: string | null }[] {
   const dir = join(ROOT, "content/guides");
   return readdirSync(dir)
     .filter((f) => f.endsWith(".md"))
     .sort()
-    .map((f) => ({ file: f, text: readFileSync(join(dir, f), "utf8") }));
+    .map((f) => {
+      const raw = readFileSync(join(dir, f), "utf8").replace(/\r\n/g, "\n");
+      const m = /^---\n([\s\S]*?)\n---\n/.exec(raw);
+      const topic = m ? (/^topic:\s*(\S+)/m.exec(m[1] ?? "")?.[1] ?? null) : null;
+      return { file: f, text: m ? raw.slice(m[0].length) : raw, topic };
+    });
 }
 
 /**

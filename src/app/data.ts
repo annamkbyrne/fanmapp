@@ -3,7 +3,7 @@
 import type { Listing } from "../shared/types.ts";
 import type { Messages } from "./i18n.ts";
 
-export type Guide = { slug: string; title: string; summary: string; html: string };
+export type Guide = { slug: string; title: string; summary: string; topic: string; minutes: number; html: string };
 
 async function getJson(url: string): Promise<unknown> {
   const res = await fetch(url, { headers: { accept: "application/json" } });
@@ -37,7 +37,14 @@ export function parseGuides(raw: unknown): Guide[] {
   return raw.filter(
     (g): g is Guide =>
       typeof g === "object" && g !== null && typeof g.slug === "string" && typeof g.title === "string" && typeof g.html === "string",
-  ).map((g) => ({ slug: g.slug, title: g.title, summary: typeof g.summary === "string" ? g.summary : "", html: g.html }));
+  ).map((g) => ({
+    slug: g.slug,
+    title: g.title,
+    summary: typeof g.summary === "string" ? g.summary : "",
+    topic: typeof g.topic === "string" ? g.topic : "funding",
+    minutes: typeof g.minutes === "number" && g.minutes > 0 ? Math.round(g.minutes) : 1,
+    html: g.html,
+  }));
 }
 
 let listingsP: Promise<Listing[]> | null = null;

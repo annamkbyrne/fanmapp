@@ -1,3 +1,6 @@
+---
+topic: money
+---
 # Get your documents ready
 
 _Most applications ask for the same few papers. Gather them once and you can apply faster._

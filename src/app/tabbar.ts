@@ -1,4 +1,4 @@
-// The bottom tab bar: Home, Funding, Learn, Me. Always four links, never disabled.
+// The bottom tab bar: Home, Funding, Resources (route learn), Me. Always four links, never disabled.
 import { h, icon } from "./dom.ts";
 import { t } from "./i18n.ts";
 

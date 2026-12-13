@@ -2,6 +2,7 @@
    that a token already covers. No inline styles anywhere: state is shown with classes and attributes. */
 @import "./tokens.css";
 @import "./glass.css";
+@import "./fonts.css";
 
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -159,7 +160,7 @@ h1:focus, h2:focus, h3:focus, main:focus, .state__title:focus { outline: none; }
   text-decoration: none; text-align: center; cursor: pointer;
   background: transparent; color: var(--color-accent);
 }
-.btn--primary { min-height: 48px; background: var(--color-accent); color: var(--color-on-accent); }
+.btn--primary { min-height: 52px; background: var(--color-accent-fill); color: var(--color-on-accent); }
 .btn--primary:active { background: var(--color-accent-pressed); }
 .btn--secondary { background: var(--color-surface); color: var(--color-accent); border-color: var(--color-border-strong); }
 .btn--text { padding-inline: var(--space-3); }
@@ -339,6 +340,61 @@ progress::-moz-progress-bar { background: var(--color-accent); border-radius: va
   border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-on-accent);
   font-size: var(--text-footnote); line-height: 1.25rem; text-align: center;
 }
+
+/* ---------- brand layer (website look, app layout) ----------
+   Website rules carried over: Bodoni display titles, Jost body, DM Mono labels,
+   square shapes, 1px ink rules, no shadows. The layout stays an app: tab bar, large titles, cards, sheets. */
+.page-title, .section-title, .state__title, .guide__body h2, .sheet h2 {
+  font-family: var(--font-display); font-weight: var(--weight-semibold); letter-spacing: -0.01em;
+}
+.page-title { font-size: var(--text-title1); }
+.page-title em, .section-title em { font-family: var(--font-accent); font-style: italic; font-weight: var(--weight-semibold); }
+.kicker {
+  display: block; font-family: var(--font-mono); font-size: var(--text-footnote); font-weight: var(--weight-regular);
+  text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--color-text-secondary);
+}
+.card { border-color: var(--color-rule); }
+.btn { text-transform: uppercase; letter-spacing: var(--tracking-button); font-size: var(--text-subhead); }
+.btn--secondary { border-color: var(--color-rule); color: var(--color-text); }
+.callout { border: 1px solid var(--color-rule); border-inline-start: 4px solid var(--color-accent-fill); background: var(--color-surface); }
+.tab { text-transform: uppercase; letter-spacing: 0.06em; }
+.tab[aria-current="page"]::before { background: var(--color-accent-fill); border-radius: 0; width: 2.5rem; }
+.tab__badge { background: var(--color-accent-fill); }
+
+/* ---------- resources (blog-style list) ---------- */
+.chips {
+  display: flex; gap: var(--space-2); overflow-x: auto; padding-block: var(--space-1);
+  margin-inline: calc(-1 * var(--space-4)); padding-inline: var(--space-4);
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; min-height: var(--target-min); padding: 0 var(--space-4);
+  border: 1px solid var(--color-rule); border-radius: var(--radius-pill);
+  background: var(--color-surface); color: var(--color-text);
+  font: inherit; font-size: var(--text-subhead); font-weight: var(--weight-semibold); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--color-selected); color: var(--color-on-selected); border-color: var(--color-selected); }
+.article-card { padding: 0; }
+.article-card__link {
+  display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-5);
+  color: var(--color-text); text-decoration: none; min-height: var(--target-min);
+}
+.article-card__title { font-family: var(--font-display); font-size: var(--text-title2); font-weight: var(--weight-semibold); line-height: var(--leading-tight); margin: 0; }
+.article-card__summary { color: var(--color-text-secondary); font-size: var(--text-subhead); }
+.article-card--featured { background: var(--fanm-cocoa); border-color: var(--fanm-cocoa); }
+.article-card--featured .article-card__link, .article-card--featured .kicker, .article-card--featured .article-card__summary { color: var(--fanm-paper); }
+.article-card--featured .article-card__title { font-size: var(--text-title1); }
+.article-card__flag {
+  justify-self: start; padding: var(--space-1) var(--space-2);
+  background: var(--fanm-ochre); color: var(--fanm-ink);
+  font-family: var(--font-mono); font-size: var(--text-footnote); text-transform: uppercase; letter-spacing: var(--tracking-label);
+}
+.website-card {
+  margin-block-start: var(--space-8); padding: var(--space-5) var(--space-4);
+  border-block: 1px solid var(--color-rule); display: grid; gap: var(--space-3); justify-items: start;
+}
+.guide .kicker { margin-block-end: var(--space-2); }
 
 /* ---------- toasts (glass floating cards, above the tab bar) ---------- */
 .toasts {

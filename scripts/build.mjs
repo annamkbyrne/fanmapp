@@ -28,6 +28,7 @@ async function bundleApp() {
       entryPoints: [p("src/styles/app.css")],
       outfile: p("public/app/app.css"),
       bundle: true, minify: true, sourcemap: true,
+      external: ["/fonts/*"], // self-hosted fonts are served as-is from public/fonts
     });
     log("bundled public/app/app.css");
   } else warn("src/styles/app.css not found; skipping CSS bundle");
@@ -126,13 +127,29 @@ function checkGuide(file, body) {
   if (bad.length) throw new Error(`${file}: ${bad.join("; ")}`);
 }
 
+// Resource topics, in the order the filter chips show them. Labels live in content/microcopy.json (learn.topic.<id>).
+const GUIDE_TOPICS = ["funding", "money", "marketing", "legal", "brand", "taxes", "team"];
+
 async function guides() {
   const dir = p("content/guides");
   if (!existsSync(dir)) return warn("content/guides not found; skipping guides");
   const files = (await readdir(dir)).filter((f) => f.endsWith(".md")).sort();
   const out = [];
   for (const f of files) {
-    const lines = (await readFile(join(dir, f), "utf8")).replace(/\r\n/g, "\n").split("\n");
+    let lines = (await readFile(join(dir, f), "utf8")).replace(/\r\n/g, "\n").split("\n");
+    // Optional front matter: --- / topic: <id> / ---
+    const meta = {};
+    if (lines[0]?.trim() === "---") {
+      const close = lines.indexOf("---", 1);
+      if (close < 0) throw new Error(`${f}: front matter is not closed with ---`);
+      for (const l of lines.slice(1, close)) {
+        const mm = /^([a-zA-Z]+):\s*(.+)$/.exec(l.trim());
+        if (mm) meta[mm[1]] = mm[2].trim();
+      }
+      lines = lines.slice(close + 1);
+    }
+    const topic = meta.topic ?? "funding";
+    if (!GUIDE_TOPICS.includes(topic)) throw new Error(`${f}: unknown topic "${topic}" (use one of ${GUIDE_TOPICS.join(", ")})`);
     const first = lines.findIndex((l) => l.startsWith("# "));
     if (first < 0) throw new Error(`${f}: missing "# Title" line`);
     const title = lines[first].slice(2).trim();
@@ -143,7 +160,9 @@ async function guides() {
     if (m) { summary = m[1].trim(); i++; } else warn(`${f}: no _summary_ line after the title`);
     const body = lines.slice(i).join("\n").trim();
     checkGuide(f, body);
-    out.push({ slug: f.replace(/\.md$/, ""), title, summary, html: await marked.parse(body) });
+    const words = body.split(/\s+/).filter(Boolean).length;
+    const minutes = Math.max(1, Math.round(words / 200));
+    out.push({ slug: f.replace(/\.md$/, ""), title, summary, topic, minutes, html: await marked.parse(body) });
   }
   out.sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
   await mkdir(p("public/data"), { recursive: true });

@@ -1,3 +1,6 @@
+---
+topic: funding
+---
 # Grants, loans and competitions
 
 _Three kinds of funding work in three different ways. Know which one you are looking at._

@@ -1,3 +1,6 @@
+---
+topic: marketing
+---
 # Write a clear 3-sentence business description
 
 _Most applications ask what your business does. Write your answer once, then reuse it._

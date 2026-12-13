@@ -21,6 +21,11 @@ const OPTIONAL = [
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",
   "/icons/apple-touch-icon.png",
+  "/fonts/jost.woff2",
+  "/fonts/bodoni-moda.woff2",
+  "/fonts/playfair-italic.woff2",
+  "/fonts/dm-mono-400.woff2",
+  "/fonts/dm-mono-500.woff2",
 ];
 
 function cacheName(kind, version) {
@@ -39,7 +44,8 @@ function isShellAsset(path) {
     path === "/index.html" ||
     path === "/manifest.webmanifest" ||
     path.startsWith("/app/") ||
-    path.startsWith("/icons/")
+    path.startsWith("/icons/") ||
+    path.startsWith("/fonts/")
   );
 }
 

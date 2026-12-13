@@ -8,24 +8,102 @@ import { hasKey, t } from "./i18n.ts";
 import { isOffline } from "./chrome.ts";
 import { backLabelKey } from "./router.ts";
 
+// Resource topics in chip order. Must match GUIDE_TOPICS in scripts/build.mjs.
+export const TOPICS = ["funding", "money", "marketing", "legal", "brand", "taxes", "team"] as const;
+const FEATURED_SLUG = "spot-funding-scams";
+export const WEBSITE_URL = "https://fanmco.netlify.app/";
+
+// Remembered while the app is open, so Back from an article returns to the same filter.
+let currentTopic = "all";
+
+/** Articles for a topic, in reading order: topic order first, then title. Pure, for tests. */
+export function filterGuides(guides: Guide[], topic: string): Guide[] {
+  const order = (g: Guide) => {
+    const i = (TOPICS as readonly string[]).indexOf(g.topic);
+    return i < 0 ? TOPICS.length : i;
+  };
+  return guides
+    .filter((g) => topic === "all" || g.topic === topic)
+    .slice()
+    .sort((a, b) => order(a) - order(b) || a.title.localeCompare(b.title));
+}
+
+function topicLabel(topic: string): string {
+  const key = `learn.topic.${topic}`;
+  return hasKey(key) ? t(key) : topic;
+}
+
+function articleCard(g: Guide, featured: boolean): HTMLElement {
+  return h(
+    "li",
+    { class: featured ? "card article-card article-card--featured" : "card article-card" },
+    h(
+      "a",
+      { class: "article-card__link", href: `#/learn/${encodeURIComponent(g.slug)}`, "data-focus-key": `guide:${g.slug}` },
+      featured ? h("span", { class: "article-card__flag" }, t("learn.featured")) : null,
+      h("span", { class: "kicker" }, `${topicLabel(g.topic)} · ${t("learn.readTime", { count: g.minutes })}`),
+      h("h2", { class: "article-card__title" }, g.title),
+      h("span", { class: "article-card__summary" }, g.summary),
+    ),
+  );
+}
+
 export const viewLearn: View = (main, ctx) => {
   const h1 = pageHeading(t("learn.title"));
+  const chips = h("div", { class: "chips", role: "group", "aria-label": t("learn.filter.label") });
+  const count = h("p", { class: "meta", role: "status", "aria-live": "polite" });
   const body = h("div");
-  main.replaceChildren(h("div", { class: "view view--fade" }, banner(), h1, h("p", null, t("learn.intro")), body, pageFooter()));
+  const website = h(
+    "aside",
+    { class: "website-card" },
+    h("h2", { class: "section-title" }, t("learn.website.title")),
+    h("p", null, t("learn.website.body")),
+    h("a", { class: "btn btn--secondary", href: WEBSITE_URL, target: "_blank", rel: "noopener noreferrer" }, t("learn.website.cta"), h("span", { class: "sr-only" }, ` ${t("common.opensNewTab")}`), icon("external")),
+  );
+  main.replaceChildren(h("div", { class: "view view--fade" }, banner(), h1, h("p", { class: "explainer" }, t("learn.intro")), chips, count, body, website, pageFooter()));
   ctx.setTitle(t("title.learn"));
   ctx.ready(h1);
+
+  let all: Guide[] = [];
+  const render = () => {
+    chips.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset["topic"] === currentTopic)));
+    const list = filterGuides(all, currentTopic);
+    count.textContent = t("learn.count", { count: list.length });
+    if (list.length === 0) {
+      body.replaceChildren(emptyState({ title: t("learn.empty.title"), body: t("learn.empty.body") }));
+      return;
+    }
+    const featured = currentTopic === "all" ? list.find((g) => g.slug === FEATURED_SLUG) : undefined;
+    const rest = featured ? list.filter((g) => g !== featured) : list;
+    body.replaceChildren(
+      h("ul", { class: "card-list article-list", "aria-label": t("learn.title") }, featured ? articleCard(featured, true) : null, rest.map((g) => articleCard(g, false))),
+    );
+  };
+  const buildChips = () => {
+    const present = new Set(all.map((g) => g.topic));
+    const topics = ["all", ...TOPICS.filter((x) => present.has(x))];
+    chips.replaceChildren(
+      ...topics.map((topic) =>
+        h("button", {
+          type: "button", class: "chip", "data-topic": topic, "aria-pressed": "false",
+          onclick: () => { currentTopic = topic; render(); },
+        }, topic === "all" ? t("learn.filter.all") : topicLabel(topic)),
+      ),
+    );
+    if (!topics.includes(currentTopic)) currentTopic = "all";
+  };
 
   const load = () => {
     body.replaceChildren(h("ul", { class: "card-list", "aria-busy": "true", "aria-label": t("state.loading") }, Array.from({ length: 4 }, () => h("li", { class: "card skeleton-card", "aria-hidden": "true" }, h("span", { class: "skeleton skeleton--title" }), h("span", { class: "skeleton skeleton--line" })))));
     getGuides().then(
       (guides) => {
+        all = guides;
         if (guides.length === 0) {
+          chips.replaceChildren();
           body.replaceChildren(emptyState({ title: t("learn.empty.title"), body: t("learn.empty.body") }));
         } else {
-          body.replaceChildren(
-            h("ul", { class: "card-list", "aria-label": t("learn.title") }, guides.map((g) =>
-              h("li", { class: "card guide-row" }, h("a", { class: "match-card__link", href: `#/learn/${encodeURIComponent(g.slug)}`, "data-focus-key": `guide:${g.slug}` }, h("div", { class: "guide-row__text" }, h("h2", { class: "guide-row__title" }, g.title), h("span", { class: "guide-row__summary" }, g.summary)), icon("chevron-right"))))),
-          );
+          buildChips();
+          render();
         }
         ctx.restore();
       },
@@ -83,7 +161,7 @@ export const viewGuide: View = (main, ctx) => {
     const content = h("div", { class: "guide__body" });
     content.innerHTML = guide.html;
     decorateGuide(content, t("home.week.title"));
-    article.append(h("p", { class: "guide__summary" }, guide.summary), content);
+    article.append(h("p", { class: "kicker" }, `${topicLabel(guide.topic)} · ${t("learn.readTime", { count: guide.minutes })}`), h("p", { class: "guide__summary" }, guide.summary), content);
     if (hasKey("learn.guide.disclaimer")) article.append(h("p", { class: "disclaimer" }, t("learn.guide.disclaimer")));
     body.replaceChildren(article);
     body.setAttribute("aria-busy", "false");

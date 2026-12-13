@@ -93,61 +93,77 @@
 :root {
   color-scheme: light dark;
 
-  /* ---- Brand (warm plum and gold) ---- */
-  --fanm-plum-700: #5b2a6e;
-  --fanm-plum-500: #8a3fa6;
-  --fanm-gold-500: #c98a12; /* decorative only; see note above */
+  /* ---- Brand (matches fanmco.netlify.app main.css) ---- */
+  --fanm-paper: #f4eee4;
+  --fanm-ink: #161412;
+  --fanm-terracotta: #b5552f;   /* fills with white text (4.9:1); NOT for small text on paper */
+  --fanm-terracotta-deep: #9c4426; /* text and links on paper (5.6:1) */
+  --fanm-forest: #1e3a2b;
+  --fanm-cocoa: #4a2c22;
+  --fanm-bone: #e8dfd0;
+  --fanm-blush: #e9c6b1;
+  --fanm-oxblood: #7a2e2a;
+  --fanm-taupe: #5e574f;
+  --fanm-ochre: #c8913a;       /* decorative dots only */
 
   /* ---- Color: light ---- */
-  --color-bg: #faf7f2;                 /* warm paper page background */
-  --color-bg-muted: #f1ece4;           /* quiet fills: "Saved" pill, input wells */
-  --color-surface: #ffffff;            /* opaque content: cards, forms, guides */
-  --color-surface-raised: #ffffff;     /* menus and popovers on top of surface */
-  --color-text: #1d1a1f;
-  --color-text-secondary: #5c5560;
-  --color-accent: var(--fanm-plum-700);
-  --color-accent-pressed: #471f58;
-  --color-accent-soft: #f1e6f6;
+  --color-bg: var(--fanm-paper);
+  --color-bg-muted: var(--fanm-bone);
+  --color-surface: #fffdf9;
+  --color-surface-raised: #ffffff;
+  --color-text: var(--fanm-ink);
+  --color-text-secondary: var(--fanm-taupe);   /* 6.1:1 on paper */
+  --color-accent: var(--fanm-terracotta-deep); /* links and text accents */
+  --color-accent-fill: var(--fanm-terracotta); /* primary buttons */
+  --color-accent-pressed: #8a3a20;
+  --color-accent-soft: #f3ded3;
   --color-on-accent: #ffffff;
-  --color-success: #1e6b3a;
-  --color-success-soft: #e3f3e8;
+  --color-selected: var(--fanm-forest);
+  --color-on-selected: var(--fanm-paper);
+  --color-success: var(--fanm-forest);
+  --color-success-soft: #dce6dd;
   --color-warning: #8a4b00;
-  --color-warning-soft: #fbeed8;
-  --color-danger: #a1232b;
-  --color-danger-soft: #fbe5e6;
-  --color-border: rgb(29 26 31 / 0.12);   /* decorative hairlines only */
-  --color-border-strong: #7a727e;         /* input and control outlines (3:1+) */
-  --color-scrim: rgb(0 0 0 / 0.4);
-  --color-focus: var(--color-accent);
+  --color-warning-soft: #f6e6cc;
+  --color-danger: var(--fanm-oxblood);
+  --color-danger-soft: var(--fanm-blush);
+  --color-border: rgb(22 20 18 / 0.16);  /* decorative hairlines */
+  --color-border-strong: #8a8077;        /* control outlines (3.3:1) */
+  --color-rule: var(--fanm-ink);         /* the website's 1px ink rules */
+  --color-scrim: rgb(22 20 18 / 0.45);
+  --color-focus: var(--fanm-terracotta);
 
-  /* ---- Glass (chrome only) ---- */
-  /* Tint alphas are chosen so text passes AA over the worst backdrop. */
-  --glass-tint-bar: color-mix(in srgb, var(--color-surface) 85%, transparent);
-  --glass-tint-sheet: color-mix(in srgb, var(--color-surface) 94%, transparent);
-  --glass-tint-card: color-mix(in srgb, var(--color-surface) 90%, transparent);
-  --glass-blur-bar: 20px;
-  --glass-blur-sheet: 28px;
-  --glass-blur-card: 16px;
-  --glass-saturate: 1.6;
-  --glass-border: rgb(29 26 31 / 0.1);
-  --glass-highlight: rgb(255 255 255 / 0.7);
-  --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.12);
-  --glass-shadow-up: 0 -8px 32px rgb(0 0 0 / 0.14);
+  /* ---- Chrome (was Liquid Glass; now solid paper, like the website) ---- */
+  --glass-tint-bar: var(--color-bg);
+  --glass-tint-sheet: var(--color-surface);
+  --glass-tint-card: var(--color-surface);
+  --glass-blur-bar: 0px;
+  --glass-blur-sheet: 0px;
+  --glass-blur-card: 0px;
+  --glass-saturate: 1;
+  --glass-border: var(--color-rule);
+  --glass-highlight: transparent;
+  --glass-shadow: none;
+  --glass-shadow-up: none;
 
-  /* ---- Type: system stack, rem so browser text size scales it ---- */
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* ---- Type: the website's fonts, self-hosted in /fonts ---- */
+  --font-sans: "Jost", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bodoni Moda", Didot, "Bodoni 72", Georgia, serif;
+  --font-accent: "Playfair Display", Georgia, serif;
+  --font-mono: "DM Mono", ui-monospace, Menlo, monospace;
   --text-large-title: 2.125rem; /* 34 */
-  --text-title1: 1.75rem;       /* 28 */
+  --text-title1: 1.875rem;      /* 30 */
   --text-title2: 1.375rem;      /* 22 */
   --text-body: 1.0625rem;       /* 17 */
   --text-subhead: 0.9375rem;    /* 15 */
   --text-footnote: 0.8125rem;   /* 13, our floor; never smaller */
-  --leading-tight: 1.2;
+  --tracking-label: 0.12em;
+  --tracking-button: 0.08em;
+  --leading-tight: 1.15;
   --leading-snug: 1.35;
-  --leading-body: 1.5;
+  --leading-body: 1.6;
   --weight-regular: 400;
-  --weight-semibold: 600;
-  --weight-bold: 700;
+  --weight-semibold: 500;
+  --weight-bold: 600;
 
   /* ---- Spacing (4px base; px so touch layouts stay predictable) ---- */
   --space-1: 0.25rem;
@@ -161,16 +177,18 @@
   --space-12: 3rem;
 
   /* ---- Radii ---- */
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-xl: 32px;
+  /* Square, like the website. Pills stay round for badges only. */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
   --radius-pill: 999px;
 
   /* ---- Shadows (soft, for opaque content) ---- */
-  --shadow-sm: 0 1px 2px rgb(29 26 31 / 0.08);
-  --shadow-md: 0 4px 16px rgb(29 26 31 / 0.1);
-  --shadow-lg: 0 12px 40px rgb(29 26 31 / 0.16);
+  /* No shadows, like the website: depth comes from 1px rules. */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
 
   /* ---- Motion (200-300 ms, springy; zeroed under reduced motion) ---- */
   --dur-fast: 150ms;
@@ -204,41 +222,33 @@
   --focus-ring-offset: 2px;
 }
 
-/* ---- Dark ---- */
+/* ---- Dark (ink and cocoa) ---- */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #121014;
-    --color-bg-muted: #28242c;
-    --color-surface: #1e1b21;
-    --color-surface-raised: #28242c;
-    --color-text: #f4f0f6;
-    --color-text-secondary: #b9b0bd;
-    --color-accent: #d9a7ec;
-    --color-accent-pressed: #c58ede;
-    --color-accent-soft: #2d2233;
-    --color-on-accent: #1d1a1f;
-    --color-success: #7fd49b;
-    --color-success-soft: #17301f;
-    --color-warning: #f2b45a;
+    --color-bg: var(--fanm-ink);
+    --color-bg-muted: #2e2723;
+    --color-surface: #211c19;
+    --color-surface-raised: #2e2723;
+    --color-text: var(--fanm-paper);
+    --color-text-secondary: #c9bfb2;
+    --color-accent: #e59a78;
+    --color-accent-fill: #e59a78;
+    --color-accent-pressed: #d4865f;
+    --color-accent-soft: #3a2720;
+    --color-on-accent: var(--fanm-ink);
+    --color-selected: #a9cdb3;
+    --color-on-selected: var(--fanm-ink);
+    --color-success: #a9cdb3;
+    --color-success-soft: #1d2b22;
+    --color-warning: #e8b566;
     --color-warning-soft: #3a2a10;
-    --color-danger: #ff8f96;
-    --color-danger-soft: #3b1c1f;
-    --color-border: rgb(244 240 246 / 0.14);
-    --color-border-strong: #8f8694;
+    --color-danger: #f0a39a;
+    --color-danger-soft: #3b1f1c;
+    --color-border: rgb(244 238 228 / 0.16);
+    --color-border-strong: #8f857b;
+    --color-rule: rgb(244 238 228 / 0.55);
     --color-scrim: rgb(0 0 0 / 0.6);
-
-    /* Dark glass needs more tint to keep text AA over a white backdrop. */
-    --glass-tint-bar: color-mix(in srgb, var(--color-surface) 88%, transparent);
-    --glass-tint-sheet: color-mix(in srgb, var(--color-surface) 95%, transparent);
-    --glass-tint-card: color-mix(in srgb, var(--color-surface) 92%, transparent);
-    --glass-border: rgb(255 255 255 / 0.16);
-    --glass-highlight: rgb(255 255 255 / 0.12);
-    --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
-    --glass-shadow-up: 0 -8px 32px rgb(0 0 0 / 0.55);
-
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-md: 0 4px 16px rgb(0 0 0 / 0.45);
-    --shadow-lg: 0 12px 40px rgb(0 0 0 / 0.6);
+    --color-focus: #e59a78;
   }
 }
 
