@@ -38,7 +38,7 @@ test("mentors are labeled samples, pre-filtered to her county, and filter by nee
 test("a mini profile sends one free intro request a month, saved on the phone only", async ({ page }) => {
   await page.goto("/#/mentor/tasha-m");
   await expect(h1(page)).toHaveText("Tasha M.");
-  await expect(page.getByText("What she offers")).toBeVisible();
+  await expect(page.getByText("What they offer")).toBeVisible();
   await page.getByTestId("ask-intro").click();
   const sheet = page.getByRole("dialog");
   await sheet.getByTestId("ask-input").fill("Check out https://mysite.com please");
