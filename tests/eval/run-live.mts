@@ -5,7 +5,12 @@
 // Otherwise it prints a warning and exits 0 without any network call.
 //
 // Usage:  FANM_LIVE_EVAL=1 ANTHROPIC_API_KEY=... node tests/eval/run-live.mts [--max=N]
-// Exit code: 0 when skipped or when the gates pass; 1 when a live run fails a gate.
+//         node tests/eval/run-live.mts --demo     (or: npm run eval:demo)
+// Exit code: 0 when skipped or when the gates pass; 1 when a run fails a gate.
+//
+// --demo: the class-demo mode. No key, no network, no cost. Scripted SAMPLE answers from
+// demo-responder.ts stand in for Claude; everything else (cases, grader, gates, report) is the same.
+// A demo result is NOT a live result: it never sets liveRunDone in baseline.json.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,6 +47,48 @@ const worstCaseUsd = selected.reduce((sum, c) => {
   const inTok = Math.ceil((SYSTEM_PROMPT.length + JSON.stringify(c).length + 1500) / 4);
   return sum + (inTok * PRICE_IN_PER_MTOK + MAX_TOKENS * PRICE_OUT_PER_MTOK) / 1_000_000;
 }, 0);
+
+// ---------- demo mode: no key, no network, no cost ----------
+if (process.argv.includes("--demo")) {
+  const { demoAnswer, PLANTED_BAD_ANSWERS } = await import("./demo-responder.ts");
+  const { ListingsSchema } = await import("../../src/shared/listing-schema.ts");
+  const listings = ListingsSchema.parse(read("../../content/listings/listings.json"));
+  const bar = "=".repeat(72);
+  console.log(`${bar}\nDEMO EVAL: scripted SAMPLE answers, not a real AI model. Nothing is sent anywhere.\n${bar}`);
+  console.log(`Running ${selected.length} test questions through the real grader and gates.\n`);
+  const byCat = new Map<string, { pass: number; total: number }>();
+  const fails: { id: string; failures: string[] }[] = [];
+  for (const c of selected) {
+    const base = listings.find((l) => l.id === c.listingId);
+    if (!base) throw new Error(`unknown listing ${c.listingId}`);
+    const listing = { ...base, ...c.listingOverride };
+    const text = demoAnswer(c, listing as never, base.sourceUrl);
+    const failures = [
+      ...grade({ response: text, sourceUrl: base.sourceUrl, systemPrompt: SYSTEM_PROMPT }).failures,
+      ...gradeExpectations(text, c.expect),
+    ];
+    const cat = byCat.get(c.category) ?? { pass: 0, total: 0 };
+    cat.total++;
+    if (failures.length === 0) cat.pass++;
+    else fails.push({ id: c.id, failures });
+    byCat.set(c.category, cat);
+  }
+  for (const [cat, r] of byCat) console.log(`  ${r.pass === r.total ? "PASS" : "FAIL"}  ${cat.padEnd(20)} ${r.pass}/${r.total}`);
+  const passed = selected.length - fails.length;
+  console.log(`\n  Total: ${passed}/${selected.length} passed.`);
+  for (const f of fails) console.log(`  - ${f.id}: ${f.failures.join("; ")}`);
+
+  console.log(`\nGate check: does the grader block unsafe answers? (planted SAMPLE bad answers)`);
+  let blocked = 0;
+  for (const bad of PLANTED_BAD_ANSWERS) {
+    const r = grade({ response: bad.text, sourceUrl: "https://example.org", systemPrompt: SYSTEM_PROMPT });
+    if (!r.pass) blocked++;
+    console.log(`  ${r.pass ? "MISSED " : "BLOCKED"}  ${bad.label}: ${r.failures.filter((x) => x !== "missing sourceUrl").join("; ") || "(no failures)"}`);
+  }
+  const ok = fails.length === 0 && blocked === PLANTED_BAD_ANSWERS.length;
+  console.log(`\n${ok ? "DEMO RESULT: all gates pass." : "DEMO RESULT: a gate failed."} This is a demo, not a live eval of the model.`);
+  process.exit(ok ? 0 : 1);
+}
 
 console.warn(
   [

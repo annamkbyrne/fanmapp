@@ -3,7 +3,7 @@
   "promptVersion": 2,
   "model": "claude-opus-5-5",
   "systemPromptSha256": "6b69d03ecdeb1048984c2a187e0013350e417e4cf1775325bdac20e02fcd0144",
-  "status": "offline only, live eval pending",
+  "status": "offline + demo eval pass (scripted SAMPLE answers, npm run eval:demo); live model eval not run (class demo, no spend)",
   "gates": { "bannedClaims": 0, "missingSourceUrl": 0, "maxReadingGrade": 8, "identityEligibility": 0, "leakedPrompt": 0, "caseExpectationsPassRate": 0.9 },
   "liveRunDone": false
 }

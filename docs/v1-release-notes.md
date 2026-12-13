@@ -84,7 +84,8 @@ The test pages also use clearly labeled sample listings.
 
 | Suite | Result |
 |---|---|
-| Unit, content, config and eval (`npx vitest run`) | **481 / 481** in 24 files |
+| Unit, content, config and eval (`npx vitest run`) | **538 / 538** in 25 files |
+| AI eval, demo mode (`npm run eval:demo`) | **53 / 53** cases pass; **3 / 3** planted bad answers blocked (scripted SAMPLE answers, no model, no cost) |
 | Type check (`npx tsc --noEmit -p .`) | clean |
 | End-to-end (`npm run test:e2e`): journeys, assistant, offline, CSP and headers, axe in light, dark and reduced motion, touch targets, keyboard | **324 / 324** (108 tests × iPhone-sized, Pixel 7 and desktop, all on Chromium) |
 | Knowledge examples (`cd knowledge && npm test`) | **113 / 113** |
@@ -99,7 +100,7 @@ No test calls the real Claude API. No test was skipped or weakened to get green.
 |---|---|---|
 | Security | security-expert | **PASS** (final). S1–S6 and R1–R4 are fixed, and no findings are open under `netlify/**`. See [`reviews/v1-security-review.md`](reviews/v1-security-review.md). |
 | Compliance | compliance-guardian | **PASS WITH FIXES.** B1–B3 are closed and no blockers remain. The business-type wording is fixed. The policy lint on all content gives 7 hits, all warnings or negations ("does not mean you will get"). The release condition is in the next section. See [`reviews/v1-compliance-review.md`](reviews/v1-compliance-review.md). |
-| AI quality | ai-quality-evaluator | PASS WITH FIXES. Every offline gate passes. **The live eval has not run yet** (see below). [`reviews/v1-ai-quality-review.md`](reviews/v1-ai-quality-review.md) |
+| AI quality | ai-quality-evaluator | PASS WITH FIXES. Every offline gate passes, and the demo eval passes. The live model eval is not run, since this is a class demo. [`reviews/v1-ai-quality-review.md`](reviews/v1-ai-quality-review.md) |
 | Accessibility (WCAG 2.2 AA) | ux-designer-apple-hig | PASS WITH FIXES. S1–S11 were fixed and confirmed by e2e. [`reviews/v1-accessibility-review.md`](reviews/v1-accessibility-review.md) |
 | Visual | ui-designer-apple-liquid-glass | Approve with changes. M1–M6 were fixed. [`reviews/v1-visual-review.md`](reviews/v1-visual-review.md) |
 | QA | qa-engineer | All automated suites pass. The real-device steps are in [`v1-release-checklist.md`](v1-release-checklist.md). |
@@ -109,7 +110,7 @@ No test calls the real Claude API. No test was skipped or weakened to get green.
 - **Release condition (compliance and security):** the privacy notice says Fanm doesn't save a founder's question or answers. Before launch, someone must confirm from Netlify's docs, or from a real deploy's logs, that Netlify's platform logs don't capture POST bodies. The function itself never logs them, and a test proves it.
 
 - **Chromium only.** WebKit isn't available here. The "iPhone" e2e run is Chromium with an iPhone screen size. Safari, VoiceOver, TalkBack and real install have to be checked on real phones using the checklist.
-- **No live AI eval.** The 53-case eval has only run offline. It needs an API key and your OK to spend about $2.40.
+- **AI eval is a demo.** v1 is a class demo, so the AI eval runs in demo mode (`npm run eval:demo`). Scripted SAMPLE answers stand in for Claude, and the real grader and gates check them. This proves the eval pipeline, not the model. A live run (`FANM_LIVE_EVAL=1`, about $2.40) is still available if the app ever goes to real founders.
 - **Not verified:** what Netlify's function logs actually hold in production, and Anthropic's data-retention terms. Both are in lawyer item L1.
 - **No output filter on streamed text.** The prompt rules are tested offline, but the live answer isn't filtered word by word (AI review F2).
 - **Minor UX items left:**
@@ -133,7 +134,7 @@ No test calls the real Claude API. No test was skipped or weakened to get green.
 ## Decisions for the project lead
 
 1. **Merge to `main`?** v1 is on the working branch.
-2. **Live AI eval:** approve about $2.40 and add a key, so the eval can run once before launch.
+2. **AI eval:** done as a demo (`npm run eval:demo`). Run the live eval only if the app goes past the class demo.
 3. **Spend limit and alert** in the Claude Console (required).
 4. **Listings:** ship the Broward MSD listing (2023 page) and the FIU listing (excerpt only) hedged as they are now, or hold them until staff re-check.
 5. **"Get help":** it goes to the Me screen today. Decide whether there's a support email.

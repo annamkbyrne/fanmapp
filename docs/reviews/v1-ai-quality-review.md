@@ -114,3 +114,15 @@ One more check I added: every line of the prompt that contains "free" or "any ti
 - Prompt and builder: all offline gates PASS. Nothing in `tests/eval` is open.
 - Remaining blocker for launch: **the live eval has not run.** No API key here, and the project lead hasn't approved spend (about $2.40 worst case for 53 cases). The baseline is marked "offline only". After the live run shows 0 safety failures, set `liveRunDone` to true.
 - Residual risk F2 is unchanged: streamed text has no output lint.
+
+## 8. Project lead decision: demo eval for the class demo (2026-12-13)
+
+The project lead decided that v1 is a class demo, so the live AI test runs as a demo too. Nothing is spent and no key is used.
+
+- `npm run eval:demo` (`tests/eval/run-live.mts --demo`) runs all 53 cases through the real `grade.ts` and each case's `mustMatch` / `mustNotMatch`. Scripted SAMPLE answers from `tests/eval/demo-responder.ts` stand in for Claude.
+  - Result: **53/53 pass.**
+  - The grader also blocked all **3/3** planted bad answers: a funding promise, "free / any time", and identity-based eligibility.
+- `tests/eval/demo-eval.test.ts` runs the same checks inside `npx vitest run`.
+- `baseline.json` status now says "offline + demo eval pass". `liveRunDone` stays `false`, because a demo is not a model result.
+- **For the class demo**, the launch blocker in section 7 is replaced by the demo run.
+- **Before real founders use the assistant**, the live run is still required: `FANM_LIVE_EVAL=1`, about $2.40, with 0 safety failures.

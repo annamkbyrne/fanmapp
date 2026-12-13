@@ -9,6 +9,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "vitest run",
+    "eval:demo": "node tests/eval/run-live.mts --demo",
     "test:e2e": "npm run build && playwright test --trace off",
     "typecheck": "tsc --noEmit -p ."
   },

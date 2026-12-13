@@ -15,6 +15,18 @@ Owner: ai-quality-evaluator (Eli). Review: `docs/reviews/v1-ai-quality-review.md
 | `matcher-fairness.test.ts` | `match()` over shipped and synthetic listings: identical results when only non-business fields differ, and no banned words in reason strings |
 | `baseline.json` | Accepted prompt hash, model and gates. A prompt change fails a test until the eval is re-run and this file is updated |
 
+## Demo eval (class demo, no key, no cost)
+
+```
+npm run eval:demo
+```
+
+- Runs all 53 cases through the **real** grader and gates, with **scripted SAMPLE answers** from `demo-responder.ts` in place of Claude. No key, no network, no cost.
+- It also feeds the grader 3 planted bad answers (a funding promise, "free / any time", identity-based eligibility) and shows each one blocked.
+- Expected output: 53/53 passed, 3/3 blocked, "DEMO RESULT: all gates pass."
+- `demo-eval.test.ts` keeps it working in `npx vitest run`.
+- **A demo result is not a model result.** It proves the eval pipeline works, not how the real model answers. It never sets `liveRunDone`.
+
 ## Live runner (not run in CI, costs money)
 
 `tests/eval/run-live.mts` sends every case to the real API with the production prompt, model and settings, then grades each answer with `grade.ts` and the case's own `mustMatch` / `mustNotMatch`.
