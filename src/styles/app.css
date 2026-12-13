@@ -143,7 +143,7 @@ h1:focus, h2:focus, h3:focus, main:focus, .state__title:focus { outline: none; }
   appearance: none; -webkit-appearance: none;
   background: transparent; color: inherit; border: 0;
   font: inherit; font-weight: var(--weight-semibold);
-  min-height: calc(var(--target-min) - 2px);
+  min-height: var(--target-min);
   padding: 0 var(--space-2);
   cursor: pointer;
 }

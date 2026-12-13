@@ -221,6 +221,11 @@ export function mountAssistant(root: HTMLElement, opts: { listing: Listing; prof
     if (askBtn.getAttribute("aria-disabled") === "true") return;
     void ask();
   });
+  // Browsers scroll only the caret of a focused text box into view, so its lower part can sit
+  // under the fixed tab bar. Bring the whole box above it (scroll-padding applies). WCAG 2.4.11.
+  textarea.addEventListener("focus", () => {
+    requestAnimationFrame(() => textarea.scrollIntoView({ block: "nearest" }));
+  });
   textarea.addEventListener("input", () => {
     counter.textContent = t("assistant.charCount", { count: textarea.value.length });
   });
