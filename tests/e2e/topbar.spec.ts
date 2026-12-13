@@ -37,7 +37,7 @@ test("Menu opens a sheet with Scorecard, Learn, How it works, Pricing and FAQ, a
   for (const name of ["Scorecard", "Learn", "Pricing"]) await expect(sheet.getByRole("link", { name, exact: true })).toBeVisible();
   await expect(sheet.getByRole("link", { name: "How it works (opens in a new tab)" })).toHaveAttribute("href", "https://fanmco.netlify.app/#how");
   await expect(sheet.getByRole("link", { name: "FAQ (opens in a new tab)" })).toHaveAttribute("href", "https://fanmco.netlify.app/#faq");
-  await expect(sheet).toContainText("Coming soon");
+  await expect(sheet.getByRole("link", { name: /Village/ })).toHaveAttribute("href", "#/village");
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
   await expect(open).toBeFocused();

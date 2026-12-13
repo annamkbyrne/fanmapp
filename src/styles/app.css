@@ -792,3 +792,6 @@ body.menu-open { overflow: hidden; }
 .mine__status { font-size: var(--text-subhead); color: var(--color-text-secondary); }
 .mentor__safety .btn, .village .toolbar .btn { min-height: var(--target-min); }
 .village .toolbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.clinic__member { font-size: var(--text-subhead); }
+.clinic__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.clinic .clinic__plans { color: var(--fanm-paper); min-height: var(--target-min); }

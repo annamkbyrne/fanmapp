@@ -556,9 +556,9 @@
   "village.path.pods.title": "Join a pod",
   "village.path.pods.body": "Small groups of 4 to 6 founders. Twice a month, 1 hour.",
   "village.path.pods.cta": "See pods",
-  "village.clinic.kicker": "Every month",
+  "village.clinic.kicker": "Every month · Member and Founding",
   "village.clinic.title": "Funding clinic",
-  "village.clinic.body": "This one is real, not a sample. Once a month, on the third Wednesday. Bring your questions about grants, loans and getting funding-ready. It's free to save a seat, and we can't promise any funding.",
+  "village.clinic.body": "This one is real, not a sample. A live clinic once a month, on the third Wednesday. Bring your questions about grants, loans and getting funding-ready. We can't promise any funding.",
   "village.clinic.next": "Next clinic: {date}",
   "village.clinic.cta": "Save my seat",
   "village.mine.title": "Your requests",
@@ -667,5 +667,7 @@
   "village.join.others": "See other pods",
   "village.join.oneAtATime": "You've asked to join {title}. Members join 1 pod at a time.",
   "village.join.error.why": "Add a few words about why this pod fits.",
-  "village.join.error.rules": "Check the box to agree to the ground rules."
+  "village.join.error.rules": "Check the box to agree to the ground rules.",
+  "village.clinic.member": "Live clinics are for the 2 paid plans, Member and Founding. Saving a seat is free and there's no payment today.",
+  "village.clinic.plans": "See the plans"
 }

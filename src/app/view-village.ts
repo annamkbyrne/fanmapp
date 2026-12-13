@@ -74,7 +74,13 @@ export const viewVillage: View = (main, ctx) => {
     h("h2", { id: "clinic-h", class: "section-title" }, t("village.clinic.title")),
     h("p", null, t("village.clinic.body")),
     h("p", { class: "clinic__next" }, t("village.clinic.next", { date: `${new Date(clinicDate + "T00:00:00Z").toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}, ${longDate(clinicDate)}` })),
-    h("a", { class: "btn btn--primary", href: CLINIC_URL, target: "_blank", rel: "noopener noreferrer" }, t("village.clinic.cta"), h("span", { class: "sr-only" }, ` ${t("common.opensNewTab")}`), icon("external")),
+    h("p", { class: "clinic__member", "data-testid": "clinic-member" }, t("village.clinic.member")),
+    h(
+      "div",
+      { class: "clinic__actions" },
+      h("a", { class: "btn btn--primary", href: CLINIC_URL, target: "_blank", rel: "noopener noreferrer" }, t("village.clinic.cta"), h("span", { class: "sr-only" }, ` ${t("common.opensNewTab")}`), icon("external")),
+      h("a", { class: "btn btn--text clinic__plans", href: "#/plan" }, t("village.clinic.plans")),
+    ),
   );
 
   const mine: Node[] = [];
