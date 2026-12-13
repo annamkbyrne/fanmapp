@@ -37,6 +37,6 @@ You may need to file a Form 1099-NEC for contractors you pay during the year. Th
 
 ## When to get help
 
-Not sure about a worker? Ask before you hire. The IRS also has a process for asking. A tax pro or lawyer can help. The Florida SBDC (floridasbdc.org) and SCORE (score.org) offer free guidance, and the SBA (sba.gov) has hiring guides.
+Not sure about a worker? Ask before you hire. The IRS has a form for asking, called Form SS-8. You or the worker can file it, and it can take many months to get an answer. A tax pro or lawyer can help. The Florida SBDC (floridasbdc.org) and SCORE (score.org) offer free guidance, and the SBA (sba.gov) has hiring guides.
 
 **Do this this week:** Write down every person you paid for work this year. Beside each name, note whether you have a W-9 and a written agreement. Ask for any that are missing.

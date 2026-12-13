@@ -5,7 +5,7 @@ topic: marketing
 
 _A free Google Business Profile helps nearby customers find you when they search._
 
-When someone searches "braids near me" or "caterer in Fort Lauderdale," Google shows a short list of local businesses. You can be on that list. It costs nothing. It takes about an hour to set up.
+When someone searches "braids near me" or "caterer in Fort Lauderdale," Google shows a short list of local businesses. You can be on that list. It costs nothing, and you can set it up in one sitting.
 
 ## What a Google Business Profile is
 
@@ -36,7 +36,7 @@ Reviews help new customers feel safe choosing you. Ask in a simple way:
 
 This is a hard line. Do not pay for reviews. Do not write reviews for your own business. Do not ask friends who never used your service to post. Do not offer a gift or discount in exchange for a good review.
 
-The Federal Trade Commission (FTC) has a rule on fake reviews that began in 2024. It can mean big fines. Platforms can also remove your reviews or your listing. Read the FTC's plain answers here: https://www.ftc.gov/business-guidance/resources/consumer-reviews-testimonials-rule-questions-answers.
+The Federal Trade Commission (FTC) has a rule on fake reviews that took effect in October 2024. Breaking it can lead to fines. Platforms can also remove your reviews or your listing. Read the FTC's plain answers here: https://www.ftc.gov/business-guidance/resources/consumer-reviews-testimonials-rule-questions-answers.
 
 Honest reviews, even a few, are worth more than a pile of fake ones.
 

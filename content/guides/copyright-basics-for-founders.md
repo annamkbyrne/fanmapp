@@ -18,7 +18,7 @@ Copyright protects original creative work, like writing, photos, music, art, vid
 
 ## Why register
 
-Registering is not required for copyright to exist. But for a US work, you generally must register before you can sue someone for infringement. Registration also creates a public record. Learn how at https://www.copyright.gov/registration/. Check that page for current steps and fees.
+Registering is not required for copyright to exist. But for a US work, you must register before you can sue someone for infringement in federal court. Registration also creates a public record. Learn how at https://www.copyright.gov/registration/. Check that page for current steps and fees.
 
 ## Do not use images you find online
 
@@ -34,7 +34,7 @@ Safer options:
 
 ## When you hire a designer
 
-If you pay a designer for a logo, do not assume you own it. In many cases the creator keeps the copyright unless a written agreement says otherwise. Get a short written agreement that transfers the copyright to your business. It should cover:
+If you pay a freelance designer for a logo, do not assume you own it. A freelancer usually keeps the copyright unless there is a signed written transfer (an "assignment"). A "work made for hire" agreement can also work, but just for certain kinds of work, and a logo may not qualify. A written assignment is the safer path. Get a short written agreement that transfers the copyright to your business. It should cover:
 
 - What the designer made.
 - That all rights pass to your business after payment.

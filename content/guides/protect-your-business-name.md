@@ -36,10 +36,10 @@ Federal registration is done through the USPTO. It takes time and has fees, and 
 After you file, you may get mail or email that looks like a USPTO notice. Some are from private companies that want to sell you services or fees. They may use official-looking names and seals.
 
 - Check who sent it. Look at the return address and email domain.
-- Real USPTO emails end in uspto.gov.
+- Real USPTO emails come from an address that ends in @uspto.gov. Watch for look-alikes, such as uspto.com or uspto.org.
 - Do not pay a bill from a letter you did not expect. Look into it before you pay.
 
-The USPTO lists examples and tips here: https://www.uspto.gov/trademarks/protect/caution-misleading-notices.
+The USPTO lists examples and tips here: https://www.uspto.gov/trademarks/basics/caution-misleading-notices.
 
 If you are unsure, call the USPTO using the phone number on its website, not a number from the letter.
 

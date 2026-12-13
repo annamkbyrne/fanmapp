@@ -7,7 +7,7 @@ _Five steps to set up your business the right way in Miami-Dade, Broward or Palm
 
 Setting up can feel like a maze. Take it one item at a time. Not every item applies to every business, so read each one and check what fits yours. This is not legal or tax advice.
 
-## 1. Get your EIN
+## Step 1: Get your EIN
 
 An EIN is your business tax ID from the IRS. It is free. Get it here: https://www.irs.gov/businesses/small-businesses-self-employed/get-an-employer-identification-number.
 
@@ -15,19 +15,19 @@ An EIN is your business tax ID from the IRS. It is free. Get it here: https://ww
 
 Save the confirmation letter. You will use the number for banking, grants and taxes.
 
-## 2. Register a fictitious name (DBA) if you need one
+## Step 2: Register a fictitious name (DBA) if you need one
 
 A DBA ("doing business as") is a name you trade under that is different from your legal name. For example, if your legal name is Jane Smith and you sell as "Sweet Jane Bakes," you may need to register that name. In Florida, this is done through Sunbiz (https://dos.fl.gov/sunbiz/). If your LLC name is the name you use, you may not need this. Check on Sunbiz.
 
-## 3. Get your local business tax receipt
+## Step 3: Get your local business tax receipt
 
 Counties and cities in Florida usually require a local business tax receipt to operate. Rules differ by place and by type of business. Check with your county and city. Ask what you need, what zoning rules apply and how to renew. Do not assume one office covers both. Home-based businesses often need one too.
 
-## 4. Register for Florida sales tax if you sell taxable goods or services
+## Step 4: Register for Florida sales tax if you sell taxable goods or services
 
 If you sell goods or services that are taxable in Florida, you usually must register with the Florida Department of Revenue. Start at https://floridarevenue.com/taxes/taxesfees/Pages/sales_tax.aspx. Not sure if what you sell is taxable? Ask the Department of Revenue or a tax pro before you make a sale.
 
-## 5. Open a business bank account
+## Step 5: Open a business bank account
 
 Keep business money in its own account. Bring your ID, your EIN and your formation papers if you have them. Call the bank ahead to ask what it needs.
 

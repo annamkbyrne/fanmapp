@@ -16,7 +16,7 @@ Add people who said yes, and no one else. Good ways to ask:
 - A link in your social bio.
 - A simple question at checkout: "Want our monthly tips and offers by email?"
 
-Do not buy a list. Do not copy emails from a website. Do not add people just because they once emailed you a question. Ask them first.
+Do not buy a list. Do not copy emails from a website. Do not add people just because they once emailed you a question. Ask them before you add them.
 
 ## Know the CAN-SPAM rules
 
@@ -24,10 +24,10 @@ CAN-SPAM is the federal law for business email. The Federal Trade Commission (FT
 
 - **Be honest about who you are.** Your "From" name and email must be real.
 - **Use an honest subject line.** It must match what is inside. No tricks.
-- **Include your physical address.** A street address or a P.O. box you have registered both work in most cases.
-- **Make unsubscribing easy.** Add a clear link in every email.
-- **Honor opt-outs within 10 business days.** Do it sooner if you can. Do not charge a fee or ask for more than an email address.
-- **Say it is an ad when it is one.** If the email sells something, be clear about it.
+- **Include your physical address.** Use a street address, a P.O. box you registered with the US Postal Service, or a private mailbox you registered with a mail receiving agency. A box you have not registered does not count.
+- **Make unsubscribing easy.** Add a clear link in every email. It must keep working for at least 30 days after you send.
+- **Honor opt-outs within 10 business days.** Do it sooner if you can. Do not charge a fee or ask for more than an email address. Never sell or share the address of someone who opted out.
+- **Say it is an ad when it is one.** An email that sells or promotes something must clearly say it is an ad. The law gives you room on how. There is an exception when the person clearly agreed to get your messages. Do not count on it. Check the FTC guide for how it applies to you.
 
 The rules apply to all commercial email, even to a small list. Check the FTC guide for the full list. If you are not sure, ask a lawyer or a free advisor.
 

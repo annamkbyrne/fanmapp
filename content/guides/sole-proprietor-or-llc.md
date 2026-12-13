@@ -18,7 +18,7 @@ This is liability. If a customer is hurt or you owe a large debt, who pays? As a
 
 ## Question 2: How will I be taxed?
 
-A single-owner LLC is usually taxed like a sole proprietorship by default. The business income flows to your personal return. LLCs can also choose different tax treatment. Ask a tax pro what fits your income and plans.
+By default, the IRS treats a single-owner LLC as a "disregarded entity." That means the LLC does not pay income tax on its own. The business income flows to your personal return, much like a sole proprietorship. Some rules differ, such as taxes for employees. LLCs can also choose different tax treatment. Ask a tax pro what fits your income and plans.
 
 ## Question 3: What paperwork can I handle?
 

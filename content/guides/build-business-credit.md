@@ -3,13 +3,13 @@ topic: funding
 ---
 # Build business credit
 
-_Good credit habits can open doors to loans and better terms. Start with free steps._
+_Good credit habits can help when you apply for loans. Start with free steps._
 
 Lenders want to know if you pay what you owe. Business credit is a record of that. For a small business, your own personal credit matters too. Here is how to build both, without paying for help you do not need. No one can promise a loan. This guide shows habits that help.
 
 ## Pay on time
 
-This is the biggest habit. Pay vendors, suppliers, rent and bills by the due date. Set up reminders or autopay for fixed bills. If cash is tight, call before the due date and ask for a plan. Many vendors will work with you.
+This is the biggest habit. Pay vendors, suppliers, rent and bills by the due date. Set up reminders or autopay for fixed bills. If cash is tight, call before the due date and ask for a plan. Some vendors will work with you.
 
 ## Keep a business account
 
@@ -31,7 +31,7 @@ Be careful of look-alike sites that ask for payment or sell "credit repair." Fre
 
 ## Get a D-U-N-S number
 
-A D-U-N-S number is a nine-digit ID for your business from Dun & Bradstreet. Some lenders, large buyers and grant programs ask for it. It is free. Request it at https://www.dnb.com/duns/get-a-duns.html. You never need to pay for it. If a site asks for money, close it.
+A D-U-N-S number is a nine-digit ID for your business from Dun & Bradstreet. Some lenders, large buyers and grant programs ask for it. It is free. Request it at https://www.dnb.com/duns/get-a-duns.html. Paid rush options may be offered, but you do not have to pay to get a number. If a site says you must pay, close it.
 
 ## Other steps
 
@@ -42,7 +42,7 @@ A D-U-N-S number is a nine-digit ID for your business from Dun & Bradstreet. Som
 
 ## Be patient
 
-Credit builds over months and years. Quick fixes that cost money are a red flag. A real lender never asks you to pay a fee to "release" a loan before you get it.
+Credit builds over months and years. Quick fixes that cost money are a red flag. Be wary of anyone who asks you to pay a fee to "release" a loan before you get it. That is a common scam sign.
 
 ## Free help
 

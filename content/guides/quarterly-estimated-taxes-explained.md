@@ -22,7 +22,7 @@ Payments are usually due four times a year:
 - Mid-April
 - Mid-June
 - Mid-September
-- Mid-January
+- Mid-January (of the next year)
 
 The exact days can change when a date falls on a weekend or holiday. Check the IRS page for this year's dates and put them in your phone.
 
@@ -33,7 +33,7 @@ The exact days can change when a date falls on a weekend or holiday. Check the I
 
 ## Florida has no state personal income tax
 
-Florida does not tax personal income. That means you do not file a state personal income tax return. You may still owe other Florida taxes, such as sales tax. See the setup checklist for South Florida.
+Florida does not tax personal income. That means you do not file a state personal income tax return. You may still owe other Florida taxes, such as sales tax. Some business types, such as a corporation, may owe Florida corporate income tax. Ask a tax pro which applies to you. See the setup checklist for South Florida.
 
 ## Set money aside as you go
 
