@@ -118,10 +118,12 @@ describe("match: exclusions", () => {
   });
 
   it("excludes any application fee", () => {
-    expect(match(profile(), [listing({ applicationFee: 25 })], TODAY)).toEqual([]);
-    expect(match(profile(), [listing({ applicationFee: 0.01 })], TODAY)).toEqual([]);
-    expect(match(profile(), [listing({ applicationFee: Number.NaN })], TODAY)).toEqual([]);
-    expect(match(profile(), [listing({ applicationFee: 0 })], TODAY)[0].reasons).toContain("Free to apply");
+    // The schema types the fee as 0; the matcher still defends against bad data.
+    const fee = (n: number) => listing({ applicationFee: n as unknown as Listing["applicationFee"] });
+    expect(match(profile(), [fee(25)], TODAY)).toEqual([]);
+    expect(match(profile(), [fee(0.01)], TODAY)).toEqual([]);
+    expect(match(profile(), [fee(Number.NaN)], TODAY)).toEqual([]);
+    expect(match(profile(), [fee(0)], TODAY)[0].reasons).toContain("Free to apply");
   });
 
   it("excludes a county mismatch", () => {
