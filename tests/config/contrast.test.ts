@@ -11,8 +11,17 @@ const darkEnd = css.indexOf("@media (prefers-contrast: more)");
 const lightCss = css.slice(css.indexOf(":root {"), darkStart);
 const darkCss = css.slice(darkStart, darkEnd);
 
-const light = readTokens(lightCss);
-const dark = { ...light, ...readTokens(darkCss) };
+// Tokens may alias another token (for example --color-accent: var(--fanm-plum-700)). Resolve them.
+function withAliases(css: string, base: Record<string, string>): Record<string, string> {
+  const out = { ...base, ...readTokens(css) };
+  for (const m of css.matchAll(/--([\w-]+):\s*var\(--([\w-]+)\)\s*;/g)) {
+    const target = out[m[2]!];
+    if (target) out[m[1]!] = target;
+  }
+  return out;
+}
+const light = withAliases(lightCss, {});
+const dark = withAliases(darkCss, light);
 const themes = { light, dark } as const;
 
 type Pair = [fg: string, bg: string];
