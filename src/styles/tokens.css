@@ -1,0 +1,268 @@
+/* ==========================================================================
+   FANM design tokens (v1)  ·  src/styles/tokens.css  ·  owner: Sable
+
+   A Liquid Glass-STYLE system for the web. We evoke the idea (translucent
+   chrome, depth, soft light). We ship no Apple assets, no SF fonts, no SF
+   Symbols, and nothing here implies Apple affiliation.
+
+   RULES
+   - Plain CSS, no build step, no external fonts or URLs, no inline styles.
+   - Every color, size and duration in app.css should be one of these tokens.
+   - Glass is for chrome only (tab bar, header, sheets, floating cards).
+     Feed cards, forms, guides and listing detail stay opaque (--color-surface).
+   - Color is never the only signal. Stage pills, deadline urgency and the
+     Fanm Verified mark always carry a text label too.
+   - Dark mode follows the system (prefers-color-scheme). No manual toggle in v1.
+   - The accent (plum) is for the primary action, links, focus and the Fanm
+     Verified mark. Do not use it as decoration.
+
+   CONTRAST (WCAG 2.2 AA; computed with the WCAG relative-luminance formula)
+   Targets: body text 4.5:1, large text 3:1, UI parts and focus rings 3:1.
+
+   Light                         on --color-bg   on --color-surface
+     --color-text                   16.1            17.2
+     --color-text-secondary          6.7             7.2
+     --color-accent (text/link)      9.8            10.5
+     --color-success                 6.1             6.5
+     --color-warning                 6.4             6.8
+     --color-danger                  7.0             7.5
+     --color-border-strong (UI)      4.3             4.6
+     --color-on-accent on accent    10.5
+   Light soft fills (text on them): accent-soft 8.7 (accent) / 14.2 (text);
+     success-soft 5.7; warning-soft 5.9; danger-soft 6.3; muted 6.1 (secondary).
+
+   Dark                          on --color-bg   on --color-surface
+     --color-text                   16.8            15.1
+     --color-text-secondary          9.0             8.1
+     --color-accent (text/link)      9.6             8.7
+     --color-success                10.0*            9.5
+     --color-warning                 9.9*            9.3
+     --color-danger                  8.3*            7.8
+     --color-border-strong (UI)      5.4             4.9
+     --color-on-accent on accent     8.8
+     (* approximate; all well above 4.5)
+   Dark soft fills: accent-soft 7.7 (accent) / 7.2 (secondary); success-soft 8.0;
+     warning-soft 7.5; danger-soft 7.0.
+
+   WORST-CASE GLASS (text on the translucent tint over the worst backdrop:
+   pure black behind light glass, pure white behind dark glass)
+     Light bar  (85% white):   text 12.2 · secondary 5.1 · accent 7.4
+     Dark bar   (88% #1e1b21): text 10.1 · secondary 5.4 · accent 5.8
+   Sheet and card tints are more opaque, so they only do better. Keep the
+   tint alphas at or above these values or re-run the numbers.
+
+   Not for text or UI: --fanm-gold-500 (about 3.0:1 on white). Decorative
+   fills only, and only with dark text on top (5.8:1).
+
+   --------------------------------------------------------------------------
+   TOKEN INDEX
+   Brand        --fanm-plum-700 --fanm-plum-500 --fanm-gold-500
+   Color        --color-bg --color-bg-muted --color-surface --color-surface-raised
+                --color-text --color-text-secondary
+                --color-accent --color-accent-pressed --color-accent-soft --color-on-accent
+                --color-success --color-success-soft --color-warning --color-warning-soft
+                --color-danger --color-danger-soft
+                --color-border --color-border-strong --color-scrim --color-focus
+   Glass        --glass-tint-bar --glass-tint-sheet --glass-tint-card
+                --glass-blur-bar --glass-blur-sheet --glass-blur-card --glass-saturate
+                --glass-border --glass-highlight --glass-shadow --glass-shadow-up
+   Type         --font-sans
+                --text-large-title (34) --text-title1 (28) --text-title2 (22)
+                --text-body (17) --text-subhead (15) --text-footnote (13, the floor)
+                --leading-tight --leading-snug --leading-body
+                --weight-regular (400) --weight-semibold (600) --weight-bold (700)
+   Spacing      --space-1 (4) 2 (8) 3 (12) 4 (16) 5 (20) 6 (24) 8 (32) 10 (40) 12 (48)
+   Radii        --radius-sm --radius-md --radius-lg --radius-xl --radius-pill
+   Shadows      --shadow-sm --shadow-md --shadow-lg
+   Motion       --dur-fast --dur-base --dur-slow --ease-standard --ease-spring
+                (all durations become 0ms under prefers-reduced-motion)
+   Z layers     --z-base --z-raised --z-sticky --z-bar --z-scrim --z-sheet --z-toast
+   Layout       --target-min (44px) --target-wcag-min (24px) --content-max
+                --bar-height --tabbar-height
+                --safe-top --safe-right --safe-bottom --safe-left
+   Focus        --focus-ring-width --focus-ring-offset
+
+   SEMANTIC STAGE PILL COLORS (always with a text label)
+     saved     -> --color-bg-muted   + --color-text
+     applying  -> --color-warning-soft + --color-warning
+     submitted -> --color-accent-soft + --color-accent
+     funded    -> --color-success-soft + --color-success
+     declined  -> --color-danger-soft + --color-danger
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---- Brand (warm plum and gold) ---- */
+  --fanm-plum-700: #5b2a6e;
+  --fanm-plum-500: #8a3fa6;
+  --fanm-gold-500: #c98a12; /* decorative only; see note above */
+
+  /* ---- Color: light ---- */
+  --color-bg: #faf7f2;                 /* warm paper page background */
+  --color-bg-muted: #f1ece4;           /* quiet fills: "Saved" pill, input wells */
+  --color-surface: #ffffff;            /* opaque content: cards, forms, guides */
+  --color-surface-raised: #ffffff;     /* menus and popovers on top of surface */
+  --color-text: #1d1a1f;
+  --color-text-secondary: #5c5560;
+  --color-accent: var(--fanm-plum-700);
+  --color-accent-pressed: #471f58;
+  --color-accent-soft: #f1e6f6;
+  --color-on-accent: #ffffff;
+  --color-success: #1e6b3a;
+  --color-success-soft: #e3f3e8;
+  --color-warning: #8a4b00;
+  --color-warning-soft: #fbeed8;
+  --color-danger: #a1232b;
+  --color-danger-soft: #fbe5e6;
+  --color-border: rgb(29 26 31 / 0.12);   /* decorative hairlines only */
+  --color-border-strong: #7a727e;         /* input and control outlines (3:1+) */
+  --color-scrim: rgb(0 0 0 / 0.4);
+  --color-focus: var(--color-accent);
+
+  /* ---- Glass (chrome only) ---- */
+  /* Tint alphas are chosen so text passes AA over the worst backdrop. */
+  --glass-tint-bar: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  --glass-tint-sheet: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  --glass-tint-card: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  --glass-blur-bar: 20px;
+  --glass-blur-sheet: 28px;
+  --glass-blur-card: 16px;
+  --glass-saturate: 1.6;
+  --glass-border: rgb(29 26 31 / 0.1);
+  --glass-highlight: rgb(255 255 255 / 0.7);
+  --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.12);
+  --glass-shadow-up: 0 -8px 32px rgb(0 0 0 / 0.14);
+
+  /* ---- Type: system stack, rem so browser text size scales it ---- */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-large-title: 2.125rem; /* 34 */
+  --text-title1: 1.75rem;       /* 28 */
+  --text-title2: 1.375rem;      /* 22 */
+  --text-body: 1.0625rem;       /* 17 */
+  --text-subhead: 0.9375rem;    /* 15 */
+  --text-footnote: 0.8125rem;   /* 13, our floor; never smaller */
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-body: 1.5;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ---- Spacing (4px base; px so touch layouts stay predictable) ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* ---- Radii ---- */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* ---- Shadows (soft, for opaque content) ---- */
+  --shadow-sm: 0 1px 2px rgb(29 26 31 / 0.08);
+  --shadow-md: 0 4px 16px rgb(29 26 31 / 0.1);
+  --shadow-lg: 0 12px 40px rgb(29 26 31 / 0.16);
+
+  /* ---- Motion (200-300 ms, springy; zeroed under reduced motion) ---- */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 300ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* ---- Z layers ---- */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-bar: 200;     /* header and tab bar */
+  --z-scrim: 300;
+  --z-sheet: 400;
+  --z-toast: 500;
+
+  /* ---- Layout and targets ---- */
+  --target-min: 44px;       /* every tap target */
+  --target-wcag-min: 24px;  /* WCAG 2.5.8 absolute floor, for dense inline links */
+  --content-max: 40rem;
+  --bar-height: 3.5rem;     /* top bar content height, excluding safe area */
+  --tabbar-height: 4rem;    /* tab bar content height, excluding safe area */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* ---- Focus ring (3:1+ on every surface, including worst-case glass) ---- */
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+}
+
+/* ---- Dark ---- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #121014;
+    --color-bg-muted: #28242c;
+    --color-surface: #1e1b21;
+    --color-surface-raised: #28242c;
+    --color-text: #f4f0f6;
+    --color-text-secondary: #b9b0bd;
+    --color-accent: #d9a7ec;
+    --color-accent-pressed: #c58ede;
+    --color-accent-soft: #2d2233;
+    --color-on-accent: #1d1a1f;
+    --color-success: #7fd49b;
+    --color-success-soft: #17301f;
+    --color-warning: #f2b45a;
+    --color-warning-soft: #3a2a10;
+    --color-danger: #ff8f96;
+    --color-danger-soft: #3b1c1f;
+    --color-border: rgb(244 240 246 / 0.14);
+    --color-border-strong: #8f8694;
+    --color-scrim: rgb(0 0 0 / 0.6);
+
+    /* Dark glass needs more tint to keep text AA over a white backdrop. */
+    --glass-tint-bar: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    --glass-tint-sheet: color-mix(in srgb, var(--color-surface) 95%, transparent);
+    --glass-tint-card: color-mix(in srgb, var(--color-surface) 92%, transparent);
+    --glass-border: rgb(255 255 255 / 0.16);
+    --glass-highlight: rgb(255 255 255 / 0.12);
+    --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
+    --glass-shadow-up: 0 -8px 32px rgb(0 0 0 / 0.55);
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 4px 16px rgb(0 0 0 / 0.45);
+    --shadow-lg: 0 12px 40px rgb(0 0 0 / 0.6);
+  }
+}
+
+/* ---- More contrast: secondary text becomes primary, borders get strong ---- */
+@media (prefers-contrast: more) {
+  :root {
+    --color-text-secondary: var(--color-text);
+    --color-border: var(--color-border-strong);
+    --focus-ring-width: 4px;
+  }
+}
+
+/* ---- Reduced motion: no durations, so nothing animates ---- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}
+
+/* ---- Forced colors: the browser owns color; point focus at system colors ---- */
+@media (forced-colors: active) {
+  :root {
+    --color-focus: Highlight;
+  }
+}

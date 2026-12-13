@@ -1,0 +1,182 @@
+/* ==========================================================================
+   FANM Liquid Glass materials (v1)  ·  src/styles/glass.css  ·  owner: Sable
+   Requires tokens.css (load it first). Plain CSS, no inline styles needed.
+
+   Liquid Glass-STYLE, not Apple's: no Apple assets, fonts or symbols.
+
+   WHERE GLASS GOES: chrome only. Header, tab bar, sheets, floating cards
+   (toast, install helper). NEVER behind long text, forms, feed cards, guides
+   or listing detail: those use --color-surface (opaque).
+   BUDGET: at most 2 blurred layers on screen at once (header + tab bar; a
+   sheet replaces them visually). Blur is costly on low-end Android.
+
+   CLASSES
+   .glass            Base material. Solid by default; becomes translucent only
+                     when the browser supports backdrop-filter AND color-mix.
+                     Sets color to --color-text. Use inside it: --color-text,
+                     --color-text-secondary, --color-accent (all AA on worst case).
+   .glass--bar       Header or tab bar. Square, full width, hairline on the
+                     inner edge only. Blur 20px, tint 85% light / 88% dark.
+   .glass--bottom    Modifier for .glass--bar: hairline moves to the TOP edge
+                     (use on the tab bar). Pad with var(--safe-bottom).
+   .glass--floating  Modifier for .glass--bar: detached pill with a full border
+                     and shadow (floating tab bar). Add your own margin/inset.
+   .glass--sheet     Bottom sheet. Rounded top corners, upward shadow. Most
+                     opaque tint (94% light / 95% dark) because sheets hold short
+                     forms. Still keep long text out of it.
+   .glass--card      Small floating card (toast, install helper). Not for feed
+                     cards. Those are opaque .card in app.css.
+
+   FALLBACKS (every glass surface becomes a solid, bordered surface)
+   - no backdrop-filter or no color-mix       -> solid --color-surface
+   - prefers-reduced-transparency: reduce      -> solid --color-surface
+   - prefers-contrast: more                    -> solid, strong border, no shadow
+   - forced-colors: active                     -> Canvas / CanvasText, no effects
+   - prefers-reduced-motion: reduce            -> no transitions
+
+   CONTRAST: tint alphas in tokens.css were measured against the worst backdrop
+   (black behind light glass, white behind dark glass). See tokens.css header.
+   ========================================================================== */
+
+/* ---- Base: solid first, so text is always readable if nothing below applies ---- */
+.glass {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  transition: background-color var(--dur-base) var(--ease-standard);
+}
+
+/* Variant geometry (applies in every mode, including fallbacks) */
+.glass--bar {
+  border-width: 0;
+  border-block-end-width: 1px;
+  border-radius: 0;
+  box-shadow: none;
+}
+.glass--bottom {
+  border-block-end-width: 0;
+  border-block-start-width: 1px;
+}
+.glass--floating {
+  border-width: 1px;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
+}
+.glass--sheet {
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  border-block-end-width: 0;
+  box-shadow: var(--shadow-lg);
+}
+.glass--card {
+  border-radius: var(--radius-lg);
+}
+
+/* ---- Enhancement: real glass, only where the browser can do all of it ---- */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))
+  and (background: color-mix(in srgb, red 50%, transparent)) {
+  .glass {
+    background: var(--glass-tint-card);
+    -webkit-backdrop-filter: blur(var(--glass-blur-card)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-card)) saturate(var(--glass-saturate));
+    border-color: var(--glass-border);
+    /* top highlight + soft shadow = the "lit edge" */
+    box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+  }
+  .glass--bar {
+    background: var(--glass-tint-bar);
+    -webkit-backdrop-filter: blur(var(--glass-blur-bar)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-bar)) saturate(var(--glass-saturate));
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+  }
+  .glass--bottom {
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+  }
+  .glass--floating {
+    box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+  }
+  .glass--sheet {
+    background: var(--glass-tint-sheet);
+    -webkit-backdrop-filter: blur(var(--glass-blur-sheet)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-sheet)) saturate(var(--glass-saturate));
+    box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow-up);
+  }
+  .glass--card {
+    background: var(--glass-tint-card);
+  }
+}
+
+/* ---- Fallback: browser lacks backdrop-filter (explicit, belt and braces) ---- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass--bar,
+  .glass--sheet,
+  .glass--card {
+    background: var(--color-surface);
+  }
+}
+
+/* ---- Fallback: user asked for less transparency ---- */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass--bar,
+  .glass--sheet,
+  .glass--card {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--color-border);
+  }
+}
+
+/* ---- Fallback: user asked for more contrast ---- */
+@media (prefers-contrast: more) {
+  .glass,
+  .glass--bar,
+  .glass--sheet,
+  .glass--card {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--color-text);
+    box-shadow: none;
+  }
+  .glass--bar {
+    border-block-end-width: 2px;
+  }
+  .glass--bottom {
+    border-block-end-width: 0;
+    border-block-start-width: 2px;
+  }
+  .glass--floating,
+  .glass--card {
+    border-width: 2px;
+  }
+  .glass--sheet {
+    border-width: 2px;
+    border-block-end-width: 0;
+  }
+}
+
+/* ---- Forced colors (Windows High Contrast and similar): system colors only ---- */
+@media (forced-colors: active) {
+  .glass,
+  .glass--bar,
+  .glass--sheet,
+  .glass--card {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+/* ---- Reduced motion: no transitions ---- */
+@media (prefers-reduced-motion: reduce) {
+  .glass {
+    transition: none;
+  }
+}
