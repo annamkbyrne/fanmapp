@@ -1,6 +1,7 @@
 // FANM app entry. Plain TypeScript and DOM. Boots the shell, then routes by hash.
 import { isoDateLocal } from "../shared/matcher.ts";
 import { onUpdateAvailable, applyUpdate, registerServiceWorker } from "../pwa/register.ts";
+import { captureAuthReturn } from "./auth.ts";
 import { announce, clearToast, forgetBanners, refreshBanners, showUpdateToast } from "./chrome.ts";
 import type { Ctx, View } from "./ctx.ts";
 import { getListings, getMessages } from "./data.ts";
@@ -241,6 +242,7 @@ function boot(): void {
 
   registerServiceWorker();
   onUpdateAvailable(() => showUpdateToast(applyUpdate));
+  captureAuthReturn(); // before the router tidies "?auth=ok" out of the address
   route_();
 }
 

@@ -60,6 +60,13 @@ export function startServer(port) {
       }
       if (path.includes("\0")) { res.writeHead(400).end("bad request"); return; }
       // The app's API lives in Netlify Functions, which this server does not run. Tests mock /api/* with page.route().
+      // /api/auth/me answers like a deploy with no Supabase settings, so accounts are off by default.
+      // (A page.route() mock for it would turn off the service worker in Chromium and break the offline tests.)
+      if (path === "/api/auth/me") {
+        res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+        res.end(JSON.stringify({ configured: false, signedIn: false }));
+        return;
+      }
       if (path.startsWith("/api/")) {
         res.writeHead(404, { "content-type": "application/json", "cache-control": "no-store" });
         res.end(JSON.stringify({ code: "not_mocked", message: "No function runs in the e2e server. Mock this route." }));

@@ -3,6 +3,7 @@ import { WEBSITE_URL } from "./view-learn.ts";
 import { isoDateLocal } from "../shared/matcher.ts";
 import type { County, Listing, Need, Profile, ShortlistItem, ShortlistStage, Stage } from "../shared/types.ts";
 import { canPrompt as canPromptNow, isIOS, isIOSSafariBrowser, isStandalone, onInstallChange, prompt } from "../pwa/install.ts";
+import { getAuth, signInHref, signOut, takeAuthReturn, type AuthState } from "./auth.ts";
 import { announce } from "./chrome.ts";
 import { banner, choiceRow, deadlineLines, errorState, hideError, pageFooter, pageHeading, skeletonCards, stageIcon } from "./components.ts";
 import { SCAM_GUIDE_SLUG } from "./config.ts";
@@ -50,6 +51,49 @@ export const viewMe: View = (main, ctx) => {
       ),
     );
   };
+  // ================= account (Sign in with Google, ADR 0003) =================
+  // Hidden until we know, and hidden for good when accounts aren't set up on this deploy.
+  const accountSection = h("section", { "aria-labelledby": "account-h", "data-testid": "me-account", hidden: true });
+  const accountStatus = h("p", { class: "sr-only", role: "status" });
+  const renderAccount = (state: AuthState, note?: string) => {
+    accountSection.hidden = state.status === "off";
+    if (state.status === "off") return accountSection.replaceChildren();
+    const head = h("h2", { id: "account-h", class: "section-title" }, t("me.account.title"));
+    const noteEl = note ? h("p", { class: "hint", "data-testid": "me-account-note" }, note) : null;
+    if (state.status === "in") {
+      const who = state.user.email ?? state.user.name;
+      const out = h("button", { type: "button", class: "btn btn--secondary", "data-testid": "me-signout" }, t("me.account.signOut"));
+      out.addEventListener("click", async () => {
+        out.setAttribute("aria-disabled", "true");
+        const ok = await signOut();
+        if (ok) {
+          renderAccount({ status: "out" }, t("me.account.signedOut"));
+          accountStatus.textContent = t("me.account.signedOut");
+          accountSection.querySelector<HTMLElement>("[data-testid='me-signin']")?.focus();
+        } else {
+          out.removeAttribute("aria-disabled");
+          accountStatus.textContent = t("me.account.signOutFailed");
+          announce(t("me.account.signOutFailed"));
+        }
+      });
+      accountSection.replaceChildren(head, h("div", { class: "card me-account" },
+        h("p", { class: "me-account__who", "data-testid": "me-account-who" }, who ? t("me.account.signedIn", { name: who }) : t("me.account.signedInNoName")),
+        noteEl, out), accountStatus);
+    } else {
+      accountSection.replaceChildren(head, h("div", { class: "card me-account" },
+        h("p", null, t("me.account.body")),
+        noteEl,
+        h("a", { class: "btn btn--secondary", href: signInHref("me"), "data-testid": "me-signin" }, t("auth.google"))), accountStatus);
+    }
+  };
+  const back = takeAuthReturn("me");
+  void getAuth().then((state) => {
+    if (!accountSection.isConnected) return; // she already moved on
+    const note = back?.outcome === "failed" ? t("auth.failed") : back?.outcome === "ok" && state.status === "in" ? t("me.account.welcome") : undefined;
+    renderAccount(state, note);
+    if (note) announce(note);
+  });
+
   const installHeading = h("h2", { id: "install-h", class: "section-title", tabindex: "-1" }, t("me.install.title"));
 
   // ================= profile =================
@@ -331,7 +375,7 @@ export const viewMe: View = (main, ctx) => {
     dataSection.replaceChildren(...kids);
   };
 
-  main.replaceChildren(h("div", { class: "view view--fade" }, banner(), h1, profileSection, planSection, shortlistSection, installSection, helpSection, dataSection, pageFooter()));
+  main.replaceChildren(h("div", { class: "view view--fade" }, banner(), h1, profileSection, planSection, accountSection, shortlistSection, installSection, helpSection, dataSection, pageFooter()));
   ctx.setTitle(t("title.me"));
   renderProfile();
   renderPlan();

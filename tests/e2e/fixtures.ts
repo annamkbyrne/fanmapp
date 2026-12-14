@@ -173,3 +173,25 @@ export const TABS = ["home", "funding", "learn", "agents", "me"] as const;
 export async function waitForApp(page: Page): Promise<void> {
   await expect(page.locator("main h1")).toBeVisible();
 }
+
+// ---- accounts (/api/auth/*) ----
+export type AuthMe = { configured: boolean; signedIn: boolean; user?: { email: string | null; name: string | null } };
+export const SIGNED_OUT: AuthMe = { configured: true, signedIn: false };
+export const SIGNED_IN: AuthMe = { configured: true, signedIn: true, user: { email: "founder@example.com", name: "Sample Founder" } };
+
+/** Accounts are off by default (tests/e2e/server.mjs). This answers /api/auth/me, and stops the Google redirect so tests never leave the app. Returns the sign-in URLs she was sent to. */
+export async function mockAuth(page: Page, me: AuthMe): Promise<{ signIns: string[]; logouts: number }> {
+  const seen = { signIns: [] as string[], logouts: 0 };
+  let current = me;
+  await page.route("**/api/auth/me", (route) => route.fulfill({ json: current, headers: { "cache-control": "no-store" } }));
+  await page.route("**/api/auth/google**", (route) => {
+    seen.signIns.push(route.request().url());
+    return route.fulfill({ status: 200, contentType: "text/plain", body: "google sign-in (mocked)" });
+  });
+  await page.route("**/api/auth/logout", (route) => {
+    seen.logouts++;
+    current = SIGNED_OUT;
+    return route.fulfill({ json: { signedIn: false } });
+  });
+  return seen;
+}

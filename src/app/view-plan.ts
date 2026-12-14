@@ -1,5 +1,7 @@
 // "Here's your plan": one suggested plan from her answers, right after onboarding (and from Me).
 // Everyone can start free. Paid buttons open the website's no-payment reservation form until Stripe exists.
+// When accounts are on, either button first offers "Create your account" (Google). "Not now" always works.
+import { getAuth, openSignIn, takeAuthReturn, type AuthState } from "./auth.ts";
 import { announce } from "./chrome.ts";
 import type { View } from "./ctx.ts";
 import { h, icon } from "./dom.ts";
@@ -33,13 +35,29 @@ export const viewPlan: View = (main, ctx) => {
     plan === "founding" ? h("p", { class: "plan-card__condition" }, t("plan.founding.condition")) : null,
   );
 
+  // Ask once per visit: after "Not now" (or once signed in) the buttons do their normal thing.
+  // The answer to "is she signed in?" is fetched now, so a tap decides at once (a new tab must open from the tap).
+  let asked = false;
+  let account: AuthState | null = null;
+  void getAuth().then((s) => { account = s; });
+  const offerAccount = (opener: HTMLElement, planId: PlanId, onSkip: () => void): boolean => {
+    if (asked || account?.status !== "out") return false;
+    asked = true;
+    openSignIn({ opener, next: "plan", plan: planId, onSkip });
+    return true;
+  };
+  const reserveOpened = () => { status.textContent = t("plan.reserve.opened"); announce(t("plan.reserve.opened")); };
   const reserve = h(
     "a",
-    { class: "btn btn--primary", href: RESERVE_URL, target: "_blank", rel: "noopener noreferrer", "data-testid": "plan-reserve",
-      onclick: () => { status.textContent = t("plan.reserve.opened"); announce(t("plan.reserve.opened")); } },
+    { class: "btn btn--primary", href: RESERVE_URL, target: "_blank", rel: "noopener noreferrer", "data-testid": "plan-reserve" },
     t("plan.reserve"), h("span", { class: "sr-only" }, ` ${t("common.opensNewTab")}`), icon("external"),
   );
-  const free = h("button", { type: "button", class: paid ? "btn btn--secondary" : "btn btn--primary", "data-testid": "plan-free", onclick: done }, t(inApp ? "plan.keepFree" : "plan.startFree"));
+  reserve.addEventListener("click", (e) => {
+    if (offerAccount(reserve, plan, () => reserve.focus())) e.preventDefault();
+    else reserveOpened();
+  });
+  const free = h("button", { type: "button", class: paid ? "btn btn--secondary" : "btn btn--primary", "data-testid": "plan-free" }, t(inApp ? "plan.keepFree" : "plan.startFree"));
+  free.addEventListener("click", () => { if (!offerAccount(free, "free", done)) done(); });
 
   const compare = h(
     "details",
@@ -77,4 +95,29 @@ export const viewPlan: View = (main, ctx) => {
   );
   ctx.setTitle(t("title.plan"));
   ctx.ready(h1);
+
+  // Back from Google: "#/plan?auth=ok&plan=free".
+  const back = takeAuthReturn("plan");
+  if (back?.outcome === "failed") {
+    asked = true;
+    status.textContent = t("auth.failed");
+    announce(t("auth.failed"));
+  } else if (back?.outcome === "ok") {
+    asked = true;
+    // A pasted "?auth=ok" link proves nothing: ask the server before saying she's signed in.
+    void getAuth().then((state) => {
+      if (!h1.isConnected) return;
+      if (state.status !== "in") {
+        if (state.status === "out") { status.textContent = t("auth.failed"); announce(t("auth.failed")); }
+        return;
+      }
+      if (back.plan === "free" || !paid) {
+        announce(t("auth.done.free"));
+        ctx.navigate("#/home");
+      } else {
+        status.textContent = t("auth.done.paid");
+        announce(t("auth.done.paid"));
+      }
+    });
+  }
 };

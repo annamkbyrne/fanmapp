@@ -828,5 +828,22 @@
   "faq.q9": "How can my company partner or sponsor?",
   "faq.a9": "Banks, corporations and economic development groups fund grants, sponsor programs and events, or underwrite Founding spots, and reach founders who are ready to use them. Grants go to founders on business criteria. Fanm never holds grant money: it goes from the funder straight to the founder.",
   "faq.a9.cta": "Partner with us",
-  "faq.more": "See plans and prices"
+  "faq.more": "See plans and prices",
+  "auth.title": "Create your account",
+  "auth.body": "Sign in with Google to keep your plan and pick up where you left off on any phone or computer.",
+  "auth.google": "Continue with Google",
+  "auth.later": "Not now",
+  "auth.privacy": "Google shares your name, email and profile photo with us. We use them just to keep your account. Your account stays private.",
+  "auth.opening": "Opening Google sign-in.",
+  "auth.failed": "We couldn't sign you in. Try again, or keep going without an account.",
+  "auth.done.free": "You're signed in. Welcome in.",
+  "auth.done.paid": "You're signed in. Save your spot next. No payment today.",
+  "me.account.title": "Your account",
+  "me.account.body": "Sign in with Google to keep your plan on any phone or computer. It's free.",
+  "me.account.signedIn": "Signed in as {name}",
+  "me.account.signedInNoName": "You're signed in.",
+  "me.account.signOut": "Sign out",
+  "me.account.signedOut": "You're signed out. Your answers are still saved on this phone.",
+  "me.account.signOutFailed": "We couldn't sign you out. Check your connection and try again.",
+  "me.account.welcome": "You're signed in."
 }
