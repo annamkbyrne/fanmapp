@@ -841,11 +841,11 @@ main .welcome__slide { margin: 0; }
   background: var(--fanm-bone); color: var(--fanm-ink); border: 0; border-radius: 20px 20px 0 0;
   box-shadow: 0 -8px 32px rgb(22 20 18 / 0.25); overflow-y: auto;
 }
-.menu-sheet[open] { display: grid; gap: var(--space-4); animation: sheet-up var(--dur-base) var(--ease-standard); }
+.menu-sheet[open] { display: grid; gap: var(--space-4); align-content: start; grid-auto-rows: max-content; animation: sheet-up var(--dur-base) var(--ease-standard); }
 .menu-sheet::backdrop { background: var(--color-scrim); }
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 .menu-sheet__grabber { justify-self: center; width: 36px; height: 5px; border-radius: 3px; background: var(--color-text-secondary); }
-.menu-sheet__close { border-radius: 0; }
+.menu-sheet__close { border-radius: 0; min-height: var(--target-min); align-self: start; } /* a normal 44px button, never stretched */
 .menu-sheet__list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-1); }
 .menu-sheet__link, .menu-sheet__soon {
   display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target-min);
