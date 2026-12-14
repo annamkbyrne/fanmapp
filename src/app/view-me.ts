@@ -2,9 +2,10 @@
 import { WEBSITE_URL } from "./view-learn.ts";
 import { isoDateLocal } from "../shared/matcher.ts";
 import type { County, Listing, Need, Profile, ShortlistItem, ShortlistStage, Stage } from "../shared/types.ts";
-import { canPrompt as canPromptNow, isIOS, isIOSSafariBrowser, isStandalone, onInstallChange, prompt } from "../pwa/install.ts";
+import { onInstallChange } from "../pwa/install.ts";
 import { getAuth, signInHref, signOut, takeAuthReturn, type AuthState } from "./auth.ts";
 import { announce } from "./chrome.ts";
+import { installSteps } from "./install-help.ts";
 import { banner, choiceRow, deadlineLines, errorState, hideError, pageFooter, pageHeading, skeletonCards, stageIcon } from "./components.ts";
 import { SCAM_GUIDE_SLUG } from "./config.ts";
 import type { View } from "./ctx.ts";
@@ -321,17 +322,7 @@ export const viewMe: View = (main, ctx) => {
 
   // ================= install =================
   const renderInstall = () => {
-    const kids: Node[] = [installHeading];
-    if (isStandalone()) kids.push(h("p", null, t("me.install.installed")));
-    else if (canPromptNow()) {
-      kids.push(h("p", null, t("me.install.android.body")), h("button", { type: "button", class: "btn btn--primary", onclick: () => void prompt() }, t("me.install.android.cta")));
-    } else if (isIOS()) {
-      kids.push(
-        h("h3", { class: "card__title" }, t("me.install.ios.title")),
-        h("ol", { class: "steps" }, h("li", null, t("me.install.ios.step1"), " ", icon("share", t("me.install.shareIcon.alt"))), h("li", null, t("me.install.ios.step2")), h("li", null, t("me.install.ios.step3"))),
-        ...(isIOSSafariBrowser() ? [] : [h("p", { class: "hint" }, t("me.install.ios.note"))]),
-      );
-    } else kids.push(h("p", null, t("me.install.android.fallback")));
+    const kids: Node[] = [installHeading, ...installSteps()];
     installSection.replaceChildren(...kids);
   };
 

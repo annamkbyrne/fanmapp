@@ -7,6 +7,8 @@
 import { openSignIn, signInRequired, takeAuthReturn } from "./auth.ts";
 import { announce } from "./chrome.ts";
 import type { View } from "./ctx.ts";
+import { openInstallHelp } from "./install-help.ts";
+import { isStandalone } from "../pwa/install.ts";
 import { h, icon } from "./dom.ts";
 import { t } from "./i18n.ts";
 
@@ -157,6 +159,11 @@ export const viewWelcome: View = (main, ctx) => {
     e.preventDefault();
     openSignIn({ opener: cta, next: "onboarding", onSkip: () => cta.focus() });
   });
+  // "Get the app": install steps before she signs in. Hidden inside the installed app.
+  const getApp = isStandalone()
+    ? null
+    : h("button", { type: "button", class: "welcome__getapp", "data-testid": "welcome-get-app" }, t("welcome.install.link"));
+  getApp?.addEventListener("click", () => openInstallHelp(getApp));
   // Back from Google without signing in (she cancelled, or it failed): say so kindly.
   const back = takeAuthReturn();
   const failNote = h("p", { class: "welcome__note welcome__note--alert", role: "status", "data-testid": "welcome-auth-failed" });
@@ -175,6 +182,7 @@ export const viewWelcome: View = (main, ctx) => {
         { class: "welcome__footer" },
         h("div", { class: "welcome__dots", role: "group", "aria-label": t("welcome.dots") }, ...dots),
         cta,
+        getApp,
         h("p", { class: "welcome__note" }, t("welcome.note")),
         failNote,
       ),

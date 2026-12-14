@@ -1,6 +1,6 @@
 // The welcome slides (first visit): Welcome, How it works, What you get, the Fanm Path.
 // The dots, Get funded and the note stay put on every slide.
-import { test, expect } from "./fixtures";
+import { test, expect, seed, mockListings, BROWARD_PROFILE } from "./fixtures";
 
 test("four slides: dots and swiping move between them, and Get funded stays on screen", async ({ page }) => {
   await page.goto("/#/welcome");
@@ -46,4 +46,27 @@ test("the Fanm Path: tapping a stage shows its title and steps", async ({ page }
   await page.getByTestId("path-stage-4").click();
   await expect(panel).toContainText("Go get it");
   await expect(panel.locator("li")).toHaveCount(4);
+});
+
+test("Get the app opens the install steps, and Close returns focus to the link", async ({ page, axe }) => {
+  await page.goto("/#/welcome");
+  const link = page.getByTestId("welcome-get-app");
+  await link.click();
+  const sheet = page.getByTestId("install-sheet");
+  await expect(sheet.getByRole("heading", { name: "Get the app" })).toBeVisible();
+  await expect(sheet).toContainText("Add Fanm to your home screen, then sign in there.");
+  expect((await axe()).violations).toEqual([]);
+  await page.getByTestId("install-done").click();
+  await expect(sheet).toHaveCount(0);
+  await expect(link).toBeFocused();
+});
+
+test("Menu > Get the app opens Me at Add Fanm to your home screen", async ({ page }) => {
+  await seed(page, { profile: BROWARD_PROFILE });
+  await mockListings(page);
+  await page.goto("/#/home");
+  await page.getByTestId("menu-open").click();
+  await page.getByRole("link", { name: "Get the app" }).click();
+  await expect(page).toHaveURL(/#\/me$/);
+  await expect(page.locator("#install-h")).toBeFocused();
 });

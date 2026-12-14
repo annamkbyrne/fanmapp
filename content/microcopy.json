@@ -899,5 +899,9 @@
   "pricing.circle.body": "A small in-person mastermind of 8–10 founders, led by Givers. Set your 90-day goals, take the hot seat, report back next quarter. For Level Up members.",
   "pricing.intensives.apply": "Apply for Level Up",
   "pricing.intensives.dropin": "Drop in for $59",
-  "pricing.intensives.note": "Founding rate: 25 spots at $99/mo, locked while active · Sponsors can fund Level Up seats, and those seats go to eligible founders on business criteria"
+  "pricing.intensives.note": "Founding rate: 25 spots at $99/mo, locked while active · Sponsors can fund Level Up seats, and those seats go to eligible founders on business criteria",
+  "welcome.install.link": "Get the app",
+  "welcome.install.title": "Get the app",
+  "welcome.install.body": "Add Fanm to your home screen, then sign in there. It opens like any other app. On iPhone, the home screen app keeps its own sign-in, so add it before you sign in.",
+  "menu.getApp": "Get the app"
 }

@@ -1,11 +1,12 @@
 // The top bar inside the app (hidden on welcome and onboarding): the FANM Collective wordmark,
 // "Funding" (the All programs directory), "Mentors" (the Village) and Menu, which opens a bottom sheet of more places.
+import { isStandalone } from "../pwa/install.ts";
 import { h, icon } from "./dom.ts";
 import { t } from "./i18n.ts";
 
 export const WEBSITE = "https://fanmco.netlify.app/";
 
-type Item = { key: string; href: string; external?: boolean; soon?: boolean };
+type Item = { key: string; href: string; external?: boolean; soon?: boolean; focusTarget?: string; browserOnly?: boolean };
 export const MENU_ITEMS: readonly Item[] = [
   { key: "menu.scorecard", href: "#/scorecard" },
   { key: "menu.learn", href: "#/learn" },
@@ -13,6 +14,8 @@ export const MENU_ITEMS: readonly Item[] = [
   { key: "menu.how", href: `${WEBSITE}#how`, external: true },
   { key: "menu.pricing", href: "#/pricing" },
   { key: "menu.faq", href: "#/faq" },
+  // Opens Me at "Add Fanm to your home screen". Not shown inside the installed app.
+  { key: "menu.getApp", href: "#/me", focusTarget: "me-install", browserOnly: true },
 ];
 
 export function buildTopbar(bar: HTMLElement): void {
@@ -23,7 +26,7 @@ export function buildTopbar(bar: HTMLElement): void {
   const list = h(
     "ul",
     { class: "menu-sheet__list" },
-    MENU_ITEMS.map((it) =>
+    MENU_ITEMS.filter((it) => !(it.browserOnly && isStandalone())).map((it) =>
       h(
         "li",
         null,
@@ -31,7 +34,7 @@ export function buildTopbar(bar: HTMLElement): void {
           ? h("span", { class: "menu-sheet__soon" }, t(it.key), h("span", { class: "ptag ptag--sample" }, t("menu.soon")))
           : h(
               "a",
-              { class: "menu-sheet__link", href: it.href, target: it.external ? "_blank" : null, rel: it.external ? "noopener noreferrer" : null, onclick: it.external ? null : close },
+              { class: "menu-sheet__link", href: it.href, "data-focus-target": it.focusTarget ?? null, target: it.external ? "_blank" : null, rel: it.external ? "noopener noreferrer" : null, onclick: it.external ? null : close },
               t(it.key),
               it.external ? h("span", { class: "sr-only" }, ` ${t("common.opensNewTab")}`) : null,
               it.external ? icon("external") : null,

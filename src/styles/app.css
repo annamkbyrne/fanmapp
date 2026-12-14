@@ -684,6 +684,9 @@ main .welcome__slide { margin: 0; }
 }
 .welcome__cta:active { background: #e8dfd0; }
 .welcome__cta:focus-visible { outline: 2px solid #e9c6b1; outline-offset: 3px; }
+/* "Get the app": a quiet underlined text button under Get funded, 44px tall. */
+.welcome__getapp { min-height: var(--target-min); padding: 0 var(--space-3); background: none; border: 0; color: #f4eee4; font: inherit; font-size: var(--text-subhead); font-weight: var(--weight-bold); text-transform: uppercase; letter-spacing: 0.08em; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.welcome__getapp:focus-visible { outline: 2px solid #e9c6b1; outline-offset: 3px; }
 .welcome__note { font-family: var(--font-mono); font-size: var(--text-footnote); letter-spacing: 0.08em; text-transform: uppercase; color: #e8dfd0; }
 .welcome__note--alert { color: #E9C6B1; text-transform: none; letter-spacing: 0.02em; }
 .welcome a:focus-visible { outline: 2px solid #e9c6b1; outline-offset: 3px; }
