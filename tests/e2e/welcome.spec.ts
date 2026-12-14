@@ -15,9 +15,9 @@ test("four slides: dots and swiping move between them, and Get funded stays on s
   await expect(page.getByTestId("welcome-start")).toBeInViewport();
 
   await page.getByTestId("welcome-dot-3").click();
-  await expect(page.getByRole("heading", { level: 2, name: "Everything you need. One membership." })).toBeInViewport();
+  await expect(page.getByRole("heading", { level: 2, name: "Funding and growth. One membership." })).toBeInViewport();
   await expect(slides.nth(2)).toContainText("Monday Matches");
-  await expect(slides.nth(2)).toContainText("Circles");
+  await expect(slides.nth(2)).toContainText("Pods & Level Up");
 
   // A swipe is a horizontal scroll of the track; the dots follow it.
   await page.getByTestId("welcome-track").evaluate((el) => el.scrollTo({ left: el.clientWidth * 3, behavior: "auto" }));

@@ -56,7 +56,7 @@ This is the most important finding for product and legal.
 
 ### 3.4 Founders build alone
 
-The Ask & Give board, pods (4–6), Circles (6-month masterminds), and the "a private message opens only after a Giver accepts" rule respond to this. They are also the main **safety** surface (see §6).
+The Ask & Give board, pods (4–6), the quarterly Circle inside Level Up (Giver-led masterminds of 8–10), and the "a private message opens only after a Giver accepts" rule respond to this. They are also the main **safety** surface (see §6).
 
 ## 4. Name check: an existing "FANM" in Little Haiti
 
@@ -82,7 +82,7 @@ The Ask & Give board, pods (4–6), Circles (6-month masterminds), and the "a pr
 | Learn Library + scam checklist | Guides ending in "do this this week" | Writer | Staff approve |
 | Ask & Give, pods, Circles, directory, events | Community data | — | Named moderators |
 
-**Pricing to enforce server-side:** Free $0; Member $29/mo or $249/yr; Circle $149/mo for a 6-month cohort; grant writing $750 / $1,500 (requires a readiness score of 50+); Founding Member $149/yr for the first 100 members; Fanm Fund $249 gifted seat (a purchase, **not** tax-deductible; copy must say so); Sponsor tiers $7,500 / $15,000 / $25,000.
+**Pricing to enforce server-side:** Free $0; Member $29/mo or $249/yr; Level Up $129/mo or $1,290/yr, ongoing, by application (includes Member; a monthly hands-on intensive and the quarterly Giver-led Circle of 8–10; founding rate $99/mo for 25 spots, locked while active); Level Up intensive drop-in $59 for members; Member includes the Fanm Academy; grant writing $750 / $1,500 (requires a readiness score of 50+); Founding Member $149/yr for the first 100 members; Fanm Fund $249 gifted seat (a purchase, **not** tax-deductible; copy must say so); Sponsor tiers $7,500 / $15,000 / $25,000.
 
 ## 6. Guardrails every agent must follow
 

@@ -946,6 +946,27 @@ body.menu-open { overflow: hidden; }
 .price-card__badge { background: #d4a24c; color: var(--fanm-ink); font-family: var(--font-mono); font-size: var(--text-footnote); text-transform: uppercase; letter-spacing: 0.06em; padding: 2px var(--space-2); }
 .price-card--member .btn--primary:focus-visible { outline-color: var(--fanm-paper); }
 
+/* Level Up card (website #pricing) and its detail section (website #levelup): cocoa, like the site. */
+.price-card__badge--ink { background: var(--fanm-oxblood); color: var(--fanm-paper); }
+.price-card__dropin { color: var(--color-accent); font-weight: var(--weight-semibold); }
+.pricing > .price-intensives { margin-block-start: var(--space-5); }
+.price-intensives { background: var(--fanm-cocoa); color: var(--fanm-paper); padding: var(--space-6) var(--space-5); display: grid; gap: var(--space-4); }
+.price-intensives > * { margin: 0; }
+.price-intensives .kicker { color: var(--fanm-blush); }
+.price-intensives .price-card__price, .price-intensives .price-card__sub { margin: 0; }
+.price-intensives .price-card__sub, .price-intensives .price-note { color: var(--fanm-bone); }
+.price-intensives__title, .price-intensives__circle { font-family: var(--font-sans); font-size: 1.5rem; font-weight: 500; text-transform: uppercase; line-height: 1.2; }
+.price-intensives__title em, .price-intensives__circle em { font-family: var(--font-accent); font-style: italic; font-weight: 400; text-transform: none; color: var(--fanm-blush); }
+.price-intensives__list { list-style: none; padding: 0; border-block-start: 1px solid rgb(244 238 228 / 0.35); }
+.price-intensives__item { display: grid; gap: 2px; padding-block: var(--space-3); border-block-end: 1px solid rgb(244 238 228 / 0.35); margin: 0; }
+.price-intensives__month { font-family: var(--font-mono); font-size: var(--text-footnote); text-transform: uppercase; letter-spacing: 0.08em; color: var(--fanm-blush); }
+.price-intensives__topic { font-family: var(--font-sans); font-size: 1.25rem; font-weight: 500; text-transform: uppercase; }
+.price-intensives__done { color: var(--fanm-bone); }
+.price-intensives .stack > .btn { justify-self: start; }
+.btn--on-dark { background: var(--fanm-paper); color: var(--fanm-ink); border-color: var(--fanm-paper); }
+.btn--on-dark-outline { background: transparent; color: var(--fanm-paper); border-color: var(--fanm-paper); }
+.price-intensives .btn:focus-visible { outline-color: var(--fanm-paper); }
+
 .price-fund .kicker { margin: 0; }
 .price-fund__title { font-family: var(--font-sans); font-size: 1.5rem; font-weight: 500; text-transform: uppercase; line-height: 1.2; }
 .price-fund__title em { font-family: var(--font-accent); font-style: italic; font-weight: 400; text-transform: none; }

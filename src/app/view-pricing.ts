@@ -39,9 +39,12 @@ export const viewPricing: View = (main, ctx) => {
   const hasProfile = ctx.store.readProfile() !== null;
   const h1 = h("h1", { class: "page-title pricing__title", tabindex: "-1" }, t("pricing.title"), " ", h("em", null, t("pricing.title.accent")));
 
+  // The Monthly | Annual switch changes the Member and Level Up prices, as on the website.
   const memberBody = h("div", { class: "price-card__member" });
+  const levelUpBody = h("div", { class: "price-card__member" });
   const renderMember = () => {
     memberBody.replaceChildren(...price(t(`pricing.member.price.${billing}`), t(`pricing.member.per.${billing}`), t(`pricing.member.sub.${billing}`)));
+    levelUpBody.replaceChildren(...price(t(`pricing.levelup.price.${billing}`), t(`pricing.levelup.per.${billing}`), t(`pricing.levelup.sub.${billing}`)));
   };
   const toggles: HTMLButtonElement[] = [];
   const toggle = (b: Billing) => {
@@ -98,17 +101,47 @@ export const viewPricing: View = (main, ctx) => {
     ),
     memberBody,
     h("p", { class: "price-card__why" }, t("pricing.member.why")),
-    list("pricing.member", 7),
+    list("pricing.member", 8),
     external(t("pricing.member.cta"), RESERVE_URL, "btn btn--primary btn--block", "pricing-member-cta"),
   );
 
-  const circle = h(
+  const levelUp = h(
     "section",
-    { class: "price-card", "aria-labelledby": "price-circle", "data-testid": "price-circle" },
-    h("h2", { id: "price-circle", class: "kicker price-card__name" }, t("pricing.circle.name")),
-    ...price(t("pricing.circle.price"), t("pricing.circle.per"), t("pricing.circle.sub")),
-    list("pricing.circle", 4),
-    external(t("pricing.circle.cta"), RESERVE_URL, "btn btn--secondary btn--block", "pricing-circle-cta"),
+    { class: "price-card", "aria-labelledby": "price-levelup", "data-testid": "price-levelup" },
+    h("div", { class: "price-card__head" },
+      h("h2", { id: "price-levelup", class: "kicker price-card__name" }, t("pricing.levelup.name")),
+      h("span", { class: "price-card__badge price-card__badge--ink" }, t("pricing.levelup.badge")),
+    ),
+    levelUpBody,
+    list("pricing.levelup", 6),
+    h("p", { class: "price-card__dropin" }, t("pricing.levelup.dropin")),
+    external(t("pricing.levelup.cta"), RESERVE_URL, "btn btn--secondary btn--block", "pricing-levelup-cta"),
+  );
+
+  // Level Up in detail: the monthly intensives and the quarterly Circle (the website's #levelup section).
+  const intensives = h(
+    "section",
+    { class: "price-intensives", "aria-labelledby": "price-intensives-title", "data-testid": "price-intensives" },
+    h("p", { class: "kicker" }, t("pricing.intensives.kicker")),
+    h("h2", { id: "price-intensives-title", class: "price-intensives__title" }, t("pricing.intensives.title"), " ", h("em", null, t("pricing.intensives.title.accent"))),
+    h("p", null, t("pricing.intensives.body")),
+    ...price(t("pricing.intensives.price"), t("pricing.intensives.per"), t("pricing.intensives.sub")),
+    h("h3", { class: "sr-only" }, t("pricing.intensives.schedule")),
+    h("ol", { class: "price-intensives__list" },
+      ...[1, 2, 3, 4, 5, 6].map((n) => h("li", { class: "price-intensives__item" },
+        h("span", { class: "price-intensives__month" }, t(`pricing.intensives.m${n}`)),
+        h("span", { class: "price-intensives__topic" }, t(`pricing.intensives.t${n}`)),
+        h("span", { class: "price-intensives__done" }, t(`pricing.intensives.d${n}`)),
+      )),
+    ),
+    h("p", { class: "price-note" }, t("pricing.intensives.repeat")),
+    h("h3", { class: "price-intensives__circle" }, t("pricing.circle.title"), " ", h("em", null, t("pricing.circle.title.accent"))),
+    h("p", null, t("pricing.circle.body")),
+    h("div", { class: "stack" },
+      external(t("pricing.intensives.apply"), RESERVE_URL, "btn btn--on-dark", "pricing-intensives-apply"),
+      external(t("pricing.intensives.dropin"), RESERVE_URL, "btn btn--on-dark-outline", "pricing-intensives-dropin"),
+    ),
+    h("p", { class: "price-note" }, t("pricing.intensives.note")),
   );
 
   const fund = h(
@@ -132,7 +165,8 @@ export const viewPricing: View = (main, ctx) => {
       ninety,
       free,
       member,
-      circle,
+      levelUp,
+      intensives,
       h("p", { class: "hint", "data-testid": "pricing-note" }, t("pricing.note")),
       fund,
       h("p", { class: "hint pricing__honest" }, t("pricing.honest")),
@@ -143,7 +177,7 @@ export const viewPricing: View = (main, ctx) => {
   ctx.ready(h1);
 };
 
-export const FAQ_COUNT = 9;
+export const FAQ_COUNT = 12;
 
 export const viewFaq: View = (main, ctx) => {
   const h1 = h("h1", { class: "page-title pricing__title", tabindex: "-1" }, t("faq.title"), " ", h("em", null, t("faq.title.accent")));
@@ -155,7 +189,7 @@ export const viewFaq: View = (main, ctx) => {
       h("summary", { class: "faq__q" }, h("span", null, t(`faq.q${n}`)), h("span", { class: "faq__mark", "aria-hidden": "true" })),
       h("div", { class: "faq__a" },
         h("p", null, t(`faq.a${n}`)),
-        n === 9 ? external(t("faq.a9.cta"), `${WEBSITE}#partners`, "faq__link", "faq-partner") : null,
+        n === FAQ_COUNT ? external(t("faq.partner.cta"), `${WEBSITE}#partners`, "faq__link", "faq-partner") : null,
       ),
     );
   });

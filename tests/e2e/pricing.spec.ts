@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await mockListings(page);
 });
 
-test("Pricing shows Founding, Free, Member, Circle and the Fanm Fund, with a Monthly | Annual switch", async ({ page }) => {
+test("Pricing shows Founding, Free, Member, Level Up and the Fanm Fund, with a Monthly | Annual switch", async ({ page }) => {
   await seed(page, { profile: BROWARD_PROFILE });
   await page.goto("/#/pricing");
   await expect(h1(page)).toHaveText("Start free. Grow into the room.");
@@ -24,8 +24,16 @@ test("Pricing shows Founding, Free, Member, Circle and the Fanm Fund, with a Mon
   await expect(member).toContainText("Most chosen");
   await expect(member).toContainText("$29");
   await expect(page.getByTestId("pricing-member-cta")).toHaveAttribute("href", RESERVE);
-  await expect(page.getByTestId("price-circle")).toContainText("$149");
-  await expect(page.getByTestId("pricing-circle-cta")).toHaveAttribute("href", RESERVE);
+  const levelUp = page.getByTestId("price-levelup");
+  await expect(levelUp).toContainText("By application");
+  await expect(levelUp).toContainText("$129");
+  await expect(levelUp).toContainText("Members: try any intensive for $59");
+  await expect(page.getByTestId("pricing-levelup-cta")).toHaveAttribute("href", RESERVE);
+  // Level Up in detail: six monthly intensives and the quarterly Circle.
+  const intensives = page.getByTestId("price-intensives");
+  await expect(intensives.locator(".price-intensives__item")).toHaveCount(6);
+  await expect(intensives).toContainText("The Circle, once a quarter.");
+  await expect(page.getByTestId("pricing-intensives-dropin")).toHaveAttribute("href", RESERVE);
   await expect(page.getByTestId("price-fund")).toContainText("not tax-deductible");
   await expect(page.getByTestId("pricing-note")).toContainText("No payment today");
 
@@ -37,6 +45,7 @@ test("Pricing shows Founding, Free, Member, Circle and the Fanm Fund, with a Mon
   await expect(monthly).toHaveAttribute("aria-pressed", "false");
   await expect(member).toContainText("$249");
   await expect(member).toContainText("/ year");
+  await expect(levelUp).toContainText("$1,290");
   await monthly.click();
   await expect(member).toContainText("/ month");
 
@@ -49,7 +58,7 @@ test("FAQ opens and closes each answer, and links back to Pricing", async ({ pag
   await page.goto("/#/faq");
   await expect(h1(page)).toHaveText("Ask us anything.");
   const items = page.getByTestId("faq-item");
-  await expect(items).toHaveCount(9);
+  await expect(items).toHaveCount(12);
   const q = page.getByText("Can Fanm promise funding?");
   await expect(page.getByText("No one honest can.")).toBeHidden();
   await q.click();

@@ -6,8 +6,8 @@ import type { Result as ScoreResult } from "./scorecard.ts";
 
 export type PlanId = "free" | "member" | "founding";
 export const PLAN_IDS: PlanId[] = ["free", "member", "founding"];
-/** Circle is by application, so it is listed in "Compare plans" but never suggested. */
-export const COMPARE_IDS = ["free", "member", "founding", "circle"] as const;
+/** Level Up is by application, so it is listed in "Compare plans" but never suggested. */
+export const COMPARE_IDS = ["free", "member", "founding", "levelup"] as const;
 
 export const RESERVE_URL = "https://fanmco.netlify.app/#join";
 

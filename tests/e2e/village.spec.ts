@@ -17,7 +17,7 @@ test("opens from the Menu and shows both paths, the sample notice and the next f
   await expect(page.getByTestId("village-mentors")).toBeVisible();
   await expect(page.getByTestId("village-pods")).toBeVisible();
   await expect(page.getByTestId("clinic-card")).toContainText("third Wednesday");
-  await expect(page.getByTestId("clinic-member")).toContainText("Live clinics are for the 2 paid plans, Member and Founding");
+  await expect(page.getByTestId("clinic-member")).toContainText("Live clinics are for the paid plans: Member, Founding and Level Up");
   await expect(page.getByTestId("clinic-card").getByRole("link", { name: /Save my seat/ })).toHaveAttribute("href", "https://fanmco.netlify.app/#join");
   await expect(page.getByTestId("clinic-card").getByRole("link", { name: "See the plans" })).toHaveAttribute("href", "#/plan");
 });

@@ -29,7 +29,7 @@ export const COOKIE = {
 
 /** Where she may be sent back to after signing in. Anything else is ignored (no open redirect). */
 export const NEXT_ROUTES = ["onboarding", "plan", "pricing", "me", "home"] as const;
-export const PLAN_IDS = ["free", "member", "founding", "circle"] as const;
+export const PLAN_IDS = ["free", "member", "founding", "levelup"] as const;
 const PKCE_MAX_AGE = 600; // 10 minutes to finish signing in with Google
 const SUPABASE_TIMEOUT_MS = 8000; // every outside call has a deadline, well inside the 60 s function limit
 const REFRESH_MAX_AGE = 60 * 60 * 24 * 30; // 30 days

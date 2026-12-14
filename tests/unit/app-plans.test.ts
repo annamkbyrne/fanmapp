@@ -29,7 +29,8 @@ describe("plan copy", () => {
     expect(copy["plan.member.price"]).toContain("$29");
     expect(copy["plan.member.sub"]).toContain("$249");
     expect(copy["plan.founding.price"]).toContain("$149 a year");
-    expect(copy["plan.circle.price"]).toContain("$149 a month");
+    expect(copy["plan.levelup.price"]).toContain("$129 a month");
+    expect(copy["plan.levelup.sub"]).toContain("$1,290 a year");
   });
   it("keeps the Founding condition and the no-promise line, and says no payment today", () => {
     expect(copy["plan.founding.condition"]).toMatch(/as long as you've done your checklist steps/);
