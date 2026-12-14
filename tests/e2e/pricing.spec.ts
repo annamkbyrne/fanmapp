@@ -58,7 +58,7 @@ test("FAQ opens and closes each answer, and links back to Pricing", async ({ pag
   await page.goto("/#/faq");
   await expect(h1(page)).toHaveText("Ask us anything.");
   const items = page.getByTestId("faq-item");
-  await expect(items).toHaveCount(12);
+  await expect(items).toHaveCount(16);
   const q = page.getByText("Can Fanm promise funding?");
   await expect(page.getByText("No one honest can.")).toBeHidden();
   await q.click();

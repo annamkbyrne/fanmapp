@@ -177,7 +177,7 @@ export const viewPricing: View = (main, ctx) => {
   ctx.ready(h1);
 };
 
-export const FAQ_COUNT = 12;
+export const FAQ_COUNT = 16;
 
 export const viewFaq: View = (main, ctx) => {
   const h1 = h("h1", { class: "page-title pricing__title", tabindex: "-1" }, t("faq.title"), " ", h("em", null, t("faq.title.accent")));

@@ -84,6 +84,30 @@ The Ask & Give board, pods (4–6), the quarterly Circle inside Level Up (Giver-
 
 **Pricing to enforce server-side:** Free $0; Member $29/mo or $249/yr; Level Up $129/mo or $1,290/yr, ongoing, by application (includes Member; a monthly hands-on intensive and the quarterly Giver-led Circle of 8–10; founding rate $99/mo for 25 spots, locked while active); Level Up intensive drop-in $59 for members; Member includes the Fanm Academy; grant writing $750 / $1,500 (requires a readiness score of 50+); Founding Member $149/yr for the first 100 members; Fanm Fund $249 gifted seat (a purchase, **not** tax-deductible; copy must say so); Sponsor tiers $7,500 / $15,000 / $25,000.
 
+### Level Up selection, founding rates, refunds and caps (project lead, 2026-12-14)
+
+Public in the in-app FAQ. **Counsel must review the eligibility, renewal and refund wording before launch and before any real payment** (state auto-renewal and refund rules differ; Fearless Fund, §3.3).
+
+**Level Up selection: business criteria only, same rubric for everyone.**
+- Eligible: Funding-Ready Scorecard 50+; an operating for-profit business in Miami-Dade, Broward or Palm Beach; revenue up to about $250K; a clear 90-day goal (a loan, a grant, a launch, a hire); a commitment to attend at least 9 of 12 monthly intensives a year and the quarterly Circle. Under 50: point her to Member and $59 drop-ins.
+- 5 short application questions, scored with a written rubric by two reviewers independently.
+- Qualified applicants are accepted in application order; when seats are full, a waitlist in the same order.
+- The application never asks about race, gender, age or anything personal, and reviewers never score on it. Marketing may speak to Black women founders; entry depends only on the business.
+
+**Locked founding rate** ($149/yr Founding Member, $99/mo Founding Level Up)
+- Never rises while membership stays active with no gap. Cancelled, or lapsed more than 30 days: the rate ends; rejoining is at the regular price.
+- Personal: not transferable or giftable. Covers the plan only; add-ons (grant writing, $59 drop-ins) at regular price.
+- A Founding Member who upgrades to Level Up may take an open founding Level Up spot; if none is open, she pays $129/mo.
+
+**Level Up refunds and cancellation**
+- Monthly ($129 or $99): cancel anytime, effective at the end of the paid month; no partial-month refunds.
+- Yearly ($1,290): full refund within 14 days if no intensive or Circle attended; after that, access until the year ends and no renewal.
+- $59 drop-in: full refund if cancelled 48+ hours before; after that, a credit toward another intensive.
+- Missed sessions: replay available, no refund (the seat was held for her).
+- Checkout must show renewal terms next to the payment button.
+
+**Hard caps:** 100 Founding Member spots and 25 founding Level Up spots, enforced atomically server-side. At zero the offer closes for good: show "Founding spots are full" and charge regular prices. Live counters show real numbers after launch (the demo keeps its "sample" label). Later cohorts get new names and prices (for example "Spring 2027 cohort, $119/mo") and never use the word "Founding".
+
 ## 6. Guardrails every agent must follow
 
 From the PRD, with the research above added:

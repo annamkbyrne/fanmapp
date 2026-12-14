@@ -43,6 +43,16 @@
 4. **Announce instructors before launch**, then update `faq.a2`. Any named instructor or quote needs consent, and a Sample label if it is a demo.
 5. **Website sync.** The website still says "guarantee", "first", "only" and "verified". Those should be fixed on the website too, so the two don't disagree.
 
+## Addendum: FAQ q10 to q14 vs the policy (2026-12-14)
+
+Checked `faq.a10`, `a11`, `a13`, `a14` against docs/01 "Level Up selection, founding rates, refunds and caps". **Verdict: PASS WITH FIXES.**
+
+- `a10` and `a11`: match the policy (no-gap lock, 30-day lapse, personal, plan-only, upgrade rule, 100 and 25 hard caps, "Founding spots are full", no later "Founding"). No change.
+- `a13`: fixed two things. (1) The 4-part eligibility list was one very long sentence; split into short sentences, numbered "One" to "Four" (not "First", which the test bans). (2) "Founders who qualify are accepted" read as a promise of a seat; now "If you qualify, you're accepted in the order you applied, while seats are open." Same policy. Eligibility is business-only and the copy says the application never asks about race, gender or age.
+- `a14`: removed "because your seat was held for you", a reason the policy does not give. All refund terms (monthly, yearly 14 days, $59 at 48 hours, no refund for missed sessions) match.
+- No "first", "only" or "guarantee" in these four answers. No funding or acceptance promise. No shell, so `npx vitest run tests/content` was not run; please run it before commit.
+- **Lawyer (already required by the project lead, not blocking):** a human lawyer must review the eligibility, renewal and refund terms before launch and before any real payment.
+
 ## Lint note
 
 Running `policy-lint.mts` over the new keys was not possible without a shell. A manual read found no hits for its rules (no-guarantee, superlative, promised funding, application fee, tax-deductible, race criteria).
