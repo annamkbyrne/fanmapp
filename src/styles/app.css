@@ -678,6 +678,7 @@ main .welcome__slide { margin: 0; }
 .welcome__cta:active { background: #e8dfd0; }
 .welcome__cta:focus-visible { outline: 2px solid #e9c6b1; outline-offset: 3px; }
 .welcome__note { font-family: var(--font-mono); font-size: var(--text-footnote); letter-spacing: 0.08em; text-transform: uppercase; color: #e8dfd0; }
+.welcome__note--alert { color: #E9C6B1; text-transform: none; letter-spacing: 0.02em; }
 .welcome a:focus-visible { outline: 2px solid #e9c6b1; outline-offset: 3px; }
 
 /* ---------- Your plan ---------- */

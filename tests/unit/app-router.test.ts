@@ -42,6 +42,11 @@ describe("parseHash", () => {
     for (const hh of ["#/pricing", "#/faq"]) expect(routeHash(parseHash(hh))).toBe(hh);
     expect(resolveRoute({ name: "pricing" }, false)).toEqual({ name: "pricing" });
     expect(resolveRoute({ name: "faq" }, false)).toEqual({ name: "faq" });
+    // Google sign-in required (ADR 0003): signed out, every screen is the welcome screen, with or without a profile.
+    for (const name of ["home", "me", "pricing", "faq", "onboarding", "plan", "welcome"] as const) {
+      expect(resolveRoute({ name } as Parameters<typeof resolveRoute>[0], true, true)).toEqual({ name: "welcome" });
+      expect(resolveRoute({ name } as Parameters<typeof resolveRoute>[0], false, true)).toEqual({ name: "welcome" });
+    }
     expect(tabFor({ name: "pricing" }, null)).toBe("plans");
     expect(tabFor({ name: "faq" }, null)).toBe("plans");
     expect(tabFor({ name: "funding" }, null)).toBeNull();

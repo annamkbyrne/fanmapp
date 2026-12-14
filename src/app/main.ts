@@ -1,7 +1,7 @@
 // FANM app entry. Plain TypeScript and DOM. Boots the shell, then routes by hash.
 import { isoDateLocal } from "../shared/matcher.ts";
 import { onUpdateAvailable, applyUpdate, registerServiceWorker } from "../pwa/register.ts";
-import { captureAuthReturn } from "./auth.ts";
+import { captureAuthReturn, getAuth, signInRequired } from "./auth.ts";
 import { announce, clearToast, forgetBanners, refreshBanners, showUpdateToast } from "./chrome.ts";
 import type { Ctx, View } from "./ctx.ts";
 import { getListings, getMessages } from "./data.ts";
@@ -139,7 +139,7 @@ function makeCtx(route: Route, dir: string): Ctx {
 function route_(): void {
   const hasProfile = store.readProfile() !== null;
   const parsed = parseHash(location.hash);
-  const resolved = resolveRoute(parsed, hasProfile);
+  const resolved = resolveRoute(parsed, hasProfile, signInRequired());
   const canonical = routeHash(resolved);
   if (location.hash !== canonical) {
     location.replace(canonical);
@@ -243,7 +243,8 @@ function boot(): void {
   registerServiceWorker();
   onUpdateAvailable(() => showUpdateToast(applyUpdate));
   captureAuthReturn(); // before the router tidies "?auth=ok" out of the address
-  route_();
+  // Google sign-in is required: know who she is before showing any screen (5 s at most; offline uses the last answer).
+  void getAuth().then(() => route_());
 }
 
 // The words all come from /data/microcopy.json. If it can't load at all (offline on the very first

@@ -98,7 +98,9 @@ export function routeHash(r: Route): string {
 }
 
 /** Applies the redirect rules (flows 1.4). Returns the route to actually show. */
-export function resolveRoute(r: Route, hasProfile: boolean): Route {
+export function resolveRoute(r: Route, hasProfile: boolean, signInRequired = false): Route {
+  // Google sign-in is required (ADR 0003): until she signs in, every screen is the welcome screen.
+  if (signInRequired) return { name: "welcome" };
   // A first visit opens on the welcome screen; its button starts onboarding (docs/v3-welcome-and-pricing-plan.md).
   if (r.name === "unknown") return hasProfile ? { name: "home" } : { name: "welcome" };
   if (!hasProfile && (r.name === "home" || r.name === "funding" || r.name === "plan")) return { name: "welcome" };

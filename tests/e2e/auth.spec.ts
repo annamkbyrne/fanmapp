@@ -1,9 +1,10 @@
-// Accounts (ADR 0003): "Create your account" with Google on the plan screen, the return from Google, and Me.
+// Accounts (ADR 0003): Google sign-in is required. "Get funded" on the welcome screen opens
+// "Create your account"; "Not now" keeps her on welcome; signed out, every screen is welcome.
 // /api/auth/* is always mocked: no test reaches Supabase or Google.
 import { test, expect, seed, mockListings, mockAuth, BROWARD_PROFILE, SIGNED_IN, SIGNED_OUT } from "./fixtures";
 
-const IDEA = { ...BROWARD_PROFILE, stage: "idea" as const }; // Free is the suggested plan
 type Page = import("@playwright/test").Page;
+const IDEA = { ...BROWARD_PROFILE, stage: "idea" as const };
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
 /** Opens a screen and waits until the app has asked who is signed in. */
 async function open(page: Page, hash: string): Promise<void> {
@@ -16,11 +17,10 @@ test.beforeEach(async ({ page }) => {
   await mockListings(page);
 });
 
-test("Start free offers Create your account, and Continue with Google goes to sign-in for the Free plan", async ({ page, axe }) => {
-  await seed(page, { profile: IDEA });
+test("Get funded opens Create your account, and Continue with Google signs in, then onboarding", async ({ page, axe }) => {
   const seen = await mockAuth(page, SIGNED_OUT);
-  await open(page, "#/plan");
-  await page.getByTestId("plan-free").click();
+  await open(page, "#/welcome");
+  await page.getByTestId("welcome-start").click();
   const sheet = page.getByTestId("signin-sheet");
   await expect(sheet).toBeVisible();
   await expect(sheet.getByRole("heading", { name: "Create your account" })).toBeVisible();
@@ -30,103 +30,94 @@ test("Start free offers Create your account, and Continue with Google goes to si
   await expect.poll(() => seen.signIns.length).toBe(1);
   const url = new URL(seen.signIns[0]!);
   expect(url.pathname).toBe("/api/auth/google");
-  expect(url.searchParams.get("next")).toBe("plan");
-  expect(url.searchParams.get("plan")).toBe("free");
+  expect(url.searchParams.get("next")).toBe("onboarding");
 });
 
-test("Not now keeps going without an account", async ({ page }) => {
-  await seed(page, { profile: IDEA });
+test("Not now closes the sheet and she stays on the welcome screen", async ({ page }) => {
   await mockAuth(page, SIGNED_OUT);
-  await open(page, "#/plan");
-  await page.getByTestId("plan-free").click();
+  await open(page, "#/welcome");
+  await page.getByTestId("welcome-start").click();
   await page.getByTestId("signin-later").click();
   await expect(page.getByTestId("signin-sheet")).toHaveCount(0);
-  await expect(page).toHaveURL(/#\/home$/);
+  await expect(page).toHaveURL(/#\/welcome$/);
+  await expect(page.getByTestId("welcome-start")).toBeFocused();
 });
 
-test("Save my spot asks first; after Not now it opens the form", async ({ page, context }) => {
-  await seed(page, { profile: BROWARD_PROFILE }); // Member is suggested
-  const seen = await mockAuth(page, SIGNED_OUT);
-  await context.route("https://fanmco.netlify.app/**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<p>form</p>" }));
-  await open(page, "#/me"); // Me asks who is signed in; the plan screen reuses the answer
-  await page.getByTestId("me-plan-link").click();
-  await expect(page.getByTestId("plan-card")).toHaveAttribute("data-plan", "member");
-  await page.getByTestId("plan-reserve").click();
-  await expect(page.getByTestId("signin-sheet")).toBeVisible();
-  await expect(page.getByTestId("signin-google")).toHaveAttribute("href", "/api/auth/google?next=plan&plan=member");
-  await page.getByTestId("signin-later").click();
-  await expect(page.getByTestId("plan-reserve")).toBeFocused();
-  const popup = context.waitForEvent("page");
-  await page.getByTestId("plan-reserve").click();
-  expect((await popup).url()).toBe("https://fanmco.netlify.app/#join");
-  expect(seen.signIns).toEqual([]);
-});
-
-test("signed in already, or accounts off: no sheet", async ({ page }) => {
+test("signed out, every screen goes to the welcome screen, even with saved answers", async ({ page }) => {
   await seed(page, { profile: IDEA });
+  await mockAuth(page, SIGNED_OUT);
+  await open(page, "#/home");
+  await expect(page).toHaveURL(/#\/welcome$/);
+  // Later hash changes keep the same answer (no reload, so no new check).
+  for (const hash of ["#/me", "#/onboarding", "#/pricing", "#/funding/all", "#/village"]) {
+    await page.goto(`/${hash}`);
+    await expect(page).toHaveURL(/#\/welcome$/);
+  }
+});
+
+test("signed in: Get funded goes straight to onboarding, no sheet", async ({ page }) => {
   await mockAuth(page, SIGNED_IN);
-  await open(page, "#/plan");
-  await page.getByTestId("plan-free").click();
-  await expect(page).toHaveURL(/#\/home$/);
+  await open(page, "#/welcome");
+  await page.getByTestId("welcome-start").click();
+  await expect(page).toHaveURL(/#\/onboarding$/);
   await expect(page.getByTestId("signin-sheet")).toHaveCount(0);
 });
 
-test("accounts off (the default): Start free goes straight home", async ({ page }) => {
+test("accounts not set up on this deploy (the test default): the app stays open", async ({ page }) => {
+  await open(page, "#/welcome");
+  await page.getByTestId("welcome-start").click();
+  await expect(page).toHaveURL(/#\/onboarding$/);
+});
+
+test("back from Google signed in: she lands on onboarding (or Home if she has answers)", async ({ page }) => {
+  await mockAuth(page, SIGNED_IN);
+  await open(page, "#/onboarding?auth=ok");
+  await expect(page).toHaveURL(/#\/onboarding$/);
+});
+
+test("back from Google signed in with saved answers: Home", async ({ page }) => {
   await seed(page, { profile: IDEA });
-  await open(page, "#/plan");
-  await page.getByTestId("plan-free").click();
+  await mockAuth(page, SIGNED_IN);
+  await open(page, "#/onboarding?auth=ok");
   await expect(page).toHaveURL(/#\/home$/);
 });
 
-test("back from Google on Free: she lands on Home", async ({ page }) => {
-  await seed(page, { profile: IDEA });
-  await mockAuth(page, SIGNED_IN);
-  await page.goto("/#/plan?auth=ok&plan=free");
-  await expect(page).toHaveURL(/#\/home$/);
-});
-
-test("back from Google on a paid plan: the plan screen says save your spot next", async ({ page }) => {
-  await seed(page, { profile: BROWARD_PROFILE });
-  await mockAuth(page, SIGNED_IN);
-  await page.goto("/#/plan?auth=ok&plan=member");
-  await expect(page).toHaveURL(/#\/plan$/);
-  await expect(page.locator(".plan__status")).toHaveText("You're signed in. Save your spot next. No payment today.");
-});
-
-test("sign-in failed: a kind note, and the buttons work without asking again", async ({ page }) => {
-  await seed(page, { profile: IDEA });
+test("back from Google without signing in: welcome, with a kind note", async ({ page }) => {
   await mockAuth(page, SIGNED_OUT);
-  await open(page, "#/plan?auth=failed&plan=free");
-  await expect(page).toHaveURL(/#\/plan$/);
-  await expect(page.locator(".plan__status")).toContainText("We couldn't sign you in.");
-  await page.getByTestId("plan-free").click();
-  await expect(page).toHaveURL(/#\/home$/);
+  await open(page, "#/onboarding?auth=failed");
+  await expect(page).toHaveURL(/#\/welcome$/);
+  await expect(page.getByTestId("welcome-auth-failed")).toHaveText("You're not signed in yet. Tap Get funded to try again.");
 });
 
 test("Me: accounts off hides the section", async ({ page }) => {
   await seed(page, { profile: IDEA });
   await open(page, "#/me");
+  await expect(h1(page)).toHaveText("Me");
   await expect(page.getByTestId("me-account")).toBeHidden();
 });
 
-test("Me: signed out shows Continue with Google back to Me", async ({ page }) => {
-  await seed(page, { profile: IDEA });
-  await mockAuth(page, SIGNED_OUT);
-  await page.goto("/#/me");
-  await expect(page.getByTestId("me-signin")).toHaveAttribute("href", "/api/auth/google?next=me");
-});
-
-test("Me: signed in shows her email, and Sign out signs her out", async ({ page, axe }) => {
+test("Me: signed in shows her email, and Sign out goes back to the welcome screen", async ({ page, axe }) => {
   await seed(page, { profile: IDEA });
   const seen = await mockAuth(page, SIGNED_IN);
-  await page.goto("/#/me?auth=ok");
-  await expect(page).toHaveURL(/#\/me$/);
+  await open(page, "#/me");
   await expect(page.getByTestId("me-account-who")).toHaveText("Signed in as founder@example.com");
   expect((await axe()).violations).toEqual([]);
   await page.getByTestId("me-signout").click();
-  await expect(page.getByTestId("me-signin")).toBeVisible();
-  await expect(page.getByTestId("me-account-note")).toContainText("You're signed out.");
+  await expect(page).toHaveURL(/#\/welcome$/);
   expect(seen.logouts).toBe(1);
-  // Signing out keeps her answers on this phone.
-  await expect(page.getByTestId("me-plan")).toBeVisible();
+  // Locked now: Home sends her back to welcome.
+  await page.goto("/#/home");
+  await expect(page).toHaveURL(/#\/welcome$/);
 });
+
+for (const [last, lands] of [["in", "This week"], ["out", null]] as const) {
+  test(`offline, last answer "${last}": ${lands ? "she still gets in" : "the app stays locked"}`, async ({ page, guard }) => {
+    guard.allowConsole(/ERR_INTERNET_DISCONNECTED|Failed to load resource/);
+    await seed(page, { profile: IDEA });
+    await page.addInitScript((v) => localStorage.setItem("fanm.auth.v1", v), last);
+    await page.route("**/api/auth/me", (route) => route.abort("internetdisconnected"));
+    await page.goto("/#/home");
+    if (lands) await expect(h1(page)).toHaveText(lands);
+    else await expect(page).toHaveURL(/#\/welcome$/);
+  });
+}

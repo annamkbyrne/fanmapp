@@ -3,6 +3,9 @@
 // "Get funded" and the note stay put at the bottom. Words come from the website (fanmco.netlify.app),
 // adapted to the app's guardrails. Swiping is native CSS scroll snap; the dots are buttons, so it also
 // works with a keyboard, a switch or a screen reader. See docs/v3-welcome-and-pricing-plan.md.
+// When accounts are on, "Get funded" opens "Create your account": Google sign-in is required to enter (ADR 0003).
+import { openSignIn, signInRequired, takeAuthReturn } from "./auth.ts";
+import { announce } from "./chrome.ts";
 import type { View } from "./ctx.ts";
 import { h, icon } from "./dom.ts";
 import { t } from "./i18n.ts";
@@ -148,6 +151,20 @@ export const viewWelcome: View = (main, ctx) => {
   track.addEventListener("scroll", mark, { passive: true });
   mark();
 
+  const cta = h("a", { class: "btn welcome__cta", href: "#/onboarding", "data-testid": "welcome-start" }, t("welcome.cta"), icon("chevron-right"));
+  cta.addEventListener("click", (e) => {
+    if (!signInRequired()) return; // signed in, or accounts not set up on this deploy: straight to onboarding
+    e.preventDefault();
+    openSignIn({ opener: cta, next: "onboarding", onSkip: () => cta.focus() });
+  });
+  // Back from Google without signing in (she cancelled, or it failed): say so kindly.
+  const back = takeAuthReturn();
+  const failNote = h("p", { class: "welcome__note welcome__note--alert", role: "status", "data-testid": "welcome-auth-failed" });
+  if (back?.outcome === "failed" || (back?.outcome === "ok" && signInRequired())) {
+    failNote.textContent = t("auth.failed.welcome");
+    announce(t("auth.failed.welcome"));
+  } else failNote.hidden = true;
+
   main.replaceChildren(
     h(
       "div",
@@ -157,8 +174,9 @@ export const viewWelcome: View = (main, ctx) => {
         "div",
         { class: "welcome__footer" },
         h("div", { class: "welcome__dots", role: "group", "aria-label": t("welcome.dots") }, ...dots),
-        h("a", { class: "btn welcome__cta", href: "#/onboarding", "data-testid": "welcome-start" }, t("welcome.cta"), icon("chevron-right")),
+        cta,
         h("p", { class: "welcome__note" }, t("welcome.note")),
+        failNote,
       ),
     ),
   );

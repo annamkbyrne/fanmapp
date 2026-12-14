@@ -67,9 +67,9 @@ export const viewMe: View = (main, ctx) => {
         out.setAttribute("aria-disabled", "true");
         const ok = await signOut();
         if (ok) {
-          renderAccount({ status: "out" }, t("me.account.signedOut"));
-          accountStatus.textContent = t("me.account.signedOut");
-          accountSection.querySelector<HTMLElement>("[data-testid='me-signin']")?.focus();
+          // Google sign-in is required to use the app, so signing out goes back to the welcome screen.
+          announce(t("me.account.signedOut"));
+          ctx.navigate("#/welcome");
         } else {
           out.removeAttribute("aria-disabled");
           accountStatus.textContent = t("me.account.signOutFailed");

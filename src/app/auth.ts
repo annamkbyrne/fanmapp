@@ -7,32 +7,54 @@ import { t } from "./i18n.ts";
 
 export type AuthUser = { email: string | null; name: string | null };
 export type AuthState =
-  | { status: "off" } // accounts aren't set up on this deploy (or the check failed): never block her
-  | { status: "out" }
+  | { status: "off" } // accounts aren't set up on this deploy: the app stays open
+  | { status: "out" } // accounts are on and she isn't signed in: the app is locked to the welcome screen
   | { status: "in"; user: AuthUser };
 
-export type AuthNext = "plan" | "pricing" | "me" | "home";
+export type AuthNext = "onboarding" | "plan" | "pricing" | "me" | "home";
+
+// The last answer, remembered on this device (just "in" or "out", no token or email) so the app still opens
+// offline for someone who signed in, and stays locked offline for someone who didn't.
+const REMEMBER_KEY = "fanm.auth.v1";
+function remember(status: "in" | "out"): void {
+  try { localStorage.setItem(REMEMBER_KEY, status); } catch { /* private mode: fine */ }
+}
+function remembered(): AuthState {
+  try {
+    const v = localStorage.getItem(REMEMBER_KEY);
+    if (v === "in") return { status: "in", user: { email: null, name: null } };
+    if (v === "out") return { status: "out" };
+  } catch { /* fall through */ }
+  return { status: "off" };
+}
 
 let cached: Promise<AuthState> | null = null;
+let known: AuthState | null = null;
 
 async function load(): Promise<AuthState> {
   try {
     const res = await fetch("/api/auth/me", { credentials: "same-origin", headers: { accept: "application/json" }, signal: AbortSignal.timeout(5000) });
-    if (!res.ok) return { status: "off" };
+    if (!res.ok) return remembered(); // Supabase or the function is briefly down
     const body = (await res.json()) as { configured?: boolean; signedIn?: boolean; user?: { email?: unknown; name?: unknown } };
     if (!body.configured) return { status: "off" };
-    if (!body.signedIn) return { status: "out" };
+    if (!body.signedIn) { remember("out"); return { status: "out" }; }
+    remember("in");
     const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 200) : null);
     return { status: "in", user: { email: str(body.user?.email), name: str(body.user?.name) } };
   } catch {
-    return { status: "off" };
+    return remembered(); // offline
   }
 }
 
 /** Who is signed in. One request per page load; `fresh` asks again. */
 export function getAuth(fresh = false): Promise<AuthState> {
-  if (fresh || !cached) cached = load();
+  if (fresh || !cached) cached = load().then((s) => (known = s));
   return cached;
+}
+
+/** True when accounts are on and she isn't signed in: every screen but welcome is closed. Read after getAuth() settles. */
+export function signInRequired(): boolean {
+  return known?.status === "out";
 }
 
 export function signInHref(next: AuthNext, plan?: string): string {
@@ -56,8 +78,8 @@ export function captureAuthReturn(hash: string = location.hash): void {
 }
 
 /** The sign-in result for this screen, once. */
-export function takeAuthReturn(route: string): { outcome: "ok" | "failed"; plan: string | null } | null {
-  if (!pending || pending.route !== route) return null;
+export function takeAuthReturn(route?: string): { outcome: "ok" | "failed"; plan: string | null } | null {
+  if (!pending || (route !== undefined && pending.route !== route)) return null;
   const { outcome, plan } = pending;
   pending = null;
   return { outcome, plan };
@@ -66,14 +88,18 @@ export function takeAuthReturn(route: string): { outcome: "ok" | "failed"; plan:
 export async function signOut(): Promise<boolean> {
   try {
     const res = await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin", signal: AbortSignal.timeout(5000) });
-    cached = Promise.resolve(res.ok ? { status: "out" } : { status: "off" });
+    if (res.ok) {
+      known = { status: "out" };
+      cached = Promise.resolve(known);
+      remember("out");
+    }
     return res.ok;
   } catch {
     return false;
   }
 }
 
-/** The "Create your account" sheet. "Not now" keeps going without an account; an account is never required. */
+/** The "Create your account" sheet. Google sign-in is required to use the app; "Not now" just closes it and she stays on welcome. */
 export function openSignIn(opts: { opener: HTMLElement | null; next: AuthNext; plan?: string; onSkip(): void }): void {
   const dialog = h("dialog", { class: "sheet sheet--confirm glass glass--sheet", "aria-labelledby": "signin-title", "aria-describedby": "signin-body", "data-testid": "signin-sheet" });
   let skipped = false;
