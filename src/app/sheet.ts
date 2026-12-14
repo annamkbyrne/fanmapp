@@ -54,14 +54,17 @@ export function openSheet(opts: SheetOptions): void {
   });
   discard.addEventListener("click", () => dialog.close());
 
-  const cancel = h("button", { type: "button", class: "btn btn--text", onclick: requestClose }, t("common.cancel"));
-  const save = h("button", { type: "button", class: "btn btn--text sheet__confirm", onclick: () => { if (parts.submit()) dialog.close(); } }, opts.confirmLabel);
+  // The title has the top to itself; the two actions are full-width buttons at the bottom, kept in view
+  // while she scrolls a long form (a header row of Cancel | title | Send wrapped letter by letter on phones).
+  const cancel = h("button", { type: "button", class: "btn btn--secondary btn--block", onclick: requestClose }, t("common.cancel"));
+  const save = h("button", { type: "button", class: "btn btn--primary btn--block sheet__confirm", onclick: () => { if (parts.submit()) dialog.close(); } }, opts.confirmLabel);
 
   dialog.append(
     h("span", { class: "sheet__grabber", "aria-hidden": "true" }),
-    h("div", { class: "sheet__header" }, cancel, h("h2", { id: titleId, class: "sheet__title" }, opts.title), save),
+    h("div", { class: "sheet__header" }, h("h2", { id: titleId, class: "sheet__title" }, opts.title)),
     body,
     discardRow,
+    h("div", { class: "sheet__actions" }, save, cancel),
   );
   // Escape (and the Android back gesture) go through the same dirty check.
   dialog.addEventListener("cancel", (e) => {
