@@ -510,12 +510,20 @@ test.describe("6. Learn (route #/learn)", () => {
 
   test("every guide has 'Do this this week' and the disclaimer", async ({ page }) => {
     await page.goto("/#/learn");
-    const links = await page.locator("main ul a[href^='#/learn/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    expect(links).toHaveLength(19);
-    for (const href of links) {
+    // The list fills in after guides.json loads, so wait for it (a one-shot read can see the skeleton).
+    const cards = page.locator("main ul a[href^='#/learn/']");
+    await expect(cards).toHaveCount(19);
+    const guides = await cards.evaluateAll((as) =>
+      as.map((a) => ({ href: a.getAttribute("href")!, title: a.querySelector(".article-card__title")!.textContent!.trim() })),
+    );
+    for (const { href, title } of guides) {
+      // Guide-to-guide is a hash-only navigation: wait for THIS guide's heading so the checks
+      // below can't pass on the previous guide's content.
       await page.goto(`/${href}`);
-      await expect(page.locator(".callout"), href!).toContainText("Do this this week");
-      await expect(page.locator(".disclaimer"), href!).toBeVisible();
+      await expect(h1(page), href).toHaveText(title);
+      const article = page.locator("main article.guide");
+      await expect(article.locator(".callout"), href).toContainText("Do this this week");
+      await expect(article.locator(".disclaimer"), href).toBeVisible();
     }
   });
 
